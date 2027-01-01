@@ -135,7 +135,9 @@ test("the picture is credited, and its limits are visible in every language", as
   await openSection(page, "map-guide");
   await openSection(page, "sources");
   for (const { attribution, url } of MINIATURE_CREDITS) {
-    await expect(page.getByTestId("miniature-credit")).toContainText(attribution);
+    const credit = page.getByTestId("miniature-credit").locator(`a[href="${url}"]`);
+    await expect(credit).toBeVisible();
+    await expect(credit).toHaveText(attribution);
     await expect(page.getByTestId("miniature-source").locator(`a[href="${url}"]`)).toBeVisible();
   }
   for (const locale of LOCALES) {

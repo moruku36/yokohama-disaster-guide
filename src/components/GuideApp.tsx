@@ -225,11 +225,6 @@ function MapNotes({
   return (
     <div className="map-notes">
       <ul className="map-credit" lang="ja">
-        {!isFlat && (
-          <li data-testid="miniature-credit">
-            {MINIATURE_CREDITS.map(({ attribution }) => attribution).join(" / ")}
-          </li>
-        )}
         {release.datasets.map((dataset) => (
           <li key={dataset.datasetId}>{dataset.attribution}</li>
         ))}
