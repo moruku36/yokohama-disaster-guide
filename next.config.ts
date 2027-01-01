@@ -22,9 +22,22 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// Read at run time through paths the build cannot trace, so a deployment would leave them out.
+const releaseFiles = [
+  "./data/manifest/release.json",
+  "./data/lookup/flood-lookup.json",
+  "./public/data/flood-render.geojson",
+  "./public/data/admin-render.geojson",
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/": releaseFiles,
+    "/api/hazards": releaseFiles,
+    "/api/explanations/mock": releaseFiles,
+  },
   env: {
     NEXT_PUBLIC_MAPLIBRE_WORKER_URL: hasWorkerFile ? workerPath : "",
   },
