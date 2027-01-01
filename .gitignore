@@ -6,3 +6,10 @@ dist/
 __pycache__/
 *.pyc
 .DS_Store
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+public/vendor/
+*.zip
