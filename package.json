@@ -1,0 +1,41 @@
+{
+  "name": "yokohama-disaster-guide",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "data:build": "python3 -I pipeline/build_gis.py --flood-zip ../gis-input/A31a-24_14_10_GEOJSON.zip --admin-zip ../gis-input/N03-20260101_14_GML.zip --out-root .",
+    "data:check": "npm run data:build -- --check",
+    "worker:sync": "node scripts/sync-maplibre-worker.mjs",
+    "predev": "npm run worker:sync",
+    "dev": "NEXT_TELEMETRY_DISABLED=1 next dev --hostname 127.0.0.1",
+    "prebuild": "npm run worker:sync",
+    "build": "NEXT_TELEMETRY_DISABLED=1 next build",
+    "start": "NEXT_TELEMETRY_DISABLED=1 next start --hostname 127.0.0.1",
+    "typecheck": "NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit",
+    "test": "node --test \"tests/unit/**/*.test.ts\"",
+    "test:pipeline": "python3 -m unittest discover -s tests/pipeline -v",
+    "test:data": "node --test \"tests/data/**/*.test.ts\"",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@turf/boolean-point-in-polygon": "7.5.1",
+    "@turf/point-to-line-distance": "7.5.1",
+    "maplibre-gl": "6.23.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/geojson": "7946.0.16",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

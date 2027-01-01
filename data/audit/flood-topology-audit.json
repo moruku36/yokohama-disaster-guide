@@ -1,0 +1,332 @@
+{
+  "sourceArchiveSha256": "bc693b1d4c738bf4452e8b68847ae1818dc29594588a62f4db78b5fd53f7bc9a",
+  "auditedOriginalLookupSha256": "2607ab358d01b4d7bdf9456fa29881ac4c8661caf1f5e9cf5939c1ad00225bea",
+  "featureCount": 3458,
+  "validator": "Shapely 2.0.7 / GEOS 3.11.4",
+  "invalid": [
+    {
+      "id": "A31a-20-24_14_1400010001_10:00003",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00018",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00019",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00020",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00027",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00028",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00030",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00051",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00054",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00055",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00056",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00079",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00109",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00136",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00139",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00235",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00239",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00255",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00268",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00298",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00318",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00539",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00554",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00682",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00705",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00709",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00720",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00725",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00761",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00779",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00808",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00811",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00931",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00933",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:00983",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01192",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01267",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01279",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01281",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01291",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01313",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01317",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01464",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01496",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01528",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01550",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01564",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01658",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01695",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01726",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01776",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01788",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01874",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01923",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01930",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01932",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01957",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01981",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01982",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01983",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01987",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01988",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01989",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:01990",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02248",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02370",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02409",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02418",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02423",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02435",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02502",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02519",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02520",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02589",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02590",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02601",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02607",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02620",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02642",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:02678",
+      "reason": "Ring Self-intersection"
+    },
+    {
+      "id": "A31a-20-24_14_1400010001_10:03354",
+      "reason": "Ring Self-intersection"
+    }
+  ]
+}
