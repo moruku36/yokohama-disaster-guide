@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "dataRelease": "extra-42a1a8149bde",
+  "workBounds": [
+    139.6,
+    35.425,
+    139.675,
+    35.485
+  ],
+  "displayOnly": true,
+  "note": "災害ごとに別のファイルと凡例を使う。番号が同じでも、災害が違えば意味が違う。",
+  "validator": "Shapely 2.0.7 / GEOS 3.11.4 / NumPy 1.26.4",
+  "datasets": [
+    {
+      "hazard": "storm-surge",
+      "datasetId": "kanagawa-surge-tokyo-bay-202402",
+      "title": "高潮浸水想定区域図（浸水深） 東京湾沿岸",
+      "publisher": "神奈川県",
+      "version": "2024年2月",
+      "dataAsOf": "2024-02",
+      "retrievedAt": "2027-01-01",
+      "scenario": "想定最大規模（最大浸水深の包絡）",
+      "sourceUrl": "https://catalog.opendata.pref.kanagawa.jp/dataset/36a1b06b87a386958396c4e6b0083528/resource/232d6c25-60c9-4343-ba0b-d024b53a595f",
+      "downloadUrl": null,
+      "relatedUrls": [
+        "https://www.pref.kanagawa.jp/documents/48289/shinsuishin2024_8.pdf"
+      ],
+      "sourceArchive": "kanagawa-tokyo-bay-surge-depth.zip",
+      "sourceSha256": "803352557da9a35dd8c816747bec537aed3a947ba59c822da4539d1d9c0929e4",
+      "sourceMember": "高潮浸水想定区域図（浸水深）/最大浸水深(m).shp",
+      "sourceCrs": "JGD2000（地理座標）",
+      "crsAlignment": "approximate",
+      "crsNote": "JGD2000の経緯度を変換せず、JGD2011の地図に概略で重ねる。差は測定も補正もしていない。",
+      "licenseName": "CC BY",
+      "licenseUrl": null,
+      "termsUrl": "https://catalog.opendata.pref.kanagawa.jp/dataset/36a1b06b87a386958396c4e6b0083528/resource/232d6c25-60c9-4343-ba0b-d024b53a595f",
+      "attribution": "「高潮浸水想定区域図（浸水深）」（神奈川県）（https://catalog.opendata.pref.kanagawa.jp/dataset/36a1b06b87a386958396c4e6b0083528/resource/232d6c25-60c9-4343-ba0b-d024b53a595f）を加工して作成",
+      "processingNote": "作業範囲で切り取り、同じ区分で隣り合う格子を結合。直線上の不要な点だけを除き、輪郭の簡略化、隙間の補完、座標変換はしていない。",
+      "legendProperty": "rank",
+      "legend": [
+        {
+          "rank": 1,
+          "label": "0.01m以上0.3m未満",
+          "minM": 0.01,
+          "maxM": 0.3
+        },
+        {
+          "rank": 2,
+          "label": "0.3m以上0.5m未満",
+          "minM": 0.3,
+          "maxM": 0.5
+        },
+        {
+          "rank": 3,
+          "label": "0.5m以上1m未満",
+          "minM": 0.5,
+          "maxM": 1.0
+        },
+        {
+          "rank": 4,
+          "label": "1m以上3m未満",
+          "minM": 1.0,
+          "maxM": 3.0
+        },
+        {
+          "rank": 5,
+          "label": "3m以上5m未満",
+          "minM": 3.0,
+          "maxM": 5.0
+        },
+        {
+          "rank": 6,
+          "label": "5m以上10m未満",
+          "minM": 5.0,
+          "maxM": 10.0
+        },
+        {
+          "rank": 7,
+          "label": "10m以上",
+          "minM": 10.0,
+          "maxM": null
+        }
+      ],
+      "caveats": [
+        "場所ごとの最大の浸水深を重ねた想定で、1回の高潮の姿でも、現在の警報や予測でもない。",
+        "データなし（-9999）と0.01m未満は描いていない。色がない場所が安全という意味ではない。",
+        "測地系の違いにより位置は概略である。地点ごとの判定には使わない。"
+      ],
+      "counts": {
+        "sourceRecords": 4133894,
+        "bboxRecords": 572565,
+        "bboxPositive": 572565,
+        "bboxPositiveByRank": {
+          "1": 57145,
+          "2": 46470,
+          "3": 162788,
+          "4": 299946,
+          "5": 5058,
+          "6": 1158
+        },
+        "bboxNodata": 0,
+        "bboxBelowMinimum": 0,
+        "bboxInvalid": 0,
+        "withoutAreaInBounds": 1081,
+        "recordsInOutput": 571484,
+        "dissolvedFeatures": 6,
+        "dissolvedPolygons": 9958
+      },
+      "mergeCheck": {
+        "areaUnit": "1e-16 square degrees, clipped to workBounds",
+        "areas": [
+          {
+            "rank": 1,
+            "sourceArea": 1483952650000,
+            "dissolvedArea": 1483952650000
+          },
+          {
+            "rank": 2,
+            "sourceArea": 1206269100000,
+            "dissolvedArea": 1206269100000
+          },
+          {
+            "rank": 3,
+            "sourceArea": 4223000531250,
+            "dissolvedArea": 4223000531250
+          },
+          {
+            "rank": 4,
+            "sourceArea": 7798862162500,
+            "dissolvedArea": 7798862162500
+          },
+          {
+            "rank": 5,
+            "sourceArea": 131718650000,
+            "dissolvedArea": 131718650000
+          },
+          {
+            "rank": 6,
+            "sourceArea": 30156243750,
+            "dissolvedArea": 30156243750
+          }
+        ],
+        "gridRoundTrip": "identical",
+        "maxVertexDisplacementDeg": 0.0
+      },
+      "output": {
+        "path": "public/data/extra-hazards/storm-surge.geojson",
+        "sha256": "c8b5018eea042485a6008bb3dc4ae1a4ba682423162e87d8c3edf191d061971d",
+        "bytes": 2714611,
+        "featureCount": 6,
+        "quarantineCount": 0,
+        "vertexCount": 110276
+      }
+    },
+    {
+      "hazard": "tsunami",
+      "datasetId": "mlit-a40-20-14",
+      "title": "国土数値情報 津波浸水想定データ 神奈川県",
+      "publisher": "国土交通省",
+      "version": "2020年度（令和2年度）",
+      "dataAsOf": null,
+      "retrievedAt": "2027-01-01",
+      "scenario": "津波防災地域づくり法に基づく津波浸水想定",
+      "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html",
+      "downloadUrl": "https://nlftp.mlit.go.jp/ksj/gml/data/A40/A40-20/A40-20_14_GML.zip",
+      "relatedUrls": [],
+      "sourceArchive": "A40-20_14_GML.zip",
+      "sourceSha256": "6b3192e4ed4f8f28d057e4738ecc0d2e7bef232d6adc3022f2d6aec8375f7479",
+      "sourceMember": "A40-20_14.GML/A40-20_14.geojson",
+      "sourceCrs": "EPSG:6668",
+      "crsAlignment": "same_datum",
+      "crsNote": null,
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+      "termsUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html",
+      "attribution": "「国土数値情報（津波浸水想定データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html）を加工して作成",
+      "processingNote": "作業範囲と外接矩形が重なる地物を抽出し、有効な形だけを範囲で切り取った。不正な形は修復せず、外接矩形をquarantineに分けた。簡略化、結合、座標変換はしていない。",
+      "legendProperty": "rank",
+      "legend": [
+        {
+          "rank": 1,
+          "label": "0.01m以上 〜 0.3m未満",
+          "minM": 0.01,
+          "maxM": 0.3
+        },
+        {
+          "rank": 2,
+          "label": "0.3m以上 〜 1m未満",
+          "minM": 0.3,
+          "maxM": 1
+        },
+        {
+          "rank": 3,
+          "label": "1m以上 〜 2m未満",
+          "minM": 1,
+          "maxM": 2
+        },
+        {
+          "rank": 4,
+          "label": "2m以上 〜 3m未満",
+          "minM": 2,
+          "maxM": 3
+        },
+        {
+          "rank": 5,
+          "label": "3m以上 〜 4m未満",
+          "minM": 3,
+          "maxM": 4
+        },
+        {
+          "rank": 6,
+          "label": "4m以上 〜 5m未満",
+          "minM": 4,
+          "maxM": 5
+        },
+        {
+          "rank": 7,
+          "label": "5m以上 〜 10m未満",
+          "minM": 5,
+          "maxM": 10
+        },
+        {
+          "rank": 8,
+          "label": "10m以上 〜 20m未満",
+          "minM": 10,
+          "maxM": 20
+        },
+        {
+          "rank": 9,
+          "label": "20m以上",
+          "minM": 20,
+          "maxM": null
+        }
+      ],
+      "caveats": [
+        "神奈川県の最新である2020年度版だけを使い、過去の版は含めていない。",
+        "実際の津波はこの想定よりも大きい場合がある。現在の警報や予測ではない。",
+        "元データの形が不正な範囲は深さを示さず、quarantineの枠で示す必要がある。",
+        "色がない場所が安全という意味ではない。地点ごとの判定には使わない。"
+      ],
+      "counts": {
+        "sourceRecords": 66965,
+        "bboxRecords": 6510,
+        "bboxByRank": {
+          "1": 1946,
+          "2": 1573,
+          "3": 1278,
+          "4": 1214,
+          "5": 321,
+          "6": 109,
+          "7": 69
+        },
+        "bboxValid": 6340,
+        "bboxInvalid": 170,
+        "withoutAreaInBounds": 0,
+        "recordsInOutput": 6340,
+        "outputByRank": {
+          "1": 1897,
+          "2": 1513,
+          "3": 1242,
+          "4": 1189,
+          "5": 321,
+          "6": 109,
+          "7": 69
+        },
+        "clippedInOutput": 49,
+        "dissolvedFeatures": null,
+        "overlappingPairsOfDifferentRank": 0
+      },
+      "output": {
+        "path": "public/data/extra-hazards/tsunami.geojson",
+        "sha256": "7bc7b9f349a3554dc5b03dae3e6ccd6562957a6d81525947f0c801af424034f4",
+        "bytes": 3202694,
+        "featureCount": 6340,
+        "quarantineCount": 170,
+        "vertexCount": 59776
+      }
+    },
+    {
+      "hazard": "landslide",
+      "datasetId": "mlit-a33-25-14",
+      "title": "国土数値情報 土砂災害警戒区域データ 神奈川県",
+      "publisher": "国土交通省",
+      "version": "2025年度（令和7年度）",
+      "dataAsOf": "2025-06",
+      "retrievedAt": "2027-01-01",
+      "scenario": null,
+      "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A33-2025.html",
+      "downloadUrl": "https://nlftp.mlit.go.jp/ksj/gml/data/A33/A33-25/A33-25_14_GEOJSON.zip",
+      "relatedUrls": [
+        "https://nlftp.mlit.go.jp/ksj/gml/codelist/A33_permision_R7.xlsx",
+        "https://nlftp.mlit.go.jp/ksj/gml/codelist/CodeOfZone_A33.html",
+        "https://nlftp.mlit.go.jp/ksj/gml/codelist/CodeOfPhenomenon.html"
+      ],
+      "sourceArchive": "A33-25_14_GEOJSON.zip",
+      "sourceSha256": "654e7f967c43aebc89510a4ec1230e02e0bece4395c2e044609b0f3fafdeb726",
+      "sourceMember": "A33-25_14Polygon.geojson",
+      "sourceCrs": "EPSG:6668",
+      "crsAlignment": "same_datum",
+      "crsNote": null,
+      "licenseName": "CC BY 4.0（一部制限）",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+      "termsUrl": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
+      "attribution": "「国土数値情報（土砂災害警戒区域データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A33-2025.html）を加工して作成",
+      "processingNote": "作業範囲と外接矩形が重なる地物を抽出し、範囲で切り取った。簡略化、結合、座標変換はしていない。",
+      "legendProperty": "category",
+      "legend": [
+        {
+          "category": 1,
+          "label": "土砂災害警戒区域（指定済）"
+        },
+        {
+          "category": 2,
+          "label": "土砂災害特別警戒区域（指定済）"
+        }
+      ],
+      "phenomena": [
+        {
+          "phenomenon": 1,
+          "label": "急傾斜地の崩壊"
+        },
+        {
+          "phenomenon": 2,
+          "label": "土石流"
+        },
+        {
+          "phenomenon": 3,
+          "label": "地すべり"
+        }
+      ],
+      "caveats": [
+        "概略の位置を示す参考図で、区域の境界を示すものでも、法的な図書でもない。",
+        "重要事項説明や申請など、根拠を示す必要がある資料には使えない。",
+        "現在の指定状況とは異なる場合がある。正確な区域は神奈川県の資料で確認する。",
+        "特別警戒区域は、今後指定される場合がある。色がない場所が安全という意味ではない。"
+      ],
+      "counts": {
+        "sourceRecords": 71108,
+        "bboxRecords": 1573,
+        "bboxByCategory": {
+          "1": 877,
+          "2": 696
+        },
+        "bboxValid": 1573,
+        "bboxInvalid": 0,
+        "withoutAreaInBounds": 0,
+        "recordsInOutput": 1573,
+        "outputByCategory": {
+          "1": 877,
+          "2": 696
+        },
+        "clippedInOutput": 49,
+        "dissolvedFeatures": null,
+        "bboxByPhenomenon": {
+          "1": 1573
+        }
+      },
+      "output": {
+        "path": "public/data/extra-hazards/landslide.geojson",
+        "sha256": "5f1016d68c297173c53085c248d8bfd8743795c4aa1d5a54e0339d836348c358",
+        "bytes": 1054661,
+        "featureCount": 1573,
+        "quarantineCount": 0,
+        "vertexCount": 30210
+      }
+    }
+  ]
+}
