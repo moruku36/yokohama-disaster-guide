@@ -3,13 +3,13 @@ import { CODE_FOR_STATUS } from "../../src/domain/explanation.ts";
 import type { RiskStatus } from "../../src/domain/schema.ts";
 import { LOCALES, LOCALE_NAMES, MESSAGES } from "../../src/i18n/messages.ts";
 import { YOKOHAMA_PORTAL_URL } from "../../src/links.ts";
-import { expect, floodCard, manifest, openGuide, test } from "./support.ts";
+import { expect, floodCard, manifest, openGuideAndPicker, test } from "./support.ts";
 
 const ja = MESSAGES.ja;
 const explanation = (page: Page) => page.locator("[data-explanation]");
 
 test("explains each demo result with fixed sentences, marked as a mock", async ({ page }) => {
-  await openGuide(page);
+  await openGuideAndPicker(page);
   await expect(explanation(page)).toHaveCount(0);
   for (const point of manifest.demoPoints) {
     await page.getByTestId(point.id).click();
@@ -34,7 +34,7 @@ test("explains each demo result with fixed sentences, marked as a mock", async (
 });
 
 test("a sentence leads to the result it is based on", async ({ page }) => {
-  await openGuide(page);
+  await openGuideAndPicker(page);
   await page.getByTestId("demo-1").click();
   await explanation(page).getByRole("button", { name: ja.explainButton }).click();
   await explanation(page).getByRole("button", { name: /^F1 / }).click();
@@ -42,7 +42,7 @@ test("a sentence leads to the result it is based on", async ({ page }) => {
 });
 
 test("a new language or point discards the old explanation", async ({ page }) => {
-  await openGuide(page);
+  await openGuideAndPicker(page);
   const [first, second] = manifest.demoPoints;
   await page.getByTestId(first!.id).click();
   for (const locale of LOCALES) {
@@ -58,7 +58,7 @@ test("a new language or point discards the old explanation", async ({ page }) =>
 });
 
 test("a slow explanation never appears under another point", async ({ page }) => {
-  await openGuide(page);
+  await openGuideAndPicker(page);
   let release = () => {};
   const held = new Promise<void>((resolve) => {
     release = resolve;
@@ -80,7 +80,7 @@ test("a slow explanation never appears under another point", async ({ page }) =>
 });
 
 test("an explanation that does not match the result is not shown", async ({ page }) => {
-  await openGuide(page);
+  await openGuideAndPicker(page);
   await page.route("**/api/explanations/mock", (route) =>
     route.fulfill({
       json: {

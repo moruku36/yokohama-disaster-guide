@@ -34,6 +34,45 @@ export async function openGuide(page: Page): Promise<void> {
   await expect(page.locator('[data-interactive="true"]')).toBeVisible();
 }
 
+/** The illustration comes first. Tests of the flat map and its lookup open it as a reader does. */
+export async function openFlatMap(page: Page): Promise<void> {
+  const button = page.getByTestId("map-kind");
+  await expect(button).toHaveAttribute("data-map-kind", "miniature");
+  await button.click();
+  await expect(button).toHaveAttribute("data-map-kind", "flat");
+}
+
+export async function expectMiniatureStatus(page: Page, status: string): Promise<void> {
+  await expect(page.locator("[data-miniature-status]")).toHaveAttribute(
+    "data-miniature-status",
+    status,
+    { timeout: 30_000 },
+  );
+}
+
+/** Opens a section the way a reader does. Its content must be hidden before and visible after. */
+export async function openSection(page: Page, testId: string): Promise<void> {
+  const section = page.getByTestId(testId);
+  await expect(section).not.toHaveAttribute("open");
+  await section.locator("summary").click();
+  await expect(section).toHaveAttribute("open");
+}
+
+/** For tests that choose a demo point or type coordinates. */
+export async function openGuideAndPicker(page: Page): Promise<void> {
+  await openGuide(page);
+  await openSection(page, "point-picker");
+}
+
+/** Waits for what MapLibre reports after drawing, which is not the state of the switch. */
+export async function expectFloodLayer(page: Page, layer: "visible" | "hidden"): Promise<void> {
+  const frame = page.locator("[data-map-status]");
+  await expect(frame).toHaveAttribute("data-flood-layer", layer, { timeout: 30_000 });
+  await expect(frame).toHaveAttribute("data-flood-areas", layer === "hidden" ? "0" : /^[1-9]\d*$/, {
+    timeout: 30_000,
+  });
+}
+
 export async function expectMapStatus(page: Page, status: string): Promise<void> {
   await expect(page.locator("[data-map-status]")).toHaveAttribute("data-map-status", status, {
     timeout: 30_000,

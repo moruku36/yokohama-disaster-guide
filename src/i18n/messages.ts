@@ -22,7 +22,53 @@ const ja = {
   dataUnavailableBanner:
     "データの確認に失敗したため、浸水想定の表示と判定を停止しています。公式サイトを確認してください。",
   topologyWarning:
-    "元データの区域{total}件のうち{invalid}件は、輪郭が自分自身と交わるなど形に不備があり、その範囲を確かめられません。この地図にかかる{excluded}件は色を付けず、灰色の点線の枠で示しています。枠の中と周辺では判定しません。色がなくても、浸水しないという意味ではありません。",
+    "元データの区域{total}件のうち{invalid}件は、輪郭が自分自身と交わるなど形に不備があり、その範囲を確かめられません。この地図にかかる{excluded}件は色を付けず、灰色の斜線と点線の枠で示しています（重なる枠は1つにつなげて描いています）。枠の中と周辺では判定しません。色がなくても、浸水しないという意味ではありません。",
+
+  // Short copy that is always visible. The full wording stays in the sections that open.
+  noticeShort: "平時の学習用。警報ではありません。",
+  sceneCaption: "左の小さな絵は飾りです",
+  mapHeading: "横浜の想定洪水マップ",
+  limitsLabel: "この地図の限界",
+  limitRiver: "帷子川だけ",
+  limitSea: "海の高潮・津波ではない",
+  limitNow: "今の予報ではない",
+  limitBlank: "色がなくても安全とは限らない",
+  layerLabel: "地図の表示",
+  layerOff: "ふだんの地図",
+  layerOn: "想定洪水",
+  floodShown: "想定洪水（想定最大規模）",
+  floodHidden: "洪水レイヤー非表示。安全という意味ではありません",
+  mapHintShort: "地図を押すと、その地点を調べます。",
+  cardDetails: "くわしく",
+  moreTitle: "調べた位置と、入っていない情報",
+  brief_inside: "想定最大規模の洪水での深さです。",
+  brief_boundary_uncertain: "区域や深さの境目から{margin}m以内です。",
+  brief_coverage_unknown: "浸水しないという意味ではありません。",
+  brief_data_unavailable: "確認に失敗したため、判定していません。",
+  brief_quarantined:
+    "元データの形に不備がある範囲（灰色）か、そのすぐ近くです。浸水しないという意味ではありません。",
+  brief_not_loaded: "この試作版では判定しません。",
+
+  // The Small Yokohama illustration, and the button that leads to the flat map.
+  openFlatMap: "詳細平面図で地点を調べる",
+  openMiniature: "イラスト地図に戻る",
+  homeView: "最初の範囲に戻す",
+  miniatureShown: "最大規模の洪水想定（概略）",
+  miniatureNote:
+    "既存のSmall Yokohamaのイラスト地図に重ねた概略です。公式の図ではなく、位置にずれがあります。",
+  miniatureLabel:
+    "横浜駅からみなとみらい、山手までを斜め上から描いたイラスト地図。帷子川の洪水の想定を重ねている",
+  miniatureHint:
+    "絵をドラッグすると動き、2本の指かボタンで拡大できます。矢印キー、＋、−、0（最初の範囲）も使えます。この絵では地点を調べられません。",
+  miniatureTitle: "イラスト地図＋洪水想定の概略図",
+  miniatureGuide:
+    "公式の区域を、地面の高さをすべて0mとみなして斜め上からの絵に重ねました。土地の高低は反映していません。高い建物は絵の中で上に伸びるため、色が壁や屋根に重なっても、その建物が浸水する深さや階を示すものではありません。色は街が見えるように透かしているので、凡例と少し違って見えます。絵の外にも想定区域があります。",
+  miniatureImageFailed:
+    "イラスト地図の画像を読み込めないため、表示していません。下の詳細平面図か、公式サイトを使ってください。",
+  role_miniature: "イラスト地図（既存の素材）",
+  miniatureSource:
+    "所有者が以前に公開したSmall Yokohamaの画像をそのまま使っています。このアプリで作ったのは、上に重ねた洪水の想定と案内です。",
+  miniatureLicense: "MITライセンスの全文",
 
   mapTitle: "行政界＋洪水想定図（道路・避難経路なし）",
   badgeScenario: "想定最大規模の想定図。現在の状況や予報ではありません",
@@ -42,7 +88,11 @@ const ja = {
 
   legendTitle: "想定される浸水の深さ",
   legendNoColor: "色のない場所は「情報なし」です。浸水しないという意味ではありません。",
-  legendBackground: "背景は行政界だけです。青灰色は行政区域データの外側（海など）、線は区の境です。川や道路は描いていません。",
+  legendBackground:
+    "背景は行政界だけで、線は区の境です。波もようは行政区域データの外側（海など）を示し、波は飾りです。陸の色は区を見分けるためのもので、高さや危険度ではありません。ふちの影は紙の模型に見せる飾りです。川や道路は描いていません。",
+  keyUnknown: "灰色の斜線：確かめられない範囲",
+  keyOutside: "波もよう：区のデータの外（海など）",
+  guideTitle: "地図の見方",
   depthRank1: "0.5m未満",
   depthRank2: "0.5m以上3m未満",
   depthRank3: "3m以上5m未満",
@@ -51,7 +101,7 @@ const ja = {
   depthRank6: "20m以上",
 
   resultTitle: "選んだ地点の想定",
-  resultIdle: "地図かデモ座標から地点を選ぶと、公式データとの重なりをここに表示します。",
+  resultIdle: "詳細平面図かデモ座標で地点を選ぶと、公式データとの重なりをここに表示します。",
   resultLoading: "調べています…",
   resultPoint: "経度 {lon}、緯度 {lat}（位置の誤差 ±{uncertainty}m）",
   error_network: "通信できませんでした。結果は表示していません。",
@@ -235,7 +285,51 @@ const jaEasy: Messages = {
   dataUnavailableBanner:
     "データに 問題（もんだい）が あります。洪水の 図（ず）は 出（だ）しません。公式（こうしき）サイトを 見て ください。",
   topologyWarning:
-    "もとの データの 区域（くいき） {total}の うち {invalid}は、形（かたち）が 正（ただ）しく ありません。だから、たしかめられません。この 地図に ある {excluded}は、色（いろ）を つけないで、はい色の 点線（てんせん）の 四角（しかく）で 見せて います。四角の 中と 近（ちか）くは、答（こた）えを 出しません。色が なくても、水（みず）が 来（こ）ない という 意味（いみ）では ありません。",
+    "もとの データの 区域（くいき） {total}の うち {invalid}は、形（かたち）が 正（ただ）しく ありません。だから、たしかめられません。この 地図に ある {excluded}は、色（いろ）を つけないで、はい色の ななめの 線（せん）と 点線（てんせん）の 四角（しかく）で 見せて います。重（かさ）なる 四角は つないで かいて います。四角の 中と 近（ちか）くは、答（こた）えを 出しません。色が なくても、水（みず）が 来（こ）ない という 意味（いみ）では ありません。",
+
+  noticeShort: "ふだんの 勉強（べんきょう）用です。警報（けいほう）では ありません。",
+  sceneCaption: "左（ひだり）の 小（ちい）さい 絵（え）は かざりです",
+  mapHeading: "横浜の 想定洪水（そうてい こうずい）マップ",
+  limitsLabel: "この 地図で わからない こと",
+  limitRiver: "帷子川（かたびらがわ）だけ",
+  limitSea: "海の 高潮（たかしお）・津波（つなみ）では ない",
+  limitNow: "今（いま）の 予報（よほう）では ない",
+  limitBlank: "色（いろ）が なくても、安全とは かぎらない",
+  layerLabel: "地図の 見せかた",
+  layerOff: "ふだんの 地図",
+  layerOn: "想定洪水",
+  floodShown: "想定洪水（とても 大（おお）きい 雨（あめ）の とき）",
+  floodHidden: "洪水の 色を 消（け）して います。安全（あんぜん）という 意味（いみ）では ありません",
+  mapHintShort: "地図を おすと、その 場所（ばしょ）を しらべます。",
+  cardDetails: "くわしく",
+  moreTitle: "しらべた 場所と、この 地図に ない こと",
+  brief_inside: "とても 大きい 雨の 想定での 深（ふか）さです。",
+  brief_boundary_uncertain: "さかいから {margin}mより 近（ちか）い 場所です。",
+  brief_coverage_unknown: "水が 来（こ）ない という 意味では ありません。",
+  brief_data_unavailable: "データに 問題（もんだい）が あります。しらべて いません。",
+  brief_quarantined:
+    "もとの データの 形（かたち）が 正（ただ）しく ない 場所（はい色）か、その すぐ 近くです。水が 来（こ）ない という 意味では ありません。",
+  brief_not_loaded: "この 地図では わかりません。",
+
+  openFlatMap: "くわしい 地図で 場所（ばしょ）を しらべる",
+  openMiniature: "絵（え）の 地図に もどる",
+  homeView: "はじめの 場所に もどる",
+  miniatureShown: "とても 大（おお）きい 洪水の 想定（だいたいの 図（ず））",
+  miniatureNote:
+    "前（まえ）から ある Small Yokohamaの 絵の 地図に、洪水の 想定を 重（かさ）ねました。だいたいの 図です。公式（こうしき）の 図では ありません。場所は 少（すこ）し ずれます。",
+  miniatureLabel:
+    "横浜駅（よこはまえき）、みなとみらい、山手（やまて）を ななめ上（うえ）から 見た 絵の 地図。帷子川の 洪水の 想定を 重ねて います",
+  miniatureHint:
+    "絵を ゆびや マウスで おして 動（うご）かします。2本（ほん）の ゆび か ボタンで 大きく できます。矢印（やじるし）キー、＋、−、0も 使（つか）えます。この 絵では 場所を しらべられません。",
+  miniatureTitle: "絵の 地図 と 洪水の 想定（だいたいの 図）",
+  miniatureGuide:
+    "土地（とち）の 高（たか）さを ぜんぶ 0mと 考（かんが）えて、公式の 区域（くいき）を 絵に 重ねました。本当（ほんとう）の 土地の 高さは 入（はい）って いません。色が 建物（たてもの）の 上に 見えても、その 建物の どこまで 水が 来るかを 示（しめ）す ものでは ありません。町（まち）が 見えるように、色を うすく して います。絵の 外（そと）にも 想定の 区域が あります。",
+  miniatureImageFailed:
+    "絵の 地図を 読（よ）めませんでした。絵は 出しません。下の くわしい 地図 か 公式サイトを 使って ください。",
+  role_miniature: "絵の 地図（前から ある もの）",
+  miniatureSource:
+    "この アプリの 持（も）ち主（ぬし）が 前に 作（つく）った Small Yokohamaの 絵を、そのまま 使って います。この アプリで 作ったのは、上に 重ねた 洪水の 想定 と 説明（せつめい）です。",
+  miniatureLicense: "MITライセンスの 文（ぶん）",
 
   mapTitle: "区（く）の さかい と 洪水の 想定の 図（道（みち）や 逃（に）げる 道は ありません）",
   badgeScenario: "とても 大（おお）きい 雨（あめ）を 考（かんが）えた 図です。今（いま）の ようすや 予報（よほう）では ありません",
@@ -255,7 +349,11 @@ const jaEasy: Messages = {
 
   legendTitle: "想定の 水（みず）の 深（ふか）さ",
   legendNoColor: "色（いろ）が ない 場所は「情報が ない」場所です。水が 来（こ）ない という 意味（いみ）では ありません。",
-  legendBackground: "線（せん）は 区の さかいです。青（あお）い はい色は、区の データの 外（そと）です（海（うみ）など）。川（かわ）や 道は かいて いません。",
+  legendBackground:
+    "線（せん）は 区の さかいです。波（なみ）の もようは、区の データの 外（そと）です（海（うみ）など）。波は かざりです。土地（とち）の 色は、区を 見分（みわ）ける ための 色です。高（たか）さや あぶなさでは ありません。まわりの かげは、紙（かみ）の 模型（もけい）に 見せる かざりです。川（かわ）や 道は かいて いません。",
+  keyUnknown: "はい色の ななめの 線：わからない 場所",
+  keyOutside: "波（なみ）の もよう：区の データの 外（そと）（海（うみ）など）",
+  guideTitle: "地図の 見かた",
   depthRank1: "0.5mより 浅（あさ）い",
   depthRank2: "0.5mから 3mまで",
   depthRank3: "3mから 5mまで",
@@ -264,7 +362,7 @@ const jaEasy: Messages = {
   depthRank6: "20mか もっと 深い",
 
   resultTitle: "えらんだ 場所の 想定",
-  resultIdle: "地図 か デモの 場所を えらんで ください。ここに 結果（けっか）が 出ます。",
+  resultIdle: "くわしい 地図 か デモの 場所を えらんで ください。ここに 結果（けっか）が 出ます。",
   resultLoading: "しらべて います…",
   resultPoint: "経度（けいど） {lon}、緯度（いど） {lat}（場所の ずれ ±{uncertainty}m）",
   error_network: "通信（つうしん）が できませんでした。結果は ありません。",
@@ -444,7 +542,51 @@ const en: Messages = {
   dataUnavailableBanner:
     "The data failed its integrity check, so the flood layer and lookup are turned off. Please use the official sites.",
   topologyWarning:
-    "{invalid} of the {total} areas in the source data have invalid shapes, such as outlines that cross or touch themselves, so the places they cover cannot be verified. The {excluded} that reach this map are left uncoloured and marked with grey dashed boxes. No result is given in or near those boxes. Missing colour does not mean a place will stay dry.",
+    "{invalid} of the {total} areas in the source data have invalid shapes, such as outlines that cross or touch themselves, so the places they cover cannot be verified. The {excluded} that reach this map are left uncoloured and marked with grey hatching and dashed boxes (overlapping boxes are joined into one). No result is given in or near those boxes. Missing colour does not mean a place will stay dry.",
+
+  noticeShort: "For everyday learning. Not a live warning.",
+  sceneCaption: "The small drawing on the left is decoration",
+  mapHeading: "Yokohama flood scenario map",
+  limitsLabel: "Limits of this map",
+  limitRiver: "Katabira River only",
+  limitSea: "Not storm surge or tsunami",
+  limitNow: "Not a live forecast",
+  limitBlank: "No colour does not mean dry",
+  layerLabel: "Map display",
+  layerOff: "Plain map",
+  layerOn: "Flood scenario",
+  floodShown: "Flood scenario (maximum assumed)",
+  floodHidden: "Flood layer hidden. This does not mean there is no hazard",
+  mapHintShort: "Select a point on the map to check it.",
+  cardDetails: "Details",
+  moreTitle: "Point checked, and what is not included",
+  brief_inside: "Depth in the maximum assumed flood.",
+  brief_boundary_uncertain: "Within {margin} m of an area or depth boundary.",
+  brief_coverage_unknown: "It does not mean the point will stay dry.",
+  brief_data_unavailable: "The check failed, so nothing was looked up.",
+  brief_quarantined:
+    "In or right beside a place where the source data has an invalid shape (grey). It does not mean the point will stay dry.",
+  brief_not_loaded: "This prototype does not check this hazard.",
+
+  openFlatMap: "Check a point on the detailed flat map",
+  openMiniature: "Back to the illustrated map",
+  homeView: "Back to the first view",
+  miniatureShown: "Maximum flood scenario (approximate)",
+  miniatureNote:
+    "An approximate overlay on the existing Small Yokohama illustration. Not an official map; positions can be off.",
+  miniatureLabel:
+    "Illustrated map seen from above at an angle, from Yokohama Station through Minato Mirai to Yamate, with the Katabira River flood scenario drawn over it",
+  miniatureHint:
+    "Drag the picture to move it. Zoom with two fingers or the buttons. The arrow keys, +, −, and 0 (first view) also work. You cannot check a point on this picture.",
+  miniatureTitle: "Illustrated map with an approximate flood scenario",
+  miniatureGuide:
+    "The official areas are laid over the angled picture as if all ground were at 0 m, so real ground height is not included. Tall buildings reach upward in the picture, so colour over a wall or roof does not show how deep, or up to which floor, that building would flood. The colours are see-through and look slightly different from the legend. There are also scenario areas outside the picture.",
+  miniatureImageFailed:
+    "The illustrated map could not be loaded, so it is not shown. Use the detailed flat map below or the official site.",
+  role_miniature: "Illustrated map (existing material)",
+  miniatureSource:
+    "The pictures are used unchanged from Small Yokohama, which the owner of this app published earlier. What this app adds is the flood scenario and guidance on top.",
+  miniatureLicense: "Full text of the MIT licence",
 
   mapTitle: "Ward outlines and flood scenario (no roads or evacuation routes)",
   badgeScenario: "Maximum assumed scenario. Not current conditions or a forecast",
@@ -464,7 +606,11 @@ const en: Messages = {
 
   legendTitle: "Flood depth in this scenario",
   legendNoColor: "Places without colour have no information here. It does not mean they will stay dry.",
-  legendBackground: "The background shows ward outlines only. Blue-grey is outside the administrative data, such as the sea. Rivers and roads are not drawn.",
+  legendBackground:
+    "The background shows ward outlines only. The wave pattern marks places outside the administrative data, such as the sea; the waves are decoration. Land colours only tell the wards apart and do not show height or risk. The shadow along the edges makes the map look like a paper model. Rivers and roads are not drawn.",
+  keyUnknown: "Grey hatching: cannot be verified",
+  keyOutside: "Waves: outside the ward data (sea etc.)",
+  guideTitle: "How to read this map",
   depthRank1: "Under 0.5 m",
   depthRank2: "0.5 m to under 3 m",
   depthRank3: "3 m to under 5 m",
@@ -473,7 +619,7 @@ const en: Messages = {
   depthRank6: "20 m or more",
 
   resultTitle: "Scenario at the selected point",
-  resultIdle: "Select a point on the map or a demo coordinate to see how it overlaps the official data.",
+  resultIdle: "Select a point on the detailed flat map or a demo coordinate to see how it overlaps the official data.",
   resultLoading: "Checking…",
   resultPoint: "Longitude {lon}, latitude {lat} (position error ±{uncertainty} m)",
   error_network: "The request failed. No result is shown.",

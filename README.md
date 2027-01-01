@@ -13,9 +13,16 @@ It is an entry for **Build the Future with the Gemini API** (Google DeepMind × 
 
 ### Explore: check a point on the flood map
 
-![Explore screen in English: ward outlines with coloured flood depth areas along the Katabira River, grey dashed boxes over unverifiable areas, and a result panel for the selected point](docs/images/map-en.png)
+![Explore screen in English: an illustrated map of Yokohama seen from above at an angle, with flood depth in see-through blue, grey hatching over places that cannot be verified, and a switch between the plain map and the flood scenario](docs/images/map-en.png)
 
-The map covers one modeled scenario: maximum-scale flooding from the Katabira River (FY2024 source). The selected point in this screenshot is unverifiable. An unshaded area is not a safety finding. For official preparedness maps, see [Nishi Ward](https://sogo-bousai.city.yokohama.lg.jp/en/map/region/nishiku/) and [Naka Ward](https://sogo-bousai.city.yokohama.lg.jp/en/map/region/nakaku/). For current alerts and shelter openings, use the [city disaster portal](https://bousai.city.yokohama.lg.jp/).
+The first map is the illustration from [Small Yokohama](https://github.com/moruku36/small-yokohama), which the owner published earlier. The official flood scenario is drawn over it.
+
+- **Darker blue means deeper water.** The switch above the map shows or hides the flood layer. It does not show water rising over time.
+- **Grey hatching means the source data cannot be verified there.** No colour does not mean a place will stay dry.
+- **Positions on the illustration are approximate.** The overlay treats all ground as 0 m high. Colour over a building does not show how deep that building would flood.
+- **Open the detailed flat map to check a point.** Select a point there to see its depth, or the reason no depth can be given.
+
+Both maps cover one scenario: maximum-scale flooding from the Katabira River (FY2024 source). They do not cover the whole coast, storm surge, or tsunami. The outlines on the flat map are official data; its paper edges, shadows, and waves are decoration. For official preparedness maps, see [Nishi Ward](https://sogo-bousai.city.yokohama.lg.jp/en/map/region/nishiku/) and [Naka Ward](https://sogo-bousai.city.yokohama.lg.jp/en/map/region/nakaku/). For current alerts and shelter openings, use the [city disaster portal](https://bousai.city.yokohama.lg.jp/).
 
 ### Learn: see how each hazard works
 
@@ -35,7 +42,8 @@ The Explore result also has a "Try an explanation (mock)" button. It restates th
 
 | Feature | Status |
 |---|---|
-| Katabira River flood map (maximum assumed rainfall) and point lookup | Implemented |
+| Katabira River flood scenario (maximum assumed rainfall) over the illustrated map | Local tests passed; positions are approximate |
+| Detailed flat map and point lookup | Implemented |
 | Illustrated flood, tsunami, and landslide explanations | Implemented |
 | Japanese, easy Japanese, and English | Implemented with fixed text; not yet reviewed by readers of each language |
 | Tsunami and landslide map layers | Not included; explanations only |
@@ -95,6 +103,7 @@ flowchart LR
     C --> E["Lookup API"]
     E --> F["Explore screen"]
     D --> F
+    N["Small Yokohama<br>illustration (existing)"] --> F
     G["Original drawings<br>and fixed text"] --> H["Learn screen"]
     K["Synthetic notices"] --> L["Mock provider<br>and checks"]
     E -->|"categories only"| L
@@ -115,16 +124,26 @@ The lookup uses the original shapes and never involves AI. The Learn screen uses
 - **No colour does not mean a place will stay dry.** It means this data has no information there.
 - **The results have not been checked against the official map.** The comparison above used a second implementation by the same author, so it is not independent proof.
 
-Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.md) and [Gemini mock verification](docs/evidence/gemini-mock-verification.ja.md) (Japanese). Lookup rules and data handling: [GIS notes](docs/gis-mvp.ja.md) (Japanese).
+Latest local verification: **244/244 tests passed** (184 unit, 5 GIS data, 55 browser); typecheck and build passed. [Verification and desktop/mobile screenshots](docs/evidence/miniature-overlay-verification.ja.md) (Japanese). No live Gemini calls, no field accuracy or contest eligibility assessment.
+
+Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.md) and [Gemini mock verification](docs/evidence/gemini-mock-verification.ja.md) (Japanese). Both were recorded before the illustrated map was added; its status is in [chapter 9 of the GIS notes](docs/gis-mvp.ja.md#small-yokohama-overlay) (Japanese). Lookup rules and data handling: [GIS notes](docs/gis-mvp.ja.md) (Japanese).
 
 ## Data and licences
 
-The map is made by processing these datasets from Japan's Ministry of Land, Infrastructure, Transport and Tourism (MLIT). Both are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+### Existing material: the illustrated map
+
+The base picture comes from Small Yokohama (MIT, © 2026 moruku36), which existed before the hackathon. The app uses 24 tiles from its release `full-yokohama-v1` unchanged, and reuses part of its coordinate conversion code. The picture was made from © OpenStreetMap contributors (ODbL) data and Geospatial Information Authority of Japan seamless photos. The [licence](public/data/miniature/LICENSE) and the [SHA-256 of each file](public/data/miniature/SHA256SUMS) are included.
+
+New work made during the hackathon: the flood layer, the data checks and point lookup, the guidance in three languages, and the Learn and Read screens. Two things are **unconfirmed**: whether the hackathon rules allow this use of existing material, and whether publishing the pictures needs a procedure under Japan's Survey Act or similar rules.
+
+### Hazard and ward data
+
+The flood scenario and ward outlines are made by processing these datasets from Japan's Ministry of Land, Infrastructure, Transport and Tourism (MLIT). Both are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 - [National Land Numerical Information, flood inundation areas (A31a, FY2024)](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A31a-2024.html)
 - [National Land Numerical Information, administrative areas (N03, 2026-01-01)](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html)
 
-The Learn screen links to pages by [Kanagawa Prefecture](https://www.pref.kanagawa.jp/docs/f4i/cnt/f3747/p1039490.html), the [Japan Meteorological Agency](https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html), and the [MLIT Kanto Regional Development Bureau](https://www.ktr.mlit.go.jp/river/bousai/river_bousai00000078.html). Its text is our own short summary, and its drawings were made for this project.
+The Learn screen links to pages by [Kanagawa Prefecture](https://www.pref.kanagawa.jp/docs/f4i/cnt/f3747/p1039490.html), the [Japan Meteorological Agency](https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html), and the [MLIT Kanto Regional Development Bureau](https://www.ktr.mlit.go.jp/river/bousai/river_bousai00000078.html). Its text is our own short summary. Its drawings, and the paper-model decoration on the flat map, were made for this project.
 
 None of these organisations made, reviewed, or endorsed this app.
 
@@ -134,7 +153,8 @@ None of these organisations made, reviewed, or endorsed this app.
 - **Implementation:** Claude Code (Claude Opus 5.6, high effort)
 - **Review and verification:** Codex
 - **Development process:** Prism (`moruku36/pstack-prism`), not part of the app
-- **Map display:** MapLibre GL JS
+- **Illustrated map:** Small Yokohama, the owner's existing open-source project
+- **Flat map display:** MapLibre GL JS
 - **Planned runtime AI:** Gemini, through LOLIPOP! AI Gateway. Gemini did not contribute to development.
 
 These credits do not imply endorsement by any company or project.
@@ -143,4 +163,4 @@ These credits do not imply endorsement by any company or project.
 
 - [Document index](docs/README.md)
 - [Architecture](docs/architecture.ja.md) (Japanese)
-- Original requirements draft: [English](docs/requirements-draft.en.md) / [Japanese](docs/requirements-draft.ja.md). These record the early plan, not what the app does now.
+- Original requirements draft: [English](docs/requirements-draft.en.md) / [Japanese](docs/requirements-draft.ja.md). These record the early plan, not what the app does now. Reusing Small Yokohama was withdrawn at first, then adopted again the same day with the owner's approval.

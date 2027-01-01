@@ -4,7 +4,15 @@ import type { NoticeId } from "../../src/domain/notice.ts";
 import { HTML_LANG, LOCALES, LOCALE_NAMES, MESSAGES } from "../../src/i18n/messages.ts";
 import { POSTERS, POSTER_STAMP } from "../../src/notices/posters.ts";
 import { preparedReading } from "../../src/notices/readings.ts";
-import { expect, expectMapStatus, floodCard, openGuide, test } from "./support.ts";
+import {
+  expect,
+  expectMapStatus,
+  floodCard,
+  openFlatMap,
+  openGuide,
+  openGuideAndPicker,
+  test,
+} from "./support.ts";
 
 const ja = MESSAGES.ja;
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -155,7 +163,8 @@ test("a failed or altered reply shows an error and no content, then can be retri
 test("reading sends only the poster ID and language, and keeps the map and result", async ({
   page,
 }) => {
-  await openGuide(page);
+  await openGuideAndPicker(page);
+  await openFlatMap(page);
   await expectMapStatus(page, "ready");
   await page.getByTestId("demo-1").click();
   await expect(floodCard(page)).toBeVisible();

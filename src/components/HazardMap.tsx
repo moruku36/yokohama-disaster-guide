@@ -1,7 +1,6 @@
 "use client";
 
-import type { FeatureCollection } from "geojson";
-import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { loadRenderData } from "../client/render-data.ts";
 import type { RenderData } from "../client/render-data.ts";
@@ -14,10 +13,14 @@ import { tapUncertaintyM, zoomForUncertainty } from "../domain/tap.ts";
 import type { PointerKind } from "../domain/tap.ts";
 import { MESSAGES, wardLabel } from "../i18n/messages.ts";
 import type { Locale, MessageKey } from "../i18n/messages.ts";
-import { DEPTH_COLORS } from "./depth-colors.ts";
+import { ICON_PATHS, Icon, LayerSwitch } from "./LayerSwitch.tsx";
+import { PATTERN_RATIO } from "./map-patterns.ts";
+import { FLOOD_LAYER, MAP_PATTERNS, buildStyle } from "./map-style.ts";
 
 type MapLibre = typeof import("maplibre-gl");
 type LoadedMap = { lib: MapLibre; map: MapLibreMap; wardLabels: RenderData["wardLabels"] };
+/** Read back from MapLibre after it has finished drawing, not copied from the switch. */
+type DrawnFlood = { layer: "visible" | "hidden"; areas: number };
 type MapStatus = "loading" | "ready" | "no-webgl" | "failed" | "data-failed";
 
 const STATUS_MESSAGE: Record<Exclude<MapStatus, "ready">, MessageKey> = {
@@ -38,26 +41,62 @@ type Props = {
   locale: Locale;
   selected: LonLat | null;
   onSelect: (query: HazardQuery) => void;
+  showFlood: boolean;
+  onShowFloodChange: (showFlood: boolean) => void;
 };
 
-export function HazardMap({ release, locale, selected, onSelect }: Props) {
+/** The flat map: official outlines at their exact coordinates, and the only map that checks a point. */
+export function HazardMap({
+  release,
+  locale,
+  selected,
+  onSelect,
+  showFlood,
+  onShowFloodChange,
+}: Props) {
   const t = MESSAGES[locale];
   const containerRef = useRef<HTMLDivElement>(null);
   const onSelectRef = useRef(onSelect);
   const [status, setStatus] = useState<MapStatus>("loading");
   const [loaded, setLoaded] = useState<LoadedMap | null>(null);
   const [tapTooCoarse, setTapTooCoarse] = useState(false);
+  const [drawnFlood, setDrawnFlood] = useState<DrawnFlood | null>(null);
 
   useEffect(() => {
     onSelectRef.current = onSelect;
   }, [onSelect]);
 
-  // Marker and label effects come before the map effect so they clean up before map.remove().
+  // Effects that use the map come before the map effect so they clean up before map.remove().
+  useEffect(() => {
+    if (!loaded) return;
+    const { map } = loaded;
+    const report = () => {
+      const isHidden = map.getLayoutProperty(FLOOD_LAYER, "visibility") === "none";
+      const layer = isHidden ? "hidden" : "visible";
+      const areas = map.queryRenderedFeatures({ layers: [FLOOD_LAYER] }).length;
+      setDrawnFlood((current) =>
+        current?.layer === layer && current.areas === areas ? current : { layer, areas },
+      );
+    };
+    map.on("idle", report);
+    // The first idle event may already have passed.
+    map.triggerRepaint();
+    return () => {
+      map.off("idle", report);
+      setDrawnFlood(null);
+    };
+  }, [loaded]);
+
+  // An immediate switch: a fade could look like water rising over time.
+  useEffect(() => {
+    loaded?.map.setLayoutProperty(FLOOD_LAYER, "visibility", showFlood ? "visible" : "none");
+  }, [loaded, showFlood]);
+
   useEffect(() => {
     if (!loaded || !selected || !boundsContain(release.workBounds, selected)) return;
     const { lib, map } = loaded;
     const position: [number, number] = [selected.lon, selected.lat];
-    const marker = new lib.Marker({ color: "#0b3d5c" }).setLngLat(position).addTo(map);
+    const marker = new lib.Marker({ color: "#c2410c" }).setLngLat(position).addTo(map);
     if (!map.getBounds().contains(position)) map.easeTo({ center: position });
     return () => {
       marker.remove();
@@ -125,6 +164,12 @@ export function HazardMap({ release, locale, selected, onSelect }: Props) {
         created.keyboard.disableRotation();
         created.addControl(new lib.ScaleControl({ unit: "metric" }), "bottom-left");
 
+        created.on("style.load", () => {
+          for (const [id, draw] of Object.entries(MAP_PATTERNS)) {
+            created.addImage(id, draw(), { pixelRatio: PATTERN_RATIO });
+          }
+        });
+
         let isReady = false;
         created.on("load", () => {
           if (abort.signal.aborted) return;
@@ -177,37 +222,70 @@ export function HazardMap({ release, locale, selected, onSelect }: Props) {
   }
 
   return (
-    <div>
-      <div className="map-frame" data-map-status={status}>
+    <div className="hazard-map">
+      <LayerSwitch
+        isReady={loaded !== null}
+        showFlood={showFlood}
+        onChange={onShowFloodChange}
+        t={t}
+      />
+      <div
+        className="map-frame"
+        data-map-status={status}
+        data-flood-layer={drawnFlood?.layer}
+        data-flood-areas={drawnFlood?.areas}
+      >
         <div ref={containerRef} className="map-canvas" data-testid="map" />
         {status !== "ready" && (
           <p className="map-message" role="status">
             {t[STATUS_MESSAGE[status]]}
           </p>
         )}
+        {loaded && (
+          <>
+            <p className={showFlood ? "map-tag" : "map-tag is-hidden-layer"} role="status">
+              {showFlood ? t.floodShown : t.floodHidden}
+            </p>
+            <div className="map-controls">
+              <button
+                type="button"
+                aria-label={t.zoomIn}
+                title={t.zoomIn}
+                onClick={() => loaded.map.zoomIn()}
+              >
+                <Icon path={ICON_PATHS.zoomIn} />
+              </button>
+              <button
+                type="button"
+                aria-label={t.zoomOut}
+                title={t.zoomOut}
+                onClick={() => loaded.map.zoomOut()}
+              >
+                <Icon path={ICON_PATHS.zoomOut} />
+              </button>
+              <button
+                type="button"
+                aria-label={t.resetView}
+                title={t.resetView}
+                onClick={() => loaded.map.fitBounds(toLngLatBounds(release.workBounds))}
+              >
+                <Icon path={ICON_PATHS.whole} />
+              </button>
+            </div>
+          </>
+        )}
       </div>
-      {loaded && (
-        <div className="map-controls">
-          <button type="button" onClick={() => loaded.map.zoomIn()}>
-            {t.zoomIn}
-          </button>
-          <button type="button" onClick={() => loaded.map.zoomOut()}>
-            {t.zoomOut}
-          </button>
-          <button
-            type="button"
-            onClick={() => loaded.map.fitBounds(toLngLatBounds(release.workBounds))}
-          >
-            {t.resetView}
-          </button>
-          <button type="button" className="is-primary" onClick={checkCenter}>
+      <div className="map-actions">
+        {loaded && (
+          <button type="button" onClick={checkCenter}>
+            <Icon path="M12 2v6M12 16v6M2 12h6M16 12h6M12 11.9v.2" />
             {t.checkCenter}
           </button>
-        </div>
-      )}
-      <p className={tapTooCoarse ? "map-hint is-active" : "map-hint"} role="status">
-        {tapTooCoarse ? t.tapTooCoarse : t.mapHint}
-      </p>
+        )}
+        <p className={tapTooCoarse ? "map-hint is-active" : "map-hint"} role="status">
+          {tapTooCoarse ? t.tapTooCoarse : t.mapHintShort}
+        </p>
+      </div>
     </div>
   );
 }
@@ -229,89 +307,4 @@ function toLngLatBounds(bounds: Bounds): [[number, number], [number, number]] {
 
 function round6(value: number): number {
   return Math.round(value * 1e6) / 1e6;
-}
-
-function toBoxes(boxes: readonly Bounds[]): FeatureCollection {
-  return {
-    type: "FeatureCollection",
-    features: boxes.map(([west, south, east, north]) => ({
-      type: "Feature",
-      properties: {},
-      geometry: {
-        type: "Polygon",
-        coordinates: [
-          [
-            [west, south],
-            [east, south],
-            [east, north],
-            [west, north],
-            [west, south],
-          ],
-        ],
-      },
-    })),
-  };
-}
-
-/** Local data only: no tiles, sprites, or glyphs, so the map makes no external request. */
-function buildStyle(
-  { admin, flood }: { admin: FeatureCollection; flood: FeatureCollection },
-  quarantineBounds: readonly Bounds[],
-) {
-  const style: StyleSpecification = {
-    version: 8,
-    sources: {
-      // tolerance 0 turns off MapLibre's own line simplification.
-      admin: { type: "geojson", data: admin, tolerance: 0 },
-      flood: { type: "geojson", data: flood, tolerance: 0 },
-      quarantine: { type: "geojson", data: toBoxes(quarantineBounds), tolerance: 0 },
-    },
-    layers: [
-      { id: "outside", type: "background", paint: { "background-color": "#b9cdd6" } },
-      { id: "ward", type: "fill", source: "admin", paint: { "fill-color": "#eef1f0" } },
-      {
-        id: "flood",
-        type: "fill",
-        source: "flood",
-        paint: {
-          "fill-color": [
-            "match",
-            ["get", "rank"],
-            1,
-            DEPTH_COLORS[1],
-            2,
-            DEPTH_COLORS[2],
-            3,
-            DEPTH_COLORS[3],
-            4,
-            DEPTH_COLORS[4],
-            5,
-            DEPTH_COLORS[5],
-            DEPTH_COLORS[6],
-          ],
-          "fill-outline-color": "#a8796a",
-        },
-      },
-      {
-        id: "ward-line",
-        type: "line",
-        source: "admin",
-        paint: { "line-color": "#4d6570", "line-width": 1.4 },
-      },
-      // Neutral grey: these boxes mean "cannot be verified", never a depth.
-      {
-        id: "quarantine",
-        type: "fill",
-        source: "quarantine",
-        paint: { "fill-color": "#6b6b6b", "fill-opacity": 0.3 },
-      },
-      {
-        id: "quarantine-line",
-        type: "line",
-        source: "quarantine",
-        paint: { "line-color": "#3d3d3d", "line-width": 1.2, "line-dasharray": [3, 2] },
-      },
-    ],
-  };
-  return style;
 }

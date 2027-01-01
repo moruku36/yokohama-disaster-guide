@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0.0",
+  "epsg": "EPSG:6677",
+  "axisOrder": "easting-northing",
+  "originEpsg6677": {
+    "easting": -17368,
+    "northing": -60769
+  },
+  "centerLocalM": [
+    0,
+    0,
+    0
+  ],
+  "azimuthDeg": 225,
+  "depressionDeg": 45,
+  "refDistanceM": 1000,
+  "cameraOriginLocalM": [
+    500,
+    500.0000000000001,
+    707.1067811865474
+  ],
+  "basis": {
+    "right": [
+      -0.7071067811865477,
+      0.7071067811865475,
+      0
+    ],
+    "up": [
+      -0.4999999999999998,
+      -0.5,
+      0.7071067811865476
+    ],
+    "forward": [
+      -0.5,
+      -0.5000000000000001,
+      -0.7071067811865475
+    ]
+  },
+  "metersPerPixel": 0.34,
+  "nearM": 0,
+  "farM": 2500,
+  "imageWidthPx": 15488,
+  "imageHeightPx": 5888,
+  "imageOriginPx": {
+    "x": 5824,
+    "y": 3904
+  },
+  "workingGrid": {
+    "cols": 8,
+    "rows": 3,
+    "tileSizePx": 2048,
+    "overlapPx": 128,
+    "colOffset": -2,
+    "rowOffset": -1
+  },
+  "dzi": {
+    "tileSize": 512,
+    "overlap": 1,
+    "format": "jpeg"
+  },
+  "dataTileGrid": {
+    "tileSizePx": 1024,
+    "cols": 8,
+    "rows": 3,
+    "scale": 0.5
+  }
+}

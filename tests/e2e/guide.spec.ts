@@ -1,4 +1,15 @@
-import { expect, expectMapStatus, floodCard, manifest, openGuide, test } from "./support.ts";
+import { LOCALES, LOCALE_NAMES, MESSAGES } from "../../src/i18n/messages.ts";
+import {
+  expect,
+  expectMapStatus,
+  floodCard,
+  manifest,
+  openFlatMap,
+  openGuide,
+  openGuideAndPicker,
+  openSection,
+  test,
+} from "./support.ts";
 
 const EXPECTED_STATUS = {
   inside: "inside",
@@ -10,19 +21,51 @@ const EXPECTED_STATUS = {
 
 test("shows the local map with its limits, edition, and sources", async ({ page }) => {
   await openGuide(page);
+  await openFlatMap(page);
   await expectMapStatus(page, "ready");
-  await expect(page.getByRole("heading", { name: "行政界＋洪水想定図" })).toBeVisible();
-  await expect(page.getByText("現在の状況や予報ではありません")).toBeVisible();
   await expect(page.locator(".ward-label").first()).toBeVisible();
   for (const dataset of manifest.datasets) {
     await expect(page.getByText(dataset.attribution)).toBeVisible();
-    await expect(page.locator(`a[href="${dataset.sourceUrl}"]`)).toBeVisible();
   }
   await expect(page.locator('a[href="https://bousai.city.yokohama.lg.jp/"]').first()).toBeVisible();
+
+  await openSection(page, "map-guide");
+  await expect(page.getByRole("heading", { name: "行政界＋洪水想定図" })).toBeVisible();
+  await expect(page.getByText("現在の状況や予報ではありません")).toBeVisible();
+  const flood = manifest.datasets.find((dataset) => dataset.role === "flood")!;
+  await expect(page.getByTestId("map-guide")).toContainText(flood.version);
+  await openSection(page, "sources");
+  for (const dataset of manifest.datasets) {
+    await expect(page.locator(`a[href="${dataset.sourceUrl}"]`)).toBeVisible();
+  }
+});
+
+test("the main limits are visible without opening anything, in every language", async ({ page }) => {
+  await openGuide(page);
+  await openFlatMap(page);
+  await expectMapStatus(page, "ready");
+  for (const locale of LOCALES) {
+    const t = MESSAGES[locale];
+    await page.getByRole("button", { name: LOCALE_NAMES[locale], exact: true }).click();
+    await expect(page.getByRole("heading", { name: t.mapHeading })).toBeVisible();
+    for (const key of ["limitRiver", "limitSea", "limitNow", "limitBlank"] as const) {
+      await expect(page.locator(".limits").getByText(t[key], { exact: true })).toBeVisible();
+    }
+    for (const key of ["noticeShort", "notice", "processedNote", "floodShown"] as const) {
+      await expect(page.getByText(t[key])).toBeVisible();
+    }
+    await expect(page.locator(".legend")).toContainText(t.keyUnknown);
+    await expect(page.locator(".legend")).toContainText(t.keyOutside);
+    // The drawn town never appears without the caption that calls it decoration.
+    await expect(page.getByText(t.sceneCaption).filter({ visible: true })).toHaveCount(1);
+    await expect(page.locator(".model-town").filter({ visible: true })).toHaveCount(1);
+  }
 });
 
 test("warns about invalid source areas in every language and in the sources", async ({ page }) => {
   await openGuide(page);
+  await openSection(page, "map-guide");
+  await openSection(page, "sources");
   const { featureCount, invalidFeatureCount, excludedFromRender } = manifest.topologyAudit;
   for (const [language, disclaimer] of [
     ["日本語", "浸水しないという意味ではありません"],
@@ -42,7 +85,7 @@ test("warns about invalid source areas in every language and in the sources", as
 });
 
 test("switches between the three languages and keeps the result", async ({ page }) => {
-  await openGuide(page);
+  await openGuideAndPicker(page);
   await page.getByTestId("demo-1").click();
   const status = await floodCard(page).first().getAttribute("data-status");
 
@@ -59,25 +102,35 @@ test("switches between the three languages and keeps the result", async ({ page 
 
 for (const point of manifest.demoPoints) {
   test(`${point.id} (${point.kind}) gives ${EXPECTED_STATUS[point.kind]}`, async ({ page }) => {
-    await openGuide(page);
+    await openGuideAndPicker(page);
     await page.getByTestId(point.id).click();
     const card = floodCard(page);
     await expect(card).toHaveCount(1);
     await expect(card).toHaveAttribute("data-status", EXPECTED_STATUS[point.kind]);
     await expect(card.locator(".depth")).toHaveCount(point.kind === "inside" ? 1 : 0);
     if (point.kind !== "inside") await expect(card).not.toContainText(/\dm(以上|未満)/);
-    if (point.kind === "quarantined") await expect(card).toContainText("形に不備がある元データ");
+    // The short reason is on the card itself; the full one opens below it.
+    const quarantined = point.kind === "quarantined";
+    if (quarantined) await expect(card.getByText(MESSAGES.ja.brief_quarantined)).toBeVisible();
+    await openSection(page, "flood-more");
+    if (quarantined) await expect(card.getByText("形に不備がある元データ")).toBeVisible();
+    await openSection(page, "result-more");
+    await expect(page.locator(".result-point")).toContainText(String(point.lon));
+    await expect(page.locator(".result-point")).toBeVisible();
+    await expect(page.locator(".not-included li")).toHaveCount(5);
+    await expect(page.locator(".not-included")).toBeVisible();
     for (const hazard of ["tsunami", "landslide"]) {
-      await expect(page.locator(`li[data-hazard="${hazard}"]`)).toHaveAttribute(
-        "data-status",
-        "not_loaded",
-      );
+      const row = page.locator(`li[data-hazard="${hazard}"]`);
+      await expect(row).toHaveAttribute("data-status", "not_loaded");
+      await expect(row).toBeVisible();
     }
   });
 }
 
 test("the lookup works with the keyboard alone", async ({ page }) => {
   await openGuide(page);
+  await page.getByTestId("point-picker").locator("summary").focus();
+  await page.keyboard.press("Enter");
   await page.getByTestId("demo-1").focus();
   await page.keyboard.press("Enter");
   await expect(floodCard(page).first()).toBeVisible();
@@ -96,6 +149,7 @@ test("the lookup works with the keyboard alone", async ({ page }) => {
 
 test("a map click sends the point in a POST body and marks it", async ({ page }) => {
   await openGuide(page);
+  await openFlatMap(page);
   await expectMapStatus(page, "ready");
   const sent = page.waitForRequest("**/api/hazards");
   await page.getByTestId("map").click({ position: { x: 200, y: 200 } });
@@ -114,7 +168,7 @@ test("a map click sends the point in a POST body and marks it", async ({ page })
 });
 
 test("a slow earlier reply never replaces a newer one", async ({ page }) => {
-  await openGuide(page);
+  await openGuideAndPicker(page);
   let releaseFirst = () => {};
   const firstHeld = new Promise<void>((resolve) => {
     releaseFirst = resolve;
@@ -139,7 +193,7 @@ test("a slow earlier reply never replaces a newer one", async ({ page }) => {
 });
 
 test("a failed request shows an error and can be retried", async ({ page }) => {
-  await openGuide(page);
+  await openGuideAndPicker(page);
   await page.route("**/api/hazards", (route) => route.abort());
   await page.getByTestId("demo-1").click();
   await expect(page.locator('[data-lookup="error"]')).toBeVisible();
@@ -154,7 +208,8 @@ test("without WebGL the demo coordinates still work", async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
-  await openGuide(page);
+  await openGuideAndPicker(page);
+  await openFlatMap(page);
   await expectMapStatus(page, "no-webgl");
   await page.getByTestId("demo-1").click();
   await expect(floodCard(page).first()).toBeVisible();
@@ -167,6 +222,7 @@ test("a map file from another release is not drawn", async ({ page }) => {
     }),
   );
   await openGuide(page);
+  await openFlatMap(page);
   await expectMapStatus(page, "data-failed");
 });
 

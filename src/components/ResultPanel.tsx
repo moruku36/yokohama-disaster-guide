@@ -1,6 +1,6 @@
 import type { LookupState } from "../client/lookup-controller.ts";
 import { isDepthRank } from "../domain/depth.ts";
-import type { HazardResponse, RiskFact, RiskStatus } from "../domain/schema.ts";
+import type { HazardQuery, HazardResponse, RiskFact, RiskStatus } from "../domain/schema.ts";
 import { format } from "../i18n/messages.ts";
 import type { Locale, Messages } from "../i18n/messages.ts";
 import { DEPTH_COLORS } from "./depth-colors.ts";
@@ -22,15 +22,6 @@ export function ResultPanel({ state, locale, t, onRetry }: Props) {
   return (
     <section className="panel" aria-labelledby="result-title" data-lookup={state.kind}>
       <h2 id="result-title">{t.resultTitle}</h2>
-      {state.kind !== "idle" && (
-        <p className="result-point">
-          {format(t.resultPoint, {
-            lon: state.query.lon,
-            lat: state.query.lat,
-            uncertainty: state.query.uncertaintyM,
-          })}
-        </p>
-      )}
       <p role="status" className={state.kind === "ready" ? "visually-hidden" : "result-status"}>
         {statusText(state, t)}
       </p>
@@ -42,6 +33,8 @@ export function ResultPanel({ state, locale, t, onRetry }: Props) {
       {state.kind === "ready" && (
         <>
           <Facts response={state.response} t={t} />
+          <OfficialLinks t={t} />
+          <MoreDetails query={state.query} response={state.response} t={t} />
           <ExplanationPanel
             key={`${JSON.stringify(state.query)} ${locale}`}
             query={state.query}
@@ -49,7 +42,6 @@ export function ResultPanel({ state, locale, t, onRetry }: Props) {
             locale={locale}
             t={t}
           />
-          <NotIncluded response={state.response} t={t} />
         </>
       )}
     </section>
@@ -97,7 +89,6 @@ function Facts({ response, t }: { response: HazardResponse; t: Messages }) {
           >
             <strong>{t[`hazard_${fact.hazard}`]}</strong>
             <StatusChip status={fact.status} t={t} />
-            <span>{t[`detail_${fact.status}`]}</span>
           </li>
         ))}
       </ul>
@@ -105,25 +96,43 @@ function Facts({ response, t }: { response: HazardResponse; t: Messages }) {
   );
 }
 
-function NotIncluded({ response, t }: { response: HazardResponse; t: Messages }) {
+type MoreDetailsProps = { query: HazardQuery; response: HazardResponse; t: Messages };
+
+/** The exact point, and what the lookup leaves out. */
+function MoreDetails({ query, response, t }: MoreDetailsProps) {
   return (
-    <>
+    <details className="more" data-testid="result-more">
+      <summary>{t.moreTitle}</summary>
+      <p className="result-point">
+        {format(t.resultPoint, {
+          lon: query.lon,
+          lat: query.lat,
+          uncertainty: query.uncertaintyM,
+        })}
+      </p>
+      {response.facts
+        .filter((fact) => fact.hazard !== "flood")
+        .map((fact) => (
+          <p key={fact.factId}>
+            <strong>{t[`hazard_${fact.hazard}`]}</strong> {t[`detail_${fact.status}`]}
+          </p>
+        ))}
       <h3>{t.notIncludedTitle}</h3>
       <ul className="not-included">
         {response.notIncluded.map((item) => (
           <li key={item}>{t[`notIncluded_${item}`]}</li>
         ))}
       </ul>
-      <OfficialLinks t={t} />
-    </>
+    </details>
   );
 }
 
+/** Status, depth or the reason there is none, in one glance. The full wording is one click away. */
 function FloodCard({ fact, marginM, t }: { fact: RiskFact; marginM: number; t: Messages }) {
   const rank = Number(fact.category?.code);
   // A dataset id means the release itself is intact and only this place is quarantined.
   const isQuarantined = fact.status === "data_unavailable" && fact.datasetId !== null;
-  const detail = isQuarantined ? t.detail_quarantined : t[`detail_${fact.status}`];
+  const reason = isQuarantined ? "quarantined" : fact.status;
   return (
     <article
       id={`fact-${fact.factId}`}
@@ -134,7 +143,6 @@ function FloodCard({ fact, marginM, t }: { fact: RiskFact; marginM: number; t: M
     >
       <h3>{t.hazard_flood}</h3>
       <StatusChip status={fact.status} t={t} />
-      <p>{format(detail, { margin: marginM })}</p>
       {fact.category && (
         <p className="depth">
           {isDepthRank(rank) && (
@@ -143,17 +151,22 @@ function FloodCard({ fact, marginM, t }: { fact: RiskFact; marginM: number; t: M
           {t[fact.category.labelKey]}
         </p>
       )}
-      {fact.scenario && <p className="fine-print">{t[`scenario_${fact.scenario}`]}</p>}
-      {fact.sourceFeatureIds.length > 0 && (
-        <details>
-          <summary>{t.evidence}</summary>
-          <ul className="evidence">
-            {fact.sourceFeatureIds.map((id) => (
-              <li key={id}>{id}</li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <p>{format(t[`brief_${reason}`], { margin: marginM })}</p>
+      <details className="more" data-testid="flood-more">
+        <summary>{t.cardDetails}</summary>
+        <p>{format(t[`detail_${reason}`], { margin: marginM })}</p>
+        {fact.scenario && <p className="fine-print">{t[`scenario_${fact.scenario}`]}</p>}
+        {fact.sourceFeatureIds.length > 0 && (
+          <>
+            <h4>{t.evidence}</h4>
+            <ul className="evidence">
+              {fact.sourceFeatureIds.map((id) => (
+                <li key={id}>{id}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </details>
     </article>
   );
 }

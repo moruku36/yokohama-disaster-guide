@@ -1,7 +1,15 @@
 import { HTML_LANG, LOCALES, LOCALE_NAMES, MESSAGES } from "../../src/i18n/messages.ts";
 import { hazardSchema } from "../../src/domain/schema.ts";
 import { LEARN_SOURCE_URLS, YOKOHAMA_PORTAL_URL } from "../../src/links.ts";
-import { expect, expectMapStatus, floodCard, openGuide, test } from "./support.ts";
+import {
+  expect,
+  expectMapStatus,
+  floodCard,
+  openFlatMap,
+  openGuide,
+  openGuideAndPicker,
+  test,
+} from "./support.ts";
 
 test("explains each hazard in every language, marked as a schematic", async ({ page }) => {
   await openGuide(page);
@@ -38,7 +46,8 @@ test("explains each hazard in every language, marked as a schematic", async ({ p
 test("learning sends no request, and the map and result are still there on return", async ({
   page,
 }) => {
-  await openGuide(page);
+  await openGuideAndPicker(page);
+  await openFlatMap(page);
   await expectMapStatus(page, "ready");
   await page.getByTestId("demo-1").click();
   await expect(floodCard(page)).toBeVisible();
