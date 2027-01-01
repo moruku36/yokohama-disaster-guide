@@ -5,7 +5,9 @@ For what the app does today and how to run it, start with the top-level README: 
 | Document | Contents |
 |---|---|
 | [gis-mvp.ja.md](gis-mvp.ja.md) | Map data, lookup rules, limits, and the Learn screen (Japanese) |
-| [evidence/gis-mvp-verification.ja.md](evidence/gis-mvp-verification.ja.md) | Test results (Japanese) |
+| [gemini-mock.ja.md](gemini-mock.ja.md) | The mock notice reading and explanations: contract, checks, limits, and what to confirm before connecting a real API (Japanese) |
+| [evidence/gis-mvp-verification.ja.md](evidence/gis-mvp-verification.ja.md) | GIS and learning test results (Japanese) |
+| [evidence/gemini-mock-verification.ja.md](evidence/gemini-mock-verification.ja.md) | Gemini mock test results and limitations (Japanese) |
 | [architecture.ja.md](architecture.ja.md) | Overall design, including features not built yet (Japanese) |
 | [architecture-review.ja.md](architecture-review.ja.md) | Review of that design (Japanese) |
 | [evidence/](evidence/) | Saved Prism output and other records |

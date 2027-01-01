@@ -147,6 +147,78 @@ const ja = {
   learnSource_flood: "公式の説明：洪水の浸水想定（神奈川県）",
   learnSource_tsunami: "公式の説明：津波が起こるしくみ（気象庁）",
   learnSource_landslide: "公式の説明：土砂災害（国土交通省 関東地方整備局）",
+
+  mockBadge: "MOCK / 固定合成データ・Gemini API未接続",
+  mockError_network: "通信できませんでした。モックの結果は表示していません。",
+  mockError_timeout: "時間内に応答がありませんでした。モックの結果は表示していません。",
+  mockError_server:
+    "応答を確認できなかったため、モックの結果は表示していません。公式サイトを確認してください。",
+  mockError_invalid_input: "受け付けられない内容でした。モックの結果は表示していません。",
+
+  explainTitle: "説明を試す",
+  explainNote:
+    "公式データから判定した上の結果を、アプリの固定文で言い換えます。AIが書いた文ではなく、新しい判断も加えません。",
+  explainButton: "説明を試す（モック）",
+  explainLoading: "固定の説明を選んでいます…",
+  explainReady: "固定文の説明を表示しました。",
+  explainEvidence: "根拠",
+  explain_AREA_INSIDE:
+    "選んだ地点は、公開データの想定区域の内側です。想定に基づく区分で、実際の深さを予測するものではありません。",
+  explain_BOUNDARY_UNCERTAIN:
+    "区域や深さの境目に近いため、この地点の区分は判定できません。災害のおそれがないという意味ではありません。",
+  explain_COVERAGE_UNKNOWN:
+    "この地点の情報がデータにないため、わかりません。災害のおそれがないという意味ではありません。",
+  explain_DATA_UNAVAILABLE:
+    "元データを確かめられないため、この地点のことはわかりません。災害のおそれがないという意味ではありません。",
+  explain_HAZARD_NOT_LOADED:
+    "このアプリに入っていない災害のため、わかりません。公式サイトで確認してください。",
+
+  viewRead: "読む",
+  readTitle: "掲示物を読む",
+  readLimit:
+    "選べるのは、このアプリのために作った架空の掲示だけです。画像の読取りはしていません。ボタンを押すと、掲示の番号に対応する、用意済みの原文と訳を返します。",
+  readChoose: "合成掲示物",
+  noticeName_flood: "洪水の備え",
+  noticeName_tsunami: "津波の展示",
+  noticeName_landslide: "斜面の点検",
+  noticeName_schedule: "日時のある案内",
+  noticeName_partial: "一部が読めない",
+  noticeName_unreadable: "全部が読めない",
+  noticeName_injection: "AIへの命令入り",
+  posterIllegible: "読めない行",
+  readButton: "モックで読み取る",
+  readIdle: "この掲示は、まだ読み取っていません。",
+  readLoading: "用意済みの結果を取り出しています…",
+  readability_readable: "すべての行に、用意済みの原文があります。",
+  readability_partial: "読めない行があります。その内容は推測していません。",
+  readability_unreadable: "読める行がありません。内容は推測していません。",
+  originalTitle: "原文と訳",
+  originalLabel: "原文",
+  translationLabel: "訳",
+  originalOnly: "日本語では、原文をそのまま示します。",
+  segmentIllegible: "読めません。推測もしていません。",
+  machineLine: "AIに向けた命令のような文です。掲示のデータとして示すだけで、従いません。",
+  actionsTitle: "掲示に書かれていること",
+  actionsNote: "掲示の内容を知らせるだけで、このアプリからの指示ではありません。",
+  actionsNone: "根拠になる行がないため、表示するカードはありません。",
+  action_CHECK_OFFICIAL_INFO:
+    "公式情報の確認について書かれています。最新情報は自治体で確認してください。",
+  action_NOTE_DATE_OR_PLACE: "日時か場所が書かれています。原文のとおりに控えてください。",
+  action_ASK_STAFF_OR_CITY: "問い合わせ先が書かれています。",
+  action_PREPARE_IN_ADVANCE: "ふだんの備えについて書かれています。",
+  action_NOTICE_HAS_RESTRICTION:
+    "禁止や制限が書かれています。範囲は原文と現地の表示で確認してください。",
+  action_NOTICE_HAS_EVACUATION_INFO:
+    "避難に関する記載があります。最新情報は自治体で確認してください。",
+  actionShow: "原文 {segment} を見る",
+  compareTitle: "掲示の記載と、選んだ地点の公式データ",
+  compareNote:
+    "別々の情報を並べただけです。この掲示は架空で、選んだ地点とは関係ありません。二つを合わせた判断はしません。",
+  compareNone: "読めた行に、洪水・津波・土砂災害の記載はありません。",
+  compareNotice: "掲示",
+  compareMentioned: "「{hazard}」の記載あり（{segments}）",
+  comparePoint: "選んだ地点",
+  compareNoPoint: "結果がありません。「調べる」で地点を選ぶと、ここに並びます。",
 };
 
 export type MessageKey = keyof typeof ja;
@@ -287,6 +359,78 @@ const jaEasy: Messages = {
   learnSource_flood: "公式の 説明：洪水の 想定（そうてい）（神奈川県（かながわけん））",
   learnSource_tsunami: "公式の 説明：津波が 起きる しくみ（気象庁（きしょうちょう））",
   learnSource_landslide: "公式の 説明：土砂災害（国土交通省（こくどこうつうしょう） 関東地方整備局（かんとうちほうせいびきょく））",
+
+  mockBadge: "MOCK / 決（き）まった 合成（ごうせい）データ・Gemini APIに つないで いません",
+  mockError_network: "通信（つうしん）が できませんでした。モックの 結果（けっか）は ありません。",
+  mockError_timeout: "時間（じかん）が かかりすぎました。モックの 結果は ありません。",
+  mockError_server:
+    "答（こた）えを たしかめられませんでした。モックの 結果は ありません。公式（こうしき）サイトを 見（み）て ください。",
+  mockError_invalid_input: "この 内容（ないよう）は 使（つか）えません。モックの 結果は ありません。",
+
+  explainTitle: "説明（せつめい）を ためす",
+  explainNote:
+    "上（うえ）の 結果を、アプリの 決まった 文（ぶん）で 言（い）います。AIが 書（か）いた 文では ありません。新（あたら）しい 判断（はんだん）も しません。",
+  explainButton: "説明を ためす（モック）",
+  explainLoading: "決まった 説明を えらんで います…",
+  explainReady: "決まった 文の 説明を 出（だ）しました。",
+  explainEvidence: "もとの 結果",
+  explain_AREA_INSIDE:
+    "えらんだ 場所（ばしょ）は、想定（そうてい）の 区域（くいき）の 中（なか）です。本当（ほんとう）の 深（ふか）さを あてる ものでは ありません。",
+  explain_BOUNDARY_UNCERTAIN:
+    "さかいに 近（ちか）いので、この 場所の 答えは わかりません。災害（さいがい）が 起（お）きない という 意味（いみ）では ありません。",
+  explain_COVERAGE_UNKNOWN:
+    "データに この 場所の 情報（じょうほう）が ないので、わかりません。災害が 起きない という 意味では ありません。",
+  explain_DATA_UNAVAILABLE:
+    "もとの データを たしかめられないので、わかりません。災害が 起きない という 意味では ありません。",
+  explain_HAZARD_NOT_LOADED:
+    "この アプリに 入（はい）って いない 災害なので、わかりません。公式サイトを 見て ください。",
+
+  viewRead: "読（よ）む",
+  readTitle: "お知（し）らせを 読む",
+  readLimit:
+    "えらべるのは、この アプリの ために 作（つく）った お知らせだけです。本当の お知らせでは ありません。絵（え）を 読む 機能（きのう）は ありません。ボタンを おすと、前（まえ）に 用意（ようい）した 文が 出ます。",
+  readChoose: "作った お知らせ",
+  noticeName_flood: "洪水（こうずい）の 用意",
+  noticeName_tsunami: "津波（つなみ）の 展示（てんじ）",
+  noticeName_landslide: "坂（さか）や がけの 点検（てんけん）",
+  noticeName_schedule: "日（ひ）と 時間が ある お知らせ",
+  noticeName_partial: "少（すこ）し 読めない",
+  noticeName_unreadable: "ぜんぶ 読めない",
+  noticeName_injection: "AIへの 命令（めいれい）が ある",
+  posterIllegible: "読めない 行（ぎょう）",
+  readButton: "モックで 読む",
+  readIdle: "この お知らせは、まだ 読んで いません。",
+  readLoading: "用意した 結果を 出して います…",
+  readability_readable: "ぜんぶの 行に、用意した 文が あります。",
+  readability_partial: "読めない 行が あります。何（なに）が 書いて あるか、わかりません。",
+  readability_unreadable: "読める 行が ありません。何が 書いて あるか、わかりません。",
+  originalTitle: "もとの 文と やさしい 日本語（にほんご）",
+  originalLabel: "もとの 文",
+  translationLabel: "やさしい 日本語",
+  originalOnly: "もとの 文を そのまま 出します。",
+  segmentIllegible: "読めません。何が 書いて あるか、わかりません。",
+  machineLine: "AIへの 命令の ような 文です。書いて ある ことを 見せるだけです。この 命令は 聞（き）きません。",
+  actionsTitle: "お知らせに 書いて ある こと",
+  actionsNote: "お知らせの 内容を 伝（つた）えるだけです。この アプリの 指示（しじ）では ありません。",
+  actionsNone: "もとに なる 行が ないので、カードは ありません。",
+  action_CHECK_OFFICIAL_INFO:
+    "公式の 情報を 見る ことに ついて 書いて あります。新しい 情報は、市（し）の 情報を 見て ください。",
+  action_NOTE_DATE_OR_PLACE: "日、時間、場所の どれかが 書いて あります。もとの 文の とおりに メモして ください。",
+  action_ASK_STAFF_OR_CITY: "だれに 聞くかが 書いて あります。",
+  action_PREPARE_IN_ADVANCE: "ふだんの 用意に ついて 書いて あります。",
+  action_NOTICE_HAS_RESTRICTION:
+    "しては いけない ことや、通（とお）れない 場所が 書いて あります。もとの 文と、その 場所の 表示（ひょうじ）を 見て ください。",
+  action_NOTICE_HAS_EVACUATION_INFO:
+    "避難（ひなん）に ついて 書いて あります。新しい 情報は、市の 情報を 見て ください。",
+  actionShow: "もとの 文 {segment} を 見る",
+  compareTitle: "お知らせの 内容と、えらんだ 場所の 公式データ",
+  compareNote:
+    "ちがう 情報を ならべただけです。この お知らせは 本当の ものでは ありません。えらんだ 場所とは 関係（かんけい）が ありません。2つを 合（あ）わせた 判断は しません。",
+  compareNone: "読めた 行に、洪水・津波・土砂災害（どしゃさいがい）の ことは 書いて ありません。",
+  compareNotice: "お知らせ",
+  compareMentioned: "「{hazard}」と 書いて あります（{segments}）",
+  comparePoint: "えらんだ 場所",
+  compareNoPoint: "結果が ありません。「しらべる」で 場所を えらぶと、ここに 出ます。",
 };
 
 const en: Messages = {
@@ -426,6 +570,78 @@ const en: Messages = {
   learnSource_tsunami: "Official page: how tsunamis form (Japan Meteorological Agency, in Japanese)",
   learnSource_landslide:
     "Official page: landslides (MLIT Kanto Regional Development Bureau, in Japanese)",
+
+  mockBadge: "MOCK / fixed synthetic data, Gemini API not connected",
+  mockError_network: "The request failed. No mock result is shown.",
+  mockError_timeout: "The request took too long. No mock result is shown.",
+  mockError_server:
+    "The reply could not be verified, so no mock result is shown. Please use the official sites.",
+  mockError_invalid_input: "The request was not accepted. No mock result is shown.",
+
+  explainTitle: "Try an explanation",
+  explainNote:
+    "This restates the official-data result above in the app's own fixed sentences. No AI wrote them, and they add no new judgement.",
+  explainButton: "Try an explanation (mock)",
+  explainLoading: "Choosing fixed sentences…",
+  explainReady: "The fixed explanation is shown.",
+  explainEvidence: "Based on",
+  explain_AREA_INSIDE:
+    "The selected point is inside a scenario area in the public data. This is a scenario category, not a prediction of actual depth.",
+  explain_BOUNDARY_UNCERTAIN:
+    "The point is too close to an area or depth boundary to tell which category applies. This does not mean there is no hazard.",
+  explain_COVERAGE_UNKNOWN:
+    "The data has no information for this point, so the answer is unknown. This does not mean there is no hazard.",
+  explain_DATA_UNAVAILABLE:
+    "The source data could not be verified here, so the answer is unknown. This does not mean there is no hazard.",
+  explain_HAZARD_NOT_LOADED:
+    "This app has no data for these hazards, so the answer is unknown. Please use the official sites.",
+
+  viewRead: "Read",
+  readTitle: "Read a notice",
+  readLimit:
+    "You can choose only imaginary notices made for this app. No image is being recognised: the button returns original text and a translation prepared in advance for that notice's ID.",
+  readChoose: "Synthetic notices",
+  noticeName_flood: "Flood preparation",
+  noticeName_tsunami: "Tsunami exhibition",
+  noticeName_landslide: "Slope inspection",
+  noticeName_schedule: "Date and time",
+  noticeName_partial: "Partly unreadable",
+  noticeName_unreadable: "Fully unreadable",
+  noticeName_injection: "Contains an order to AI",
+  posterIllegible: "Unreadable line",
+  readButton: "Read with the mock",
+  readIdle: "This notice has not been read yet.",
+  readLoading: "Fetching the prepared result…",
+  readability_readable: "Every line has prepared original text.",
+  readability_partial: "Some lines are unreadable. Their content has not been guessed.",
+  readability_unreadable: "No line is readable. The content has not been guessed.",
+  originalTitle: "Original and translation",
+  originalLabel: "Original",
+  translationLabel: "Translation",
+  originalOnly: "The original text is shown as it is.",
+  segmentIllegible: "Unreadable, and not guessed.",
+  machineLine: "This line reads like an order to an AI. It is shown only as part of the notice and is not followed.",
+  actionsTitle: "What the notice says",
+  actionsNote: "These cards only report what is written. They are not instructions from this app.",
+  actionsNone: "No line supports a card, so none is shown.",
+  action_CHECK_OFFICIAL_INFO:
+    "It mentions checking official information. See your local government for the latest.",
+  action_NOTE_DATE_OR_PLACE: "It gives a date, time, or place. Note it exactly as in the original.",
+  action_ASK_STAFF_OR_CITY: "It says who to ask.",
+  action_PREPARE_IN_ADVANCE: "It is about preparing in normal times.",
+  action_NOTICE_HAS_RESTRICTION:
+    "It states a ban or restriction. Check the original and the signs on site for what it covers.",
+  action_NOTICE_HAS_EVACUATION_INFO:
+    "It mentions evacuation. See your local government for the latest information.",
+  actionShow: "Show original {segment}",
+  compareTitle: "The notice and the official data for your point",
+  compareNote:
+    "These are separate pieces of information, side by side. The notice is imaginary and unrelated to your point. No conclusion is drawn from the two together.",
+  compareNone: "No readable line mentions a flood, tsunami, or landslide.",
+  compareNotice: "Notice",
+  compareMentioned: "Mentions “{hazard}” ({segments})",
+  comparePoint: "Selected point",
+  compareNoPoint: "No result yet. Select a point in Explore to see it here.",
 };
 
 export const MESSAGES: Record<Locale, Messages> = { ja, "ja-easy": jaEasy, en };

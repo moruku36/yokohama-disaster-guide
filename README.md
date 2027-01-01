@@ -7,7 +7,7 @@ A web app for learning about Yokohama's disaster risks before an emergency, in J
 It is an entry for **Build the Future with the Gemini API** (Google DeepMind × Cerebral Valley), due **2027-01-11 16:59 JST**.
 
 > [!IMPORTANT]
-> **This is a prototype that runs only on your own computer.** It has no public URL, and the app does not call Gemini yet. It does not replace warnings or evacuation information. In an emergency, check the [Yokohama City disaster information portal](https://bousai.city.yokohama.lg.jp/).
+> **This is a prototype that runs only on your own computer.** It has no public URL, and the app does not call Gemini yet: the notice reading and explanations are mocks with fixed answers. It does not replace warnings or evacuation information. In an emergency, check the [Yokohama City disaster information portal](https://bousai.city.yokohama.lg.jp/).
 
 ## Screens
 
@@ -23,6 +23,14 @@ The map covers one modeled scenario: maximum-scale flooding from the Katabira Ri
 
 Choose flood, tsunami, or landslide to see a three-step explanation and a link to an official page. The town is imaginary, and the drawings do not show real places, depths, or affected areas.
 
+### Read: try the notice reader (mock)
+
+![Read screen in English: a synthetic Japanese notice beside its original text, English translation, and evidence cards, with a badge saying MOCK and Gemini API not connected](docs/images/notice-en.png)
+
+Choose one of seven imaginary notices to see its original Japanese, a translation, and cards that quote the lines they are based on. **No image is recognised.** The app returns text prepared in advance for each notice, and you cannot upload a photo.
+
+The Explore result also has a "Try an explanation (mock)" button. It restates the map result in fixed sentences. Both features are labelled MOCK on screen.
+
 ## What works now
 
 | Feature | Status |
@@ -33,10 +41,12 @@ Choose flood, tsunami, or landslide to see a three-step explanation and a link t
 | Tsunami and landslide map layers | Not included; explanations only |
 | Other rivers, inland flooding, storm surge, earthquakes | Not included |
 | Evacuation sites and routes, live warnings or site status | Not included |
-| Gemini explanations and reading of Japanese notices | Planned, through an approved gateway |
+| Reading of Japanese notices | Mock only: seven synthetic notices with fixed answers |
+| Explanations of a map result | Mock only: fixed sentences chosen from the lookup result |
+| Gemini API calls and photo upload | Not connected. Planned, through an approved gateway |
 | Public URL | Planned |
 
-For Gemini, the only check so far is one manual test in the gateway's playground, where a synthetic message returned `PONG`. That does not show that the planned features work.
+For Gemini, the only check so far is one manual test in the gateway's playground, where a synthetic message returned `PONG`. Calls from the app, image input, JSON output, authentication, data retention, and cost are all unconfirmed. So is whether calls through the gateway meet the hackathon rules; the mock is not evidence that they do. See the [mock notes](docs/gemini-mock.ja.md) (Japanese).
 
 ## Run it locally
 
@@ -86,14 +96,17 @@ flowchart LR
     E --> F["Explore screen"]
     D --> F
     G["Original drawings<br>and fixed text"] --> H["Learn screen"]
+    K["Synthetic notices"] --> L["Mock provider<br>and checks"]
+    E -->|"categories only"| L
+    L --> M["Read screen and<br>explanations"]
   end
   subgraph later["Planned, not connected"]
     I["Approved gateway"] -.-> J["Gemini"]
   end
-  E -.-> I
+  L -.-> I
 ```
 
-The lookup uses the original shapes and never involves AI. The Learn screen uses no hazard data and sends no location.
+The lookup uses the original shapes and never involves AI. The Learn screen uses no hazard data and sends no location. For a mock explanation, the server looks the point up again and passes on only categories, not the location.
 
 ## Limits of the flood data
 
@@ -102,7 +115,7 @@ The lookup uses the original shapes and never involves AI. The Learn screen uses
 - **No colour does not mean a place will stay dry.** It means this data has no information there.
 - **The results have not been checked against the official map.** The comparison above used a second implementation by the same author, so it is not independent proof.
 
-Test results: [verification record](docs/evidence/gis-mvp-verification.ja.md) (Japanese). Lookup rules and data handling: [GIS notes](docs/gis-mvp.ja.md) (Japanese).
+Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.md) and [Gemini mock verification](docs/evidence/gemini-mock-verification.ja.md) (Japanese). Lookup rules and data handling: [GIS notes](docs/gis-mvp.ja.md) (Japanese).
 
 ## Data and licences
 

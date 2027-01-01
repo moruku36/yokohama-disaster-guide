@@ -2,9 +2,10 @@ import type { LookupState } from "../client/lookup-controller.ts";
 import { isDepthRank } from "../domain/depth.ts";
 import type { HazardResponse, RiskFact, RiskStatus } from "../domain/schema.ts";
 import { format } from "../i18n/messages.ts";
-import type { Messages } from "../i18n/messages.ts";
-import { HAZARD_PORTAL_URL, YOKOHAMA_PORTAL_URL } from "../links.ts";
+import type { Locale, Messages } from "../i18n/messages.ts";
 import { DEPTH_COLORS } from "./depth-colors.ts";
+import { ExplanationPanel } from "./ExplanationPanel.tsx";
+import { OfficialLinks } from "./OfficialLinks.tsx";
 
 /** Shapes differ as well as colours, so the status never depends on colour alone. */
 const STATUS_SYMBOL: Record<RiskStatus, string> = {
@@ -15,9 +16,9 @@ const STATUS_SYMBOL: Record<RiskStatus, string> = {
   not_loaded: "–",
 };
 
-type Props = { state: LookupState; t: Messages; onRetry: () => void };
+type Props = { state: LookupState; locale: Locale; t: Messages; onRetry: () => void };
 
-export function ResultPanel({ state, t, onRetry }: Props) {
+export function ResultPanel({ state, locale, t, onRetry }: Props) {
   return (
     <section className="panel" aria-labelledby="result-title" data-lookup={state.kind}>
       <h2 id="result-title">{t.resultTitle}</h2>
@@ -38,7 +39,19 @@ export function ResultPanel({ state, t, onRetry }: Props) {
           {t.retry}
         </button>
       )}
-      {state.kind === "ready" && <Facts response={state.response} t={t} />}
+      {state.kind === "ready" && (
+        <>
+          <Facts response={state.response} t={t} />
+          <ExplanationPanel
+            key={`${JSON.stringify(state.query)} ${locale}`}
+            query={state.query}
+            shown={state.response}
+            locale={locale}
+            t={t}
+          />
+          <NotIncluded response={state.response} t={t} />
+        </>
+      )}
     </section>
   );
 }
@@ -75,23 +88,33 @@ function Facts({ response, t }: { response: HazardResponse; t: Messages }) {
       ))}
       <ul className="other-hazards">
         {others.map((fact) => (
-          <li key={fact.factId} data-hazard={fact.hazard} data-status={fact.status}>
+          <li
+            key={fact.factId}
+            id={`fact-${fact.factId}`}
+            tabIndex={-1}
+            data-hazard={fact.hazard}
+            data-status={fact.status}
+          >
             <strong>{t[`hazard_${fact.hazard}`]}</strong>
             <StatusChip status={fact.status} t={t} />
             <span>{t[`detail_${fact.status}`]}</span>
           </li>
         ))}
       </ul>
+    </>
+  );
+}
+
+function NotIncluded({ response, t }: { response: HazardResponse; t: Messages }) {
+  return (
+    <>
       <h3>{t.notIncludedTitle}</h3>
       <ul className="not-included">
         {response.notIncluded.map((item) => (
           <li key={item}>{t[`notIncluded_${item}`]}</li>
         ))}
       </ul>
-      <p className="official-links">
-        <a href={YOKOHAMA_PORTAL_URL}>{t.officialPortal}</a>
-        <a href={HAZARD_PORTAL_URL}>{t.hazardPortal}</a>
-      </p>
+      <OfficialLinks t={t} />
     </>
   );
 }
@@ -102,7 +125,13 @@ function FloodCard({ fact, marginM, t }: { fact: RiskFact; marginM: number; t: M
   const isQuarantined = fact.status === "data_unavailable" && fact.datasetId !== null;
   const detail = isQuarantined ? t.detail_quarantined : t[`detail_${fact.status}`];
   return (
-    <article className="flood-card" data-hazard="flood" data-status={fact.status}>
+    <article
+      id={`fact-${fact.factId}`}
+      tabIndex={-1}
+      className="flood-card"
+      data-hazard="flood"
+      data-status={fact.status}
+    >
       <h3>{t.hazard_flood}</h3>
       <StatusChip status={fact.status} t={t} />
       <p>{format(detail, { margin: marginM })}</p>

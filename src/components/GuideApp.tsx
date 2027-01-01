@@ -14,12 +14,13 @@ import { DEPTH_COLORS } from "./depth-colors.ts";
 import { HazardMap } from "./HazardMap.tsx";
 import { LearnView } from "./LearnView.tsx";
 import { PointPicker } from "./PointPicker.tsx";
+import { ReadView } from "./ReadView.tsx";
 import { ResultPanel } from "./ResultPanel.tsx";
 
 /** `release` is null when the server could not verify the data. */
 export function GuideApp({ release }: { release: ClientRelease | null }) {
   const [locale, setLocale] = useState<Locale>("ja");
-  const [view, setView] = useState<"explore" | "learn">("explore");
+  const [view, setView] = useState<"explore" | "learn" | "read">("explore");
   const [lookup, setLookup] = useState<LookupState>({ kind: "idle" });
   const [isInteractive, setIsInteractive] = useState(false);
   const controllerRef = useRef<LookupController | null>(null);
@@ -84,6 +85,9 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
         <button type="button" aria-pressed={view === "learn"} onClick={() => setView("learn")}>
           {t.viewLearn}
         </button>
+        <button type="button" aria-pressed={view === "read"} onClick={() => setView("read")}>
+          {t.viewRead}
+        </button>
       </div>
 
       <main>
@@ -129,6 +133,7 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
             <div ref={resultRef}>
               <ResultPanel
                 state={lookup}
+                locale={locale}
                 t={t}
                 onRetry={() => {
                   if (selected) select(selected);
@@ -139,6 +144,10 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
           </div>
         </div>
         {view === "learn" && <LearnView t={t} />}
+        {/* Hidden for the same reason as the map: the chosen poster and its reading survive. */}
+        <div hidden={view !== "read"}>
+          <ReadView lookup={lookup} locale={locale} t={t} />
+        </div>
       </main>
 
       {view === "explore" && <Sources release={release} t={t} />}

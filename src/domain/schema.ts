@@ -1,6 +1,9 @@
 import { z } from "zod";
+import { LOCALES } from "../i18n/messages.ts";
 
 export const MAX_UNCERTAINTY_M = 100;
+
+export const localeSchema = z.enum(LOCALES);
 
 export const hazardQuerySchema = z.strictObject({
   lon: z.number().min(-180).max(180),
@@ -85,6 +88,12 @@ export const hazardResponseSchema = z.strictObject({
 });
 export type HazardResponse = z.infer<typeof hazardResponseSchema>;
 
+export type ErrorCode =
+  | "INVALID_INPUT"
+  | "AI_INVALID_OUTPUT"
+  | "AI_UNAVAILABLE"
+  | "DATA_UNAVAILABLE";
+
 export type ErrorResponse = {
-  error: { code: "INVALID_INPUT"; messageKey: string; retryable: boolean; requestId: string };
+  error: { code: ErrorCode; messageKey: string; retryable: boolean; requestId: string };
 };
