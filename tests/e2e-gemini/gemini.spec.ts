@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
 import { TEST_ENV } from "../../playwright.gemini.config.ts";
 import { ACCESS_CODE_HEADER } from "../../src/domain/gemini-notice.ts";
 import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
@@ -145,6 +145,49 @@ test("one press sends one request, and a proved reading is shown beside the answ
   await button(page, ja["geminiName_evacuation-order"]).click();
   await expect(panel(page)).toHaveAttribute("data-gemini", "idle");
   expect(requests).toBe(1);
+});
+
+test("only a proved storm surge reading offers its map, and a later failure removes both", async ({
+  page,
+}) => {
+  await openPanel(page);
+  let requests = 0;
+  let answer: Parameters<Route["fulfill"]>[0] = { json: proved };
+  await page.route(API, (route) => {
+    requests += 1;
+    return route.fulfill(answer);
+  });
+  const mapButton = page.getByTestId("gemini-map");
+  await expect(mapButton).toHaveCount(0);
+  await send(page, TEST_ENV.YDG_GEMINI_ACCESS_CODE);
+  await expect(panel(page)).toHaveAttribute("data-gemini", "ready");
+
+  // A confirmed reading alone changes no map. The press does, and it sends nothing.
+  await button(page, ja.viewExplore).click();
+  await expect(page.locator('[data-hazard-option="flood"]')).toHaveAttribute("aria-pressed", "true");
+  await button(page, ja.viewRead).click();
+  await mapButton.click();
+  const surge = page.locator('[data-hazard-option="storm-surge"]');
+  await expect(surge).toBeVisible();
+  await expect(surge).toHaveAttribute("aria-pressed", "true");
+  await button(page, ja.viewRead).click();
+  await expect(panel(page)).toHaveAttribute("data-gemini", "ready");
+  expect(requests).toBe(1);
+
+  answer = { status: 502, json: { error: { code: "AI_NOT_CONFIRMED", reason: "http_500" } } };
+  await send(page, TEST_ENV.YDG_GEMINI_ACCESS_CODE);
+  await expect(panel(page)).toHaveAttribute("data-gemini", "error");
+  await expect(panel(page).locator("table")).toHaveCount(0);
+  await expect(mapButton).toHaveCount(0);
+
+  // An evacuation order without a printed cause leads to no map, even when its reading is proved.
+  const fixtureId = "evacuation-order";
+  answer = { json: { ...proved, fixtureId, reading: GEMINI_ANSWERS[fixtureId] } };
+  await button(page, ja[`geminiName_${fixtureId}`]).click();
+  await send(page, TEST_ENV.YDG_GEMINI_ACCESS_CODE);
+  await expect(panel(page)).toHaveAttribute("data-gemini", "ready");
+  await expect(mapButton).toHaveCount(0);
+  expect(requests).toBe(3);
 });
 
 test("an unproved reply or a failure shows no reading and no mock in its place", async ({

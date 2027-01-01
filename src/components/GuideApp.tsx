@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { createLookupController } from "../client/lookup-controller.ts";
 import type { LookupController, LookupState } from "../client/lookup-controller.ts";
 import { depthLabelKey } from "../domain/depth.ts";
@@ -20,6 +21,7 @@ import {
   OUTSIDE_COLOR,
   UNKNOWN_COLOR,
 } from "./depth-colors.ts";
+import { DrillPanel } from "./DrillPanel.tsx";
 import { ExtraLegend, ExtraMapGuide, ExtraSource, OfficialMapLink } from "./ExtraHazardInfo.tsx";
 import { GeminiPanel } from "./GeminiPanel.tsx";
 import { hazardText } from "./hazard-text.ts";
@@ -49,10 +51,12 @@ type GuideProps = {
   release: ClientRelease | null;
   /** False unless the server has been set up for the Gemini trial. The mock view stays either way. */
   hasGeminiTrial: boolean;
+  /** Japanese unless the link asked for another language. */
+  initialLocale: Locale;
 };
 
-export function GuideApp({ release, hasGeminiTrial }: GuideProps) {
-  const [locale, setLocale] = useState<Locale>("ja");
+export function GuideApp({ release, hasGeminiTrial, initialLocale }: GuideProps) {
+  const [locale, setLocale] = useState<Locale>(initialLocale);
   const [view, setView] = useState<ViewId>("explore");
   const [hazard, setHazard] = useState<MapHazard>("flood");
   /** Of the flood map. Kept while another hazard is shown, so the way back leads to the same map. */
@@ -64,6 +68,8 @@ export function GuideApp({ release, hasGeminiTrial }: GuideProps) {
   const [isInteractive, setIsInteractive] = useState(false);
   const controllerRef = useRef<LookupController | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLElement>(null);
+  const drillRef = useRef<HTMLHeadingElement>(null);
   const t = MESSAGES[locale];
 
   useEffect(() => {
@@ -110,14 +116,39 @@ export function GuideApp({ release, hasGeminiTrial }: GuideProps) {
     setHasFlatMap(true);
     setMapKind(isFlat ? "miniature" : "flat");
   };
+  /** Like the Explore button, so the language, the hazard, and every view keep their state. */
+  const goHome = () => {
+    setView("explore");
+    window.scrollTo(0, 0);
+  };
+  // The pressed button disappears with its view, so the focus moves to where the reader arrives.
+  const openDrill = () => {
+    flushSync(() => setView("read"));
+    drillRef.current?.scrollIntoView();
+    drillRef.current?.focus({ preventScroll: true });
+  };
+  /** Only ever called by a press. It takes over nothing else from a notice, least of all a place. */
+  const openSurgeMap = () => {
+    flushSync(() => {
+      chooseHazard("storm-surge");
+      setView("explore");
+    });
+    window.scrollTo(0, 0);
+    mapRef.current
+      ?.querySelector<HTMLElement>('[data-hazard-option="storm-surge"]')
+      ?.focus({ preventScroll: true });
+  };
 
   return (
     <div className="page" data-interactive={isInteractive}>
       <header className="masthead">
-        <div className="brand">
-          <ModelTown />
-          <h1>{t.appTitle}</h1>
-        </div>
+        {/* The heading stays the plain title. Only the button inside it also says where it leads. */}
+        <h1 className="brand" aria-label={t.appTitle}>
+          <button type="button" aria-label={`${t.appTitle}: ${t.viewExplore}`} onClick={goHome}>
+            <ModelTown />
+            <span>{t.appTitle}</span>
+          </button>
+        </h1>
         <div className="language">
           <Icon path={ICON_PATHS.language} />
           <select
@@ -151,10 +182,23 @@ export function GuideApp({ release, hasGeminiTrial }: GuideProps) {
         <a href={YOKOHAMA_PORTAL_URL}>{t.officialPortal}</a>
       </p>
 
+      {/* For the English link only. Everyone else finds the drill in the Read view. */}
+      {initialLocale === "en" && view === "explore" && (
+        <button
+          type="button"
+          className="drill-entry is-primary"
+          lang="en"
+          data-testid="drill-entry"
+          onClick={openDrill}
+        >
+          Start the 60-second drill (in English)
+        </button>
+      )}
+
       <main>
         {/* Hidden rather than unmounted, so the map position and the result survive a switch. */}
         <div className="workspace" data-side={hasSideColumn} hidden={view !== "explore"}>
-          <section className="map-section" aria-labelledby="map-title">
+          <section ref={mapRef} className="map-section" aria-labelledby="map-title">
             <h2 id="map-title" className="visually-hidden">
               {text.heading}
             </h2>
@@ -236,7 +280,8 @@ export function GuideApp({ release, hasGeminiTrial }: GuideProps) {
         {/* Hidden for the same reason as the map: the chosen poster and its reading survive. */}
         <div hidden={view !== "read"}>
           <ReadView lookup={lookup} locale={locale} t={t} />
-          {hasGeminiTrial && <GeminiPanel locale={locale} t={t} />}
+          <DrillPanel headingRef={drillRef} onOpenSurgeMap={openSurgeMap} />
+          {hasGeminiTrial && <GeminiPanel locale={locale} t={t} onOpenSurgeMap={openSurgeMap} />}
         </div>
       </main>
 

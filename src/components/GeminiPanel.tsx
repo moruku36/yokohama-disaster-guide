@@ -25,11 +25,13 @@ type State = RequestState<GeminiRequest, GeminiResponse>;
 /** Longer than the server waits for the gateway, so a late error still arrives. */
 const TIMEOUT_MS = 55_000;
 
+type PanelProps = { locale: Locale; t: Messages; onOpenSurgeMap: () => void };
+
 /**
  * Rendered only when the server has been set up for the trial. Each press of the button sends one
  * request, which may cost money, so nothing is sent on rendering or sent again after a failure.
  */
-export function GeminiPanel({ locale, t }: { locale: Locale; t: Messages }) {
+export function GeminiPanel({ locale, t, onOpenSurgeMap }: PanelProps) {
   const [fixtureId, setFixtureId] = useState<GeminiFixtureId>("storm-surge-alert");
   const [state, setState] = useState<State>({ kind: "idle" });
   const codeRef = useRef<HTMLInputElement>(null);
@@ -121,7 +123,9 @@ export function GeminiPanel({ locale, t }: { locale: Locale; t: Messages }) {
         <div className="read-result">
           <p role="status">{statusText(shown, t)}</p>
           {shown.kind === "error" && <OfficialLinks t={t} />}
-          {shown.kind === "ready" && <Confirmed response={shown.response} t={t} />}
+          {shown.kind === "ready" && (
+            <Confirmed response={shown.response} t={t} onOpenSurgeMap={onOpenSurgeMap} />
+          )}
         </div>
       </div>
     </section>
@@ -141,8 +145,10 @@ function statusText(state: State, t: Messages): string {
   }
 }
 
+type ConfirmedProps = { response: GeminiResponse; t: Messages; onOpenSurgeMap: () => void };
+
 /** The prepared answer and the model's reading side by side, then the app's own fixed sentence. */
-function Confirmed({ response, t }: { response: GeminiResponse; t: Messages }) {
+function Confirmed({ response, t, onOpenSurgeMap }: ConfirmedProps) {
   const { fixtureId, reading, requestedModel, servedModel, servedProvider, fallbackCount } =
     response;
   const answer = GEMINI_ANSWERS[fixtureId];
@@ -177,6 +183,15 @@ function Confirmed({ response, t }: { response: GeminiResponse; t: Messages }) {
       <section data-testid="gemini-meaning">
         <p>{t[`geminiMeaning_${fixtureId}`]}</p>
         <p className="fine-print">{t.geminiFixedNote}</p>
+        {/* Only a notice that names its hazard leads to a map. An evacuation order gives no cause. */}
+        {reading.noticeCode === "storm_surge_danger_warning" && (
+          <>
+            <button type="button" data-testid="gemini-map" onClick={onOpenSurgeMap}>
+              {t.viewExplore}: {t["mapHazard_storm-surge"]}
+            </button>
+            <p className="fine-print">{t["safetyNote_storm-surge"]}</p>
+          </>
+        )}
         <p className="official-links">
           <a href={ALERT_NAMES_URL}>{t.geminiAlertNames}</a>
           <a href={JMA_MULTILINGUAL_URL}>{t.geminiOfficialTerms}</a>

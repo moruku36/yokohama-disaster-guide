@@ -2,14 +2,23 @@
 
 [日本語](README.ja.md)
 
-**[Open the live public demo](https://yokohama-disaster-guide.vercel.app/)** · Vercel Hobby · Prototype (Gemini mock only)
+**[Open the live public demo](https://yokohama-disaster-guide.vercel.app/)** · **[Start the English demo](https://yokohama-disaster-guide.vercel.app/?lang=en)**
 
 A web app for learning about Yokohama's disaster risks before an emergency, in twelve languages. You can look up a river flood scenario on a map, view storm surge, tsunami, and landslide maps, and see how floods, tsunamis, and landslides happen in illustrated models.
 
 **Languages:** 日本語, やさしい日本語 (easy Japanese), English, 简体中文, 繁體中文, 한국어, Tiếng Việt, नेपाली, Filipino, Bahasa Indonesia, မြန်မာဘာသာ, and Español. All text and translations are fixed and prepared in advance; neither native readers nor disaster-terminology experts have reviewed them yet.
 
-> [!NOTE]
-> **Updated 2027-01-02 (JST):** Four hazard maps and six languages were verified on the public URL. The other six (Traditional Chinese, Nepali, Filipino, Indonesian, Burmese, and Spanish) are added in this source but not yet published. The older screenshots below were taken with the six-language version; the new local screenshots show the twelve-language version. The three added hazards are approximate, view-only maps; Gemini remains mock-only in the public demo.
+## Try it in 60 seconds
+
+1. Open the [English demo](https://yokohama-disaster-guide.vercel.app/?lang=en) and select **Start the 60-second drill**.
+2. Compare two fictional Level 4 notices. Select a question to highlight the original Japanese evidence; notice the missing timestamp.
+3. Select **Open the storm surge map** to explore the same hazard type in the miniature city (not the fictional location).
+
+![English practice drill highlighting the cropped timestamp and the readable time](docs/images/current/drill-en.png)
+
+[Mobile storm surge view](docs/images/current/drill-surge-mobile.png) · 12 interface languages · 4 hazard maps · educational prototype.
+
+**Release scope:** the public drill uses fixed answers and source-defined evidence boxes, not live Gemini. A separate protected local Gemini trial succeeded on one synthetic image; see [Gemini reading trial](#gemini-reading-trial-off-by-default-not-in-the-public-demo). The public app does not call the API.
 
 It is an entry for **Build the Future with the Gemini API** (Google DeepMind × Cerebral Valley), due **2027-01-11 16:59 JST**.
 
@@ -18,7 +27,7 @@ It is an entry for **Build the Future with the Gemini API** (Google DeepMind × 
 
 ## Screens
 
-### New languages (local preview)
+### Twelve interface languages (screen examples)
 
 ![Burmese flood map on desktop](docs/images/current/flood-my-desktop.png)
 
@@ -70,6 +79,17 @@ Choose one of seven imaginary notices to see its original Japanese, a translatio
 
 The Explore result also has a "Try an explanation (mock)" button. It restates the map result in fixed sentences. Both features are labelled MOCK on screen.
 
+#### 60-second drill (in English, mock)
+
+**To start in English, open `/?lang=en`** (locally <http://127.0.0.1:3000/?lang=en>) and press "Start the 60-second drill". The plain address still opens in Japanese. The drill is also in the Read view for every language, but its text is in English only. The English entry is available at the public demo link above.
+
+The drill compares two imaginary notices that both say Level 4: a storm surge danger warning from the weather agency and an evacuation order from a town. Press a question, such as "Who issued it?", to mark the printed words on both images.
+
+- **Nothing in the drill is read by AI.** The answers are fixed, and the evidence boxes use fixed coordinates from the source artwork. It sends nothing to Gemini, and its result is never mixed with the Gemini trial below.
+- **What is not printed stays unknown.** The cut-off time and the missing cause of the evacuation order are shown as null, not guessed.
+- **Only a button opens the storm surge map.** The places in the notices are imaginary and are not on the map. The evacuation order names no hazard, so it leads to no map.
+- **It is for learning only.** It does not show current warnings, shelters, or whether a place is in danger, and it does not tell anyone what to do.
+
 #### Gemini reading trial (off by default, not in the public demo)
 
 The code to have Gemini read an image through LOLIPOP! AI Gateway is ready. **One real local call succeeded on 2027-01-02 (JST); the public demo still does not include it.**
@@ -84,11 +104,13 @@ The image-reading trial matched all eight fields of one synthetic notice, includ
 - **A result is shown only if the response headers prove the model and provider, and every field matches the prepared answer.** Otherwise the screen says "Not confirmed / not connected".
 
 > [!WARNING]
-> The app itself has no limit on the number or cost of requests. Do not put a key without a spending limit on a public server. A dedicated key and a budget limit must come first; neither is in place yet.
+> The app itself has no limit on the number or cost of requests. Do not put a key without a spending limit on a public server. A dedicated ¥50 project limit exists, but its key has not been issued or verified. Keep the public route disabled until the key, cost and access controls are confirmed.
 
 Settings, checks, and open questions are in the [Gemini trial notes](docs/gemini-gateway.ja.md) (Japanese).
 
 ## What works now
+
+Latest local checks for the drill release (2027-01-02 JST): typecheck and build passed; 294 unit, 32 targeted browser and 5 protected-route tests passed (331 total). Browser tests used no real Gemini API. One prior real-Gemini test is reported separately below.
 
 | Feature | Status |
 |---|---|
@@ -97,11 +119,12 @@ Settings, checks, and open questions are in the [Gemini trial notes](docs/gemini
 | Illustrated flood, tsunami, and landslide explanations | Implemented |
 | Japanese, easy Japanese, and English | Implemented with fixed text; not yet reviewed by readers of each language |
 | Simplified Chinese, Korean, and Vietnamese | Available in the public demo. Fixed text, not yet reviewed by readers of each language; ward names are romanized |
-| Traditional Chinese, Nepali, Filipino, Indonesian, Burmese, and Spanish | Added in the source, not yet in the public demo. Fixed text, not reviewed by native readers or experts; ward names are romanized |
+| Traditional Chinese, Nepali, Filipino, Indonesian, Burmese, and Spanish | Available in the public demo. Fixed text, not reviewed by native readers or experts; ward names are romanized |
 | Storm surge, tsunami, and landslide maps | Available in the public demo. View only on the illustrated map; no point lookup |
 | Other rivers, inland flooding, earthquakes | Not included |
 | Evacuation sites and routes, live warnings or site status | Not included |
 | Reading of Japanese notices | Mock only: seven synthetic notices with fixed answers |
+| 60-second drill with two imaginary notices | Public mock, English only; fixed source evidence and explicit map link |
 | Explanations of a map result | Mock only: fixed sentences chosen from the lookup result |
 | Gemini calls through the gateway | Code written for two imaginary images only. Off by default; one real local synthetic-image call passed; not in the public demo |
 | Photo upload | Not included |
