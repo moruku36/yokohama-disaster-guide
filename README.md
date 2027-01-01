@@ -126,7 +126,7 @@ Judging weights to optimize for: Technical Execution 40% (working runtime Gemini
 ## 8. Open questions / decisions needed
 
 1. API access: AI Studio free tier only, or top up prepaid balance to unlock existing GCP credit (¥3,161) and paid-tier limits? (Owner decision; not yet done.)
-2. Join the official Discord (https://discord.gg/eEGP6m5h3) for announcements/questions? (Not yet joined.)
+2. ~~Join the official Discord~~ — joined 2027-01-01, intro posted in #introductions; announcements summarized in §10.
 3. Repository: private during development, public at submission — confirm timing.
 4. Small Yokohama tile reuse vs. regenerating assets in-window (§2 fallback).
 5. Priority languages beyond EN/JA/easy-Japanese.
@@ -143,3 +143,15 @@ tests/       tests
 README.md    this file (English)
 README.ja.md Japanese version
 ```
+
+## 10. Announcements watch-outs (Discord #announcements, checked 2027-01-01)
+
+Deadline, no API credits, mandatory runtime Gemini API use, judging weights and the submission item list are already in §4 and §7 — not repeated here. Additional points from the official Discord #announcements (posts 2026-12-29–30) and the details page:
+
+- **Submission form**: https://cerebralvalley.ai/e/gemini-new-year-hackathon/hackathon/submit
+- **Guide PDFs may carry stale dates/times** — always check the details page for the latest information: https://cerebralvalley.ai/e/gemini-new-year-hackathon/details (note added 2026-12-30, edited 2026-12-31).
+- **Project types to avoid** (details page): AI mental-health counseling, basic RAG, Streamlit apps, image analysis, educational chatbots, hiring screening, nutrition coaches, personality tests, medical advice, dashboard-as-the-main-feature, sports analytics, etc. Implication for this project: in the submission text, pitch it as **action support and multilingual access** — not as a "dashboard", "image analysis", or "educational chatbot" (see §1 value proposition and §6 differentiation).
+- **Optional focus areas**: Science and discovery / The future of work / Communities and daily life. This project maps directly onto **Communities and daily life**.
+- **Build in public is encouraged**: post the development process on X tagging @GoogleDeepMind and @cerebral_valley (for feedback/spotlight; does not affect judging).
+- **Fully asynchronous**: no kickoff, workshop, or office-hours announcements. Questions go to #questions, intros/team-finding to #introductions, general chat to #general.
+- **IP stays 100% with participants.**

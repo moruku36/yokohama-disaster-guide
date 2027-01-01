@@ -126,7 +126,7 @@
 ## 8. 未決事項
 
 1. APIアクセス：AI Studio無料枠のみか、プリペイドへ少額チャージして既存GCPクレジット（¥3,161）と有料枠上限を解放するか（オーナー判断、未実施）。
-2. 公式Discord（https://discord.gg/eEGP6m5h3）に参加するか（未参加）。
+2. ~~公式Discordに参加するか~~ — 2027-01-01参加済み、#introductionsに自己紹介投稿済み。アナウンスメント要約は§10。
 3. リポジトリ公開タイミング（開発中private、提出時にpublicでよいか）。
 4. Small Yokohamaタイル再利用か、期間内再生成か（§2フォールバック）。
 5. 英語／日本語／やさしい日本語の次の優先言語。
@@ -143,3 +143,15 @@ tests/       テスト
 README.md    英語版
 README.ja.md 日本語版（本ファイル）
 ```
+
+## 10. アナウンスメント注意点（Discord #announcements、2027-01-01確認）
+
+締切、APIクレジット配布なし、ランタイムGemini API必須、審査配点、提出物一覧は§4・§7に記載済みのため繰り返しません。公式Discord #announcements（2026-12-29〜30投稿）とdetailsページからの追加注意点：
+
+- **提出フォーム**：https://cerebralvalley.ai/e/gemini-new-year-hackathon/hackathon/submit
+- **ガイドPDF内の日時は古い可能性がある**。最新情報はdetailsページを確認すること：https://cerebralvalley.ai/e/gemini-new-year-hackathon/details （2026-12-30投稿、12-31編集の追記）。
+- **避けるべきプロジェクト例**（detailsページ）：AIメンタルヘルス相談、基本的なRAG、Streamlitアプリ、画像解析、教育用チャットボット、採用スクリーニング、栄養コーチ、性格診断、医療助言、ダッシュボードが主機能のもの、スポーツ解析など。本プロジェクトへの含意：提出文では「ダッシュボード」「画像解析」「教育用チャットボット」ではなく、**行動支援・多言語アクセス**として打ち出す（§1価値提案、§6差別化参照）。
+- **任意の重点領域**：Science and discovery / The future of work / Communities and daily life。本プロジェクトは **Communities and daily life** に直結。
+- **開発過程の公開が推奨されている**：Xで @GoogleDeepMind と @cerebral_valley をタグ付けして投稿（フィードバック／スポットライト目的、審査には影響しない）。
+- **完全非同期**：キックオフ／ワークショップ／オフィスアワーの告知なし。質問は #questions、自己紹介・チーム探しは #introductions、交流は #general。
+- **IPは100%参加者所有。**
