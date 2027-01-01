@@ -19,7 +19,9 @@
     "test": "node --test \"tests/unit/**/*.test.ts\"",
     "test:pipeline": "python3 -m unittest discover -s tests/pipeline -v",
     "test:data": "node --test \"tests/data/**/*.test.ts\"",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:gemini": "playwright test --config playwright.gemini.config.ts",
+    "gemini:images": "node scripts/render-synthetic-gemini.mjs"
   },
   "dependencies": {
     "@turf/boolean-point-in-polygon": "7.5.1",

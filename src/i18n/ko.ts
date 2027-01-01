@@ -318,4 +318,48 @@ export const ko: Messages = {
   compareMentioned: "‘{hazard}’에 관한 내용 있음({segments})",
   comparePoint: "선택한 지점",
   compareNoPoint: "결과가 없습니다. ‘지도 조회’에서 지점을 선택하면 여기에 표시됩니다.",
+
+  geminiTitle: "Gemini 읽기 시험(합성 이미지만)",
+  geminiButton: "Gemini로 읽기(합성 이미지·시험)",
+  geminiChoose: "시험용 합성 이미지",
+  "geminiName_storm-surge-alert": "폭풍 해일 경보(가상)",
+  "geminiName_evacuation-order": "피난 지시(가상)",
+  geminiImageAlt: "학습용 가상 이미지: {name}",
+  geminiCodeLabel: "액세스 코드(저장하지 않음)",
+  geminiCost:
+    "누를 때마다 한 번만 전송하며 요금이 발생할 수 있습니다. 자동으로 다시 시도하지 않습니다.",
+  geminiLimit:
+    "이 앱을 위해 만든 가상 이미지 두 장만 읽습니다. 사진이나 글은 보낼 수 없습니다. 실제 경보인지, 대피가 필요한지는 판단하지 않습니다.",
+  geminiUnconfirmed: "미확인 / 미연결",
+  geminiConfirmed: "이 이미지 한 장의 읽기 결과를 확인함",
+  geminiIdle: "아직 전송하지 않았습니다.",
+  geminiLoading: "Gemini의 응답을 기다리는 중…",
+  geminiReady:
+    "준비한 정답과 일치합니다. 다른 이미지도 올바르게 읽는다는 증거는 아닙니다.",
+  geminiError_network:
+    "통신에 실패하여 결과를 확인하지 못했습니다. 이미 전송된 경우 요금이 발생할 수 있습니다.",
+  geminiError_timeout:
+    "시간 안에 응답이 없어 결과를 확인하지 못했습니다. 이미 전송된 경우 요금이 발생할 수 있습니다.",
+  geminiError_server:
+    "응답한 곳이나 읽은 내용을 확인할 수 없어 결과를 표시하지 않았습니다. 이미 전송된 경우 요금이 발생할 수 있습니다.",
+  geminiError_invalid_input:
+    "요청이 받아들여지지 않았으며 Gemini에는 아무것도 보내지 않았습니다. 액세스 코드를 확인하세요.",
+  geminiExpected: "준비한 정답",
+  geminiRead: "Gemini가 읽은 내용",
+  geminiField_headline: "제목",
+  geminiField_issuer: "발표 기관",
+  geminiField_level: "레벨",
+  geminiField_area: "대상 지역",
+  geminiField_time: "시각",
+  geminiIssuer_meteorological_agency: "기상 기관",
+  geminiIssuer_municipality: "시정촌(기초 지자체)",
+  geminiCropped: "이미지 가장자리에서 잘렸습니다. 추측하지 않았습니다.",
+  "geminiMeaning_storm-surge-alert":
+    "기상 기관이 폭풍 해일에 대해 발표하는 레벨 4 경보의 예입니다. 시정촌이 내리는 피난 지시와는 다른 정보입니다.",
+  "geminiMeaning_evacuation-order":
+    "시정촌이 내리는 경계 레벨 4 피난 지시의 예입니다. 기상 경보와는 다른 정보입니다.",
+  geminiFixedNote:
+    "이 설명은 Gemini가 쓴 글이 아니라 미리 준비한 고정 문장입니다. 공식 다국어 용어와는 아직 대조하지 않았습니다.",
+  geminiAlertNames: "공식 설명: 새로운 방재 기상 정보(요코하마시, 일본어)",
+  geminiOfficialTerms: "공식 용어: 다국어 자료(일본 기상청)",
 };

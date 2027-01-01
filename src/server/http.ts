@@ -2,12 +2,15 @@ import type { ErrorCode, ErrorResponse } from "../domain/schema.ts";
 import type { MessageKey } from "../i18n/messages.ts";
 
 /** Returns undefined, which fails validation, for anything that is not a small JSON body. */
-export async function readSmallJson(request: Request, maxBytes: number): Promise<unknown> {
-  const mediaType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
-  if (mediaType !== "application/json" || !request.body) return undefined;
+export async function readSmallJson(
+  message: Request | Response,
+  maxBytes: number,
+): Promise<unknown> {
+  const mediaType = message.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  if (mediaType !== "application/json" || !message.body) return undefined;
 
   const decoder = new TextDecoder("utf-8", { fatal: true });
-  const reader = request.body.getReader();
+  const reader = message.body.getReader();
   let received = 0;
   let text = "";
   try {

@@ -289,4 +289,43 @@ export const zhHans: Messages = {
   compareMentioned: "提到了“{hazard}”（{segments}）",
   comparePoint: "所选地点",
   compareNoPoint: "还没有结果。在“查地图”中选择地点后，会显示在这里。",
+
+  geminiTitle: "Gemini读取试验（仅限合成图片）",
+  geminiButton: "用Gemini读取（合成图片·试验）",
+  geminiChoose: "试验用的合成图片",
+  "geminiName_storm-surge-alert": "风暴潮警报（虚构）",
+  "geminiName_evacuation-order": "避难指示（虚构）",
+  geminiImageAlt: "学习用的虚构图片：{name}",
+  geminiCodeLabel: "访问码（不保存）",
+  geminiCost: "每按一次只发送一次请求，可能产生费用。不会自动重试。",
+  geminiLimit:
+    "只能读取为本应用制作的两张虚构图片，不能发送照片或文字。本应用不判断警报的真伪，也不判断是否需要避难。",
+  geminiUnconfirmed: "未确认／未连接",
+  geminiConfirmed: "已确认这一张图片的读取结果",
+  geminiIdle: "尚未发送。",
+  geminiLoading: "正在等待Gemini的响应…",
+  geminiReady: "与事先准备的答案一致。这并不能证明其他图片也能正确读取。",
+  geminiError_network: "通信失败，结果未确认。如果请求已经发出，仍可能产生费用。",
+  geminiError_timeout: "等待响应超时，结果未确认。如果请求已经发出，仍可能产生费用。",
+  geminiError_server:
+    "无法确认响应的来源或读取内容，因此没有显示结果。如果请求已经发出，仍可能产生费用。",
+  geminiError_invalid_input: "请求未被接受，没有向Gemini发送任何内容。请检查访问码。",
+  geminiExpected: "事先准备的答案",
+  geminiRead: "Gemini的读取结果",
+  geminiField_headline: "标题",
+  geminiField_issuer: "发布机构",
+  geminiField_level: "级别",
+  geminiField_area: "对象地区",
+  geminiField_time: "时间",
+  geminiIssuer_meteorological_agency: "气象机构",
+  geminiIssuer_municipality: "市町村",
+  geminiCropped: "在图片边缘被截断，没有推测。",
+  "geminiMeaning_storm-surge-alert":
+    "这是气象机构针对风暴潮发布的4级警报的示例。它与市町村发布的避难指示是不同的信息。",
+  "geminiMeaning_evacuation-order":
+    "这是市町村发布的警戒级别4避难指示的示例。它与气象警报是不同的信息。",
+  geminiFixedNote:
+    "此说明不是Gemini写的，而是事先准备的固定语句。用词尚未与官方的多语言用语核对。",
+  geminiAlertNames: "官方说明：新的防灾气象信息（横滨市，日语）",
+  geminiOfficialTerms: "官方用语：多语言资料（日本气象厅）",
 };

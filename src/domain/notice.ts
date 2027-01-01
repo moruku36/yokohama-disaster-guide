@@ -34,7 +34,7 @@ export type ActionCode = z.infer<typeof actionCodeSchema>;
 
 /** Markup, links, and control or invisible characters have no place in transcribed text. */
 const NOT_PLAIN_TEXT = /[<>\p{Cc}\p{Cf}]|:\/\/|\bwww\.|\b(?:javascript|mailto|tel):/iu;
-const plainText = (maxLength: number) =>
+export const plainText = (maxLength: number) =>
   z
     .string()
     .max(maxLength)

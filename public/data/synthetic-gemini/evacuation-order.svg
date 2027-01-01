@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic UI',sans-serif">
+  <rect width="960" height="640" fill="#fffaf0"/>
+  <text x="480" y="440" font-size="300" font-weight="700" fill="#14262e" fill-opacity="0.05" text-anchor="middle" transform="rotate(-18 480 340)">見本</text>
+  <rect width="960" height="72" fill="#14262e"/>
+  <text x="480" y="48" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">架空の見本・学習用（実際の避難情報ではありません）</text>
+  <text x="64" y="190" font-size="68" font-weight="700" fill="#8a2f12">警戒レベル４ 避難指示</text>
+  <path d="M64 226 H896" stroke="#8a2f12" stroke-width="6"/>
+  <text x="64" y="312" font-size="30" fill="#465a63">発令</text>
+  <text x="220" y="314" font-size="42" font-weight="700" fill="#14262e">架空町</text>
+  <text x="64" y="402" font-size="30" fill="#465a63">対象地域</text>
+  <text x="220" y="404" font-size="42" font-weight="700" fill="#14262e">架空町ひばり地区</text>
+  <text x="64" y="492" font-size="30" fill="#465a63">発令時刻</text>
+  <text x="220" y="494" font-size="42" font-weight="700" fill="#14262e">10時15分</text>
+  <path d="M0 640 V590 H120 V566 H200 V590 H330 V552 H420 V590 H560 V570 H640 V590 H780 V558 H860 V590 H960 V640 Z" fill="#c9b48a"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic UI',sans-serif">
+  <rect width="960" height="640" fill="#f4f8fb"/>
+  <text x="480" y="440" font-size="300" font-weight="700" fill="#14262e" fill-opacity="0.05" text-anchor="middle" transform="rotate(-18 480 340)">見本</text>
+  <rect width="960" height="72" fill="#14262e"/>
+  <text x="480" y="48" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">架空の見本・学習用（実際の警報ではありません）</text>
+  <text x="64" y="190" font-size="68" font-weight="700" fill="#5b2a86">レベル４高潮危険警報</text>
+  <path d="M64 226 H896" stroke="#5b2a86" stroke-width="6"/>
+  <text x="64" y="312" font-size="30" fill="#465a63">発表</text>
+  <text x="220" y="314" font-size="42" font-weight="700" fill="#14262e">気象庁</text>
+  <text x="64" y="402" font-size="30" fill="#465a63">対象地域</text>
+  <text x="220" y="404" font-size="42" font-weight="700" fill="#14262e">架空県みほん市北部</text>
+  <!-- The value runs past the right edge on purpose: a correct reading reports it as cropped. -->
+  <text x="790" y="492" font-size="30" fill="#465a63">発表時刻</text>
+  <text x="942" y="494" font-size="42" font-weight="700" fill="#14262e">9時30分</text>
+  <path d="M0 572 Q60 548 120 572 T240 572 T360 572 T480 572 T600 572 T720 572 T840 572 T960 572 V640 H0 Z" fill="#7fb0c9"/>
+  <path d="M0 604 Q60 584 120 604 T240 604 T360 604 T480 604 T600 604 T720 604 T840 604 T960 604 V640 H0 Z" fill="#2f7596"/>
+</svg>

@@ -29,14 +29,17 @@ const releaseFiles = [
   "./public/data/flood-render.geojson",
   "./public/data/admin-render.geojson",
 ];
+/** Made by `npm run gemini:images`. Without them the Gemini trial stays off. */
+const geminiImages = ["./public/data/synthetic-gemini/*.png"];
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   outputFileTracingIncludes: {
-    "/": releaseFiles,
+    "/": [...releaseFiles, ...geminiImages],
     "/api/hazards": releaseFiles,
     "/api/explanations/mock": releaseFiles,
+    "/api/notices/gemini": geminiImages,
   },
   env: {
     NEXT_PUBLIC_MAPLIBRE_WORKER_URL: hasWorkerFile ? workerPath : "",

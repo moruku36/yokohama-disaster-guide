@@ -115,16 +115,26 @@ test("repeated reads keep only the newest answer", async () => {
   assert.deepEqual(urls, ["/api/notices/mock", "/api/notices/mock"]);
 });
 
-test("the app contains no model endpoint, key, or file input", async () => {
+test("only the two server files of the Gemini trial name a model endpoint or key", async () => {
   const forbidden =
     /ai-gateway\.|generativelanguage|googleapis|@google\/|API_KEY|Bearer |type="file"/;
+  const allowed = new Map([
+    ["src/server/gemini-config.ts", ["API_KEY"]],
+    ["src/server/gemini-gateway.ts", ["ai-gateway.", "Bearer "]],
+  ]);
   const root = path.resolve(import.meta.dirname, "../..");
   for (const folder of ["src", "app"]) {
     for (const entry of await readdir(path.join(root, folder), { recursive: true })) {
       if (!/\.tsx?$/.test(entry)) continue;
-      const source = await readFile(path.join(root, folder, entry), "utf8");
-      assert.doesNotMatch(source, forbidden, `${folder}/${entry}`);
+      const file = `${folder}/${entry}`;
+      const source = await readFile(path.join(root, file), "utf8");
+      const found = source.match(new RegExp(forbidden, "g")) ?? [];
+      assert.deepEqual([...new Set(found)].sort(), (allowed.get(file) ?? []).sort(), file);
       if (entry.startsWith("ai")) assert.doesNotMatch(source, /fetch\(|process\.env/, entry);
+      // Code that reaches the browser, and the mock, never import anything from the server folder.
+      if (folder === "src" && !entry.startsWith("server")) {
+        assert.doesNotMatch(source, /from "[./]*server\//, file);
+      }
     }
   }
 });

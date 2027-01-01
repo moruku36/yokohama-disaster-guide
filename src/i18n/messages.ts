@@ -335,6 +335,49 @@ const ja = {
   compareMentioned: "「{hazard}」の記載あり（{segments}）",
   comparePoint: "選んだ地点",
   compareNoPoint: "結果がありません。「調べる」で地点を選ぶと、ここに並びます。",
+
+  // The Gemini trial. Shown only when the server has been set up for it.
+  geminiTitle: "Geminiの読取り試験（合成画像だけ）",
+  geminiButton: "Geminiで読み取る（合成画像・試験）",
+  geminiChoose: "試験用の合成画像",
+  "geminiName_storm-surge-alert": "高潮の警報（架空）",
+  "geminiName_evacuation-order": "避難指示（架空）",
+  geminiImageAlt: "学習用の架空の画像：{name}",
+  geminiCodeLabel: "アクセスコード（保存しません）",
+  geminiCost: "押すと1回だけ送信し、料金がかかることがあります。自動ではやり直しません。",
+  geminiLimit:
+    "読み取るのは、このアプリのために作った架空の画像2種だけです。写真や文章は送れません。本物の警報かどうか、避難が必要かどうかは判断しません。",
+  geminiUnconfirmed: "未確認／未接続",
+  geminiConfirmed: "この画像1枚の読取りを確認",
+  geminiIdle: "まだ送信していません。",
+  geminiLoading: "Geminiの応答を待っています…",
+  geminiReady: "用意した正解と一致しました。ほかの画像も正しく読める証拠にはなりません。",
+  geminiError_network:
+    "通信できませんでした。結果は未確認です。送信済みの場合は、料金がかかることがあります。",
+  geminiError_timeout:
+    "時間内に応答がありませんでした。結果は未確認です。送信済みの場合は、料金がかかることがあります。",
+  geminiError_server:
+    "応答元か読取り内容を確認できないため、結果を表示していません。送信済みの場合は、料金がかかることがあります。",
+  geminiError_invalid_input:
+    "受け付けられませんでした。Geminiには送信していません。アクセスコードを確認してください。",
+  geminiExpected: "用意した正解",
+  geminiRead: "Geminiの読取り",
+  geminiField_headline: "見出し",
+  geminiField_issuer: "発表・発令元",
+  geminiField_level: "レベル",
+  geminiField_area: "対象の地域",
+  geminiField_time: "時刻",
+  geminiIssuer_meteorological_agency: "気象の機関",
+  geminiIssuer_municipality: "市町村",
+  geminiCropped: "画像の端で切れています。推測していません。",
+  "geminiMeaning_storm-surge-alert":
+    "気象の機関が高潮について発表する、レベル4の警報の例です。市町村が出す避難指示とは別の情報です。",
+  "geminiMeaning_evacuation-order":
+    "市町村が発令する、警戒レベル4の避難指示の例です。気象の警報とは別の情報です。",
+  geminiFixedNote:
+    "この説明はGeminiが書いた文ではなく、用意した固定文です。公的な多言語の用語とは、まだ照合していません。",
+  geminiAlertNames: "公式の説明：新しい防災気象情報（横浜市）",
+  geminiOfficialTerms: "公式の用語：多言語の資料（気象庁）",
 };
 
 export type MessageKey = keyof typeof ja;
@@ -652,6 +695,50 @@ const jaEasy: Messages = {
   compareMentioned: "「{hazard}」と 書いて あります（{segments}）",
   comparePoint: "えらんだ 場所",
   compareNoPoint: "結果が ありません。「しらべる」で 場所を えらぶと、ここに 出ます。",
+
+  geminiTitle: "Geminiで 読（よ）む 試（ため）し（作（つく）った 絵（え）だけ）",
+  geminiButton: "Geminiで 読む（作った 絵・試し）",
+  geminiChoose: "試しに 使（つか）う 絵",
+  "geminiName_storm-surge-alert": "高潮（たかしお）の 警報（けいほう）（本当（ほんとう）では ない）",
+  "geminiName_evacuation-order": "避難指示（ひなんしじ）（本当では ない）",
+  geminiImageAlt: "勉強（べんきょう）用に 作った 絵：{name}",
+  geminiCodeLabel: "アクセスコード（のこしません）",
+  geminiCost:
+    "おすと、1回だけ 送（おく）ります。お金（かね）が かかる ことが あります。自動（じどう）で もう 一度（いちど） 送る ことは ありません。",
+  geminiLimit:
+    "この アプリの ために 作った 2つの 絵だけを 読みます。写真（しゃしん）や 文は 送れません。本当の 警報か どうか、避難（ひなん）が 必要（ひつよう）か どうかは、わかりません。",
+  geminiUnconfirmed: "まだ たしかめて いません／つないで いません",
+  geminiConfirmed: "この 絵 1まいの 結果を たしかめました",
+  geminiIdle: "まだ 送って いません。",
+  geminiLoading: "Geminiの 答（こた）えを 待（ま）って います…",
+  geminiReady:
+    "用意（ようい）した 答えと 同（おな）じでした。ほかの 絵も 正（ただ）しく 読めるか どうかは、わかりません。",
+  geminiError_network:
+    "通信（つうしん）が できませんでした。結果は わかりません。もう 送って いた ときは、お金が かかる ことが あります。",
+  geminiError_timeout:
+    "時間（じかん）が かかりすぎました。結果は わかりません。もう 送って いた ときは、お金が かかる ことが あります。",
+  geminiError_server:
+    "だれの 答えか、または 内容（ないよう）が 正しいかを、たしかめられませんでした。結果は 出しません。もう 送って いた ときは、お金が かかる ことが あります。",
+  geminiError_invalid_input:
+    "使えませんでした。Geminiには 送って いません。アクセスコードを たしかめて ください。",
+  geminiExpected: "用意した 答え",
+  geminiRead: "Geminiの 答え",
+  geminiField_headline: "大（おお）きい 字（じ）の 文",
+  geminiField_issuer: "出した ところ",
+  geminiField_level: "レベル",
+  geminiField_area: "どこの こと",
+  geminiField_time: "時間",
+  geminiIssuer_meteorological_agency: "天気（てんき）や 海（うみ）を 調（しら）べる 役所（やくしょ）",
+  geminiIssuer_municipality: "市（し）や 町（まち）",
+  geminiCropped: "絵の はしで 切（き）れて います。何（なに）が 書（か）いて あるか、わかりません。",
+  "geminiMeaning_storm-surge-alert":
+    "天気や 海を 調べる 役所が、高潮に ついて 出す レベル4の 警報の 例（れい）です。市や 町が 出す 避難指示とは、ちがう 情報（じょうほう）です。",
+  "geminiMeaning_evacuation-order":
+    "市や 町が 出す、警戒（けいかい）レベル4の 避難指示の 例です。天気の 警報とは、ちがう 情報です。",
+  geminiFixedNote:
+    "この 説明（せつめい）は、Geminiが 書いた 文では ありません。前（まえ）に 用意した 文です。公式（こうしき）の ことばと 同じか どうかは、まだ たしかめて いません。",
+  geminiAlertNames: "公式の 説明：新（あたら）しい 警報の 名前（なまえ）（横浜市）",
+  geminiOfficialTerms: "公式の ことば：いろいろな 国（くに）の ことばの 資料（しりょう）（気象庁（きしょうちょう））",
 };
 
 const en: Messages = {
@@ -967,6 +1054,49 @@ const en: Messages = {
   compareMentioned: "Mentions “{hazard}” ({segments})",
   comparePoint: "Selected point",
   compareNoPoint: "No result yet. Select a point in Explore to see it here.",
+
+  geminiTitle: "Gemini reading trial (synthetic images only)",
+  geminiButton: "Read with Gemini (synthetic image, trial)",
+  geminiChoose: "Synthetic images for the trial",
+  "geminiName_storm-surge-alert": "Storm surge alert (imaginary)",
+  "geminiName_evacuation-order": "Evacuation order (imaginary)",
+  geminiImageAlt: "Imaginary image for learning: {name}",
+  geminiCodeLabel: "Access code (not saved)",
+  geminiCost: "Each press sends one request, which may cost money. Nothing is retried automatically.",
+  geminiLimit:
+    "Only two imaginary images made for this app can be read. You cannot send a photo or text. The app does not judge whether a warning is real or whether anyone needs to evacuate.",
+  geminiUnconfirmed: "Not confirmed / not connected",
+  geminiConfirmed: "Reading of this one image confirmed",
+  geminiIdle: "Nothing has been sent yet.",
+  geminiLoading: "Waiting for Gemini's reply…",
+  geminiReady:
+    "The reading matches the prepared answer. This does not show that other images would be read correctly.",
+  geminiError_network:
+    "The request failed, so the result is not confirmed. If it had already been sent, it may still cost money.",
+  geminiError_timeout:
+    "The request took too long, so the result is not confirmed. If it had already been sent, it may still cost money.",
+  geminiError_server:
+    "The source or the content of the reply could not be confirmed, so no result is shown. If a request had already been sent, it may still cost money.",
+  geminiError_invalid_input:
+    "The request was not accepted, and nothing was sent to Gemini. Check the access code.",
+  geminiExpected: "Prepared answer",
+  geminiRead: "Read by Gemini",
+  geminiField_headline: "Headline",
+  geminiField_issuer: "Issued by",
+  geminiField_level: "Level",
+  geminiField_area: "Area",
+  geminiField_time: "Time",
+  geminiIssuer_meteorological_agency: "Weather agency",
+  geminiIssuer_municipality: "City, town, or village",
+  geminiCropped: "Cut off at the edge of the image, and not guessed.",
+  "geminiMeaning_storm-surge-alert":
+    "An example of a level 4 alert about a storm surge, issued by the weather agency. It is separate from an evacuation order, which a city, town, or village issues.",
+  "geminiMeaning_evacuation-order":
+    "An example of an evacuation order at alert level 4, issued by a city, town, or village. It is separate from weather alerts.",
+  geminiFixedNote:
+    "Gemini did not write this explanation. It is fixed text prepared in advance, and its wording has not been checked against the official multilingual terms yet.",
+  geminiAlertNames: "Official page: the new disaster weather information (Yokohama City, in Japanese)",
+  geminiOfficialTerms: "Official wording: multilingual material (Japan Meteorological Agency)",
 };
 
 export const MESSAGES: Record<Locale, Messages> = {

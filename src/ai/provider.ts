@@ -4,7 +4,8 @@ import type { Locale } from "../i18n/messages.ts";
 
 /**
  * `source` and `servedModel` admit only the mock. Connecting a real model therefore has to change
- * this type and the response schemas, which makes that step visible in review.
+ * this type and the response schemas, which makes that step visible in review. The Gemini trial in
+ * `src/server/gemini-gateway.ts` is separate: it has its own types and never passes through here.
  */
 export type ProviderReply = {
   source: "mock";
