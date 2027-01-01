@@ -34,14 +34,41 @@ body {
   font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
+:lang(zh-Hant) {
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
 :lang(ko) {
   font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   word-break: keep-all;
 }
 
 :lang(en),
-:lang(vi) {
+:lang(vi),
+:lang(fil),
+:lang(id),
+:lang(es) {
   font-family: system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+:lang(ne) {
+  font-family:
+    "Kohinoor Devanagari",
+    "Noto Sans Devanagari",
+    "Nirmala UI",
+    "Devanagari Sangam MN",
+    system-ui,
+    sans-serif;
+}
+
+:lang(my) {
+  font-family: "Noto Sans Myanmar", "Myanmar Sangam MN", "Myanmar Text", system-ui, sans-serif;
+}
+
+/* Marks above and below the letters need more room between lines. */
+body:lang(ne),
+body:lang(my) {
+  line-height: 1.8;
 }
 
 h1,
@@ -176,6 +203,13 @@ button.is-primary:hover {
   border-color: var(--line);
 }
 
+/* Keep the full Indonesian language name readable in the narrow phone header. */
+@media (max-width: 359px) {
+  html:lang(id) .language select {
+    font-size: 0.875rem;
+  }
+}
+
 .views {
   grid-column: 1 / -1;
   display: grid;
@@ -224,6 +258,18 @@ button.is-primary:hover {
 
 .map-hazards button[aria-pressed="true"] {
   border-color: var(--brand);
+}
+
+:is(.views, .hazard-choice, .map-hazards, .layer-switch) button:is(:lang(ne), :lang(my)) {
+  line-height: 1.5;
+}
+
+/* Long single words, such as "Deslizamiento", get the full width before they have to break. */
+@media (max-width: 639px) {
+  :is(.views, .hazard-choice, .map-hazards) button:is(:lang(fil), :lang(id), :lang(es)) {
+    padding-inline: 0;
+    hyphens: auto;
+  }
 }
 
 .notice {

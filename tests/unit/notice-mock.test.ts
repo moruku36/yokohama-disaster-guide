@@ -46,6 +46,13 @@ test("every readable line has its own translation with exactly the original numb
     "zh-Hans": /\p{Script=Han}/u,
     ko: /\p{Script=Hangul}/u,
     vi: /[\u00c0-\u024f\u1ea0-\u1ef9]/,
+    "zh-Hant": /\p{Script=Han}/u,
+    ne: /\p{Script=Devanagari}/u,
+    my: /\p{Script=Myanmar}/u,
+    // No accented letter is certain in these, so this only rules out another script.
+    fil: /^[\p{Script=Latin}\p{N}\p{P}\s]+$/u,
+    id: /^[\p{Script=Latin}\p{N}\p{P}\s]+$/u,
+    es: /^[\p{Script=Latin}\p{N}\p{P}\s]+$/u,
   } as const;
   const translated = LOCALES.filter((locale) => locale !== "ja");
   for (const fixtureId of noticeIdSchema.options) {
@@ -69,7 +76,9 @@ test("every readable line has its own translation with exactly the original numb
         assert.deepEqual(numbersIn(translation), numbersIn(text), label);
         if (locale in ownScript) {
           assert.match(translation, ownScript[locale as keyof typeof ownScript], label);
-          if (locale !== "zh-Hans") assert.doesNotMatch(translation, /\p{Script=Han}/u, label);
+          if (!locale.startsWith("zh-")) {
+            assert.doesNotMatch(translation, /\p{Script=Han}/u, label);
+          }
           assert.doesNotMatch(translation, /[\u3041-\u3096\u30a1-\u30fa]/, label);
         }
         return translation;
@@ -123,7 +132,7 @@ const invalidBodies: [string, string, string?][] = [
   ["unknown poster", JSON.stringify({ fixtureId: "../flood", locale: "ja" })],
   ["inherited property name", JSON.stringify({ fixtureId: "constructor", locale: "ja" })],
   ["unknown language", JSON.stringify({ fixtureId: "flood", locale: "fr" })],
-  ["unsupported Chinese variant", JSON.stringify({ fixtureId: "flood", locale: "zh-Hant" })],
+  ["unsupported Chinese variant", JSON.stringify({ fixtureId: "flood", locale: "zh-TW" })],
   ["image", JSON.stringify({ fixtureId: "flood", locale: "ja", image: "AAAA" })],
   ["text", JSON.stringify({ fixtureId: "flood", locale: "ja", text: "x" })],
   ["link", JSON.stringify({ fixtureId: "flood", locale: "ja", url: "x" })],
@@ -212,6 +221,24 @@ test("compares Vietnamese day-first dates with Japanese dates, and catches a swa
   const swapped = structuredClone(preparedReading("schedule", "vi"));
   swapped.segments[1]!.translation = "Ngày 10 tháng 15, 14:00–15:30";
   assert.equal(readingProblem(swapped, "vi"), "number_mismatch");
+});
+
+test("compares dates in the other languages with Japanese dates, and catches a swapped one", () => {
+  /** 10月15日, then 5月3日 written with the month and day the wrong way round. */
+  const dates = [
+    ["fil", "Oktubre 15, 14:00–15:30", "Marso 5"],
+    ["id", "15 Oktober, 14:00–15:30", "5 Maret"],
+    ["es", "15 de octubre, 14:00–15:30", "5 de marzo"],
+    ["ne", "अक्टोबर 15, 14:00–15:30", "मार्च 5"],
+    ["my", "အောက်တိုဘာလ 15 ရက်၊ 14:00–15:30", "မတ်လ 5 ရက်"],
+  ] as const;
+  for (const [locale, right, swapped] of dates) {
+    assert.deepEqual(numbersIn(right), numbersIn("10月15日 14:00〜15:30"), locale);
+    assert.deepEqual(numbersIn(swapped), numbersIn("3月5日"), locale);
+    assert.notDeepEqual(numbersIn(swapped), numbersIn("5月3日"), locale);
+  }
+  // A month name inside a longer word is not a month.
+  assert.deepEqual(numbersIn("3 mayores"), ["3"]);
 });
 
 const schedule: NoticeRequest = { fixtureId: "schedule", locale: "en" };
