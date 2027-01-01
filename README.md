@@ -2,12 +2,14 @@
 
 [日本語](README.ja.md)
 
+**[Open the live public demo](https://yokohama-disaster-guide.vercel.app/)** · Vercel Hobby · Prototype (Gemini mock only)
+
 A web app for learning about Yokohama's disaster risks before an emergency, in Japanese, easy Japanese, and English. You can look up a river flood scenario on a map, and see how floods, tsunamis, and landslides happen in illustrated models.
 
 It is an entry for **Build the Future with the Gemini API** (Google DeepMind × Cerebral Valley), due **2027-01-11 16:59 JST**.
 
 > [!IMPORTANT]
-> **This is a prototype that runs only on your own computer.** It has no public URL, and the app does not call Gemini yet: the notice reading and explanations are mocks with fixed answers. It does not replace warnings or evacuation information. In an emergency, check the [Yokohama City disaster information portal](https://bousai.city.yokohama.lg.jp/).
+> **This is a public educational prototype, not an official disaster service.** The app does not call Gemini yet: the notice reading and explanations are mocks with fixed answers. It does not replace warnings or evacuation information. In an emergency, check the [Yokohama City disaster information portal](https://bousai.city.yokohama.lg.jp/).
 
 ## Screens
 
@@ -52,7 +54,7 @@ The Explore result also has a "Try an explanation (mock)" button. It restates th
 | Reading of Japanese notices | Mock only: seven synthetic notices with fixed answers |
 | Explanations of a map result | Mock only: fixed sentences chosen from the lookup result |
 | Gemini API calls and photo upload | Not connected. Planned, through an approved gateway |
-| Public URL | Planned |
+| Public URL | [Live on Vercel](https://yokohama-disaster-guide.vercel.app/); source repository remains private |
 
 For Gemini, the only check so far is one manual test in the gateway's playground, where a synthetic message returned `PONG`. Calls from the app, image input, JSON output, authentication, data retention, and cost are all unconfirmed. So is whether calls through the gateway meet the hackathon rules; the mock is not evidence that they do. See the [mock notes](docs/gemini-mock.ja.md) (Japanese).
 
@@ -96,7 +98,7 @@ npm run e2e    # uses the Chrome already installed on your computer
 
 ```mermaid
 flowchart LR
-  subgraph now["Implemented, local only"]
+  subgraph now["Implemented, public prototype"]
     A["Official GIS files<br>fixed by SHA-256"] --> B["Python build"]
     B --> C["Lookup data"]
     B --> D["Display data"]
@@ -124,7 +126,9 @@ The lookup uses the original shapes and never involves AI. The Learn screen uses
 - **No colour does not mean a place will stay dry.** It means this data has no information there.
 - **The results have not been checked against the official map.** The comparison above used a second implementation by the same author, so it is not independent proof.
 
-Latest local verification: **244/244 tests passed** (184 unit, 5 GIS data, 55 browser); typecheck and build passed. [Verification and desktop/mobile screenshots](docs/evidence/miniature-overlay-verification.ja.md) (Japanese). No live Gemini calls, no field accuracy or contest eligibility assessment.
+Public deployment verified on 2027-01-01: unauthenticated desktop/mobile views loaded all 24 image tiles and 681 flood shapes without page errors or external requests; the GIS lookup returned HTTP 200 and the expected release `gis-60e76c616b31`. The deploy fix passed 184 unit, 5 GIS data and 18 targeted browser tests.
+
+Previous full local verification: **244/244 tests passed** (184 unit, 5 GIS data, 55 browser); typecheck and build passed. [Verification and desktop/mobile screenshots](docs/evidence/miniature-overlay-verification.ja.md) (Japanese). No live Gemini calls, no field accuracy or contest eligibility assessment.
 
 Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.md) and [Gemini mock verification](docs/evidence/gemini-mock-verification.ja.md) (Japanese). Both were recorded before the illustrated map was added; its status is in [chapter 9 of the GIS notes](docs/gis-mvp.ja.md#small-yokohama-overlay) (Japanese). Lookup rules and data handling: [GIS notes](docs/gis-mvp.ja.md) (Japanese).
 
@@ -134,7 +138,7 @@ Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.
 
 The base picture comes from Small Yokohama (MIT, © 2026 moruku36), which existed before the hackathon. The app uses 24 tiles from its release `full-yokohama-v1` unchanged, and reuses part of its coordinate conversion code. The picture was made from © OpenStreetMap contributors (ODbL) data and Geospatial Information Authority of Japan seamless photos. The [licence](public/data/miniature/LICENSE) and the [SHA-256 of each file](public/data/miniature/SHA256SUMS) are included.
 
-New work made during the hackathon: the flood layer, the data checks and point lookup, the guidance in three languages, and the Learn and Read screens. Two things are **unconfirmed**: whether the hackathon rules allow this use of existing material, and whether publishing the pictures needs a procedure under Japan's Survey Act or similar rules.
+New work made during the hackathon: the flood layer, the data checks and point lookup, the guidance in three languages, and the Learn and Read screens. Hackathon eligibility for this existing material is **unconfirmed**. The exact GSI seamless-photo source at zoom 18 is listed in [category 2 of the official GSI tile register](https://maps.gsi.go.jp/development/ichiran.html), which permits use with attribution; attribution and source links appear beneath the map. This check is specific to that source and does not establish eligibility for the hackathon.
 
 ### Hazard and ward data
 
