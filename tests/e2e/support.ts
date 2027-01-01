@@ -3,6 +3,8 @@ import path from "node:path";
 import { test as base, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { manifestSchema } from "../../src/domain/release.ts";
+import { HTML_LANG } from "../../src/i18n/messages.ts";
+import type { Locale } from "../../src/i18n/messages.ts";
 
 const manifestFile = path.resolve(import.meta.dirname, "../../data/manifest/release.json");
 export const manifest = manifestSchema.parse(JSON.parse(readFileSync(manifestFile, "utf8")));
@@ -32,6 +34,20 @@ export { expect };
 export async function openGuide(page: Page): Promise<void> {
   await page.goto("/");
   await expect(page.locator('[data-interactive="true"]')).toBeVisible();
+}
+
+export async function setLanguage(page: Page, locale: Locale): Promise<void> {
+  const selector = page.getByTestId("language");
+  await selector.selectOption(locale);
+  await expect(selector).toHaveValue(locale);
+  await expect(page.locator("html")).toHaveAttribute("lang", HTML_LANG[locale]);
+}
+
+export async function expectNoSidewaysScroll(page: Page, label: string): Promise<void> {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow, label).toBeLessThanOrEqual(0);
 }
 
 /** The illustration comes first. Tests of the flat map and its lookup open it as a reader does. */

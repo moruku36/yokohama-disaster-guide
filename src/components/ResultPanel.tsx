@@ -18,9 +18,17 @@ const STATUS_SYMBOL: Record<RiskStatus, string> = {
 
 type Props = { state: LookupState; locale: Locale; t: Messages; onRetry: () => void };
 
+/**
+ * Before the first lookup there is nothing to show, so only screen readers get the hint. The section
+ * stays in the page either way, because a live region must exist before its text changes.
+ */
 export function ResultPanel({ state, locale, t, onRetry }: Props) {
   return (
-    <section className="panel" aria-labelledby="result-title" data-lookup={state.kind}>
+    <section
+      className={state.kind === "idle" ? "visually-hidden" : "panel"}
+      aria-labelledby="result-title"
+      data-lookup={state.kind}
+    >
       <h2 id="result-title">{t.resultTitle}</h2>
       <p role="status" className={state.kind === "ready" ? "visually-hidden" : "result-status"}>
         {statusText(state, t)}

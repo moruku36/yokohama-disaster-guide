@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
-import { LOCALES, LOCALE_NAMES, MESSAGES } from "../../src/i18n/messages.ts";
+import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
 import { HAZARD_PORTAL_URL } from "../../src/links.ts";
-import { MINIATURE_CREDITS } from "../../src/miniature/credits.ts";
+import { DATASET_SHORT_CREDIT, MINIATURE_CREDITS } from "../../src/miniature/credits.ts";
 import { TILES } from "../../src/miniature/scene.ts";
 import {
   expect,
@@ -9,10 +9,12 @@ import {
   expectMapStatus,
   expectMiniatureStatus,
   floodCard,
+  manifest,
   openFlatMap,
   openGuide,
   openGuideAndPicker,
   openSection,
+  setLanguage,
   test,
 } from "./support.ts";
 
@@ -82,7 +84,7 @@ test("the switch hides and shows the drawn flood areas, and only those", async (
   await expect(page.locator(".miniature-tag")).toHaveText(ja.floodHidden);
   // "Cannot be verified" and the limits stay, so the plain picture is not read as "nothing here".
   await expect(page.getByTestId("miniature-quarantine")).toBeVisible();
-  await expect(page.getByText(ja.limitBlank)).toBeVisible();
+  await expect(page.getByTestId("safety-note")).toContainText(ja.safetyNote);
   await expect(page.locator(".legend")).toContainText(ja.keyUnknown);
   const withoutFlood = await screenshotOfStreets(page);
   expect(withoutFlood.equals(withFlood)).toBe(false);
@@ -132,24 +134,41 @@ test("moves with the mouse, the buttons, and the keyboard, and returns to the fi
 
 test("the picture is credited, and its limits are visible in every language", async ({ page }) => {
   await openGuide(page);
+  await expectMiniatureStatus(page, "ready");
+  const floodSource = manifest.datasets.find((dataset) => dataset.role === "flood")!;
+  const shortCredits = [
+    ...MINIATURE_CREDITS.map(({ short, url }) => ({ short: short as string, url: url as string })),
+    { short: DATASET_SHORT_CREDIT.flood, url: floodSource.sourceUrl },
+  ];
+  // Visible beside the picture in every language, without opening anything, in a readable size.
+  for (const locale of LOCALES) {
+    const t = MESSAGES[locale];
+    await setLanguage(page, locale);
+    for (const { short, url } of shortCredits) {
+      const credit = page.getByTestId("map-credit").locator(`a[href="${url}"]`);
+      await expect(credit).toBeVisible();
+      await expect(credit).toHaveText(short);
+      const size = await credit.evaluate((link) => parseFloat(getComputedStyle(link).fontSize));
+      expect(size).toBeGreaterThanOrEqual(13);
+    }
+    await expect(page.locator(".miniature-tag")).toHaveText(t.miniatureShown);
+    await expect(page.getByTestId("safety-note")).toContainText(t.safetyNote);
+    await expect(picture(page)).toHaveAttribute("aria-label", t.miniatureLabel);
+  }
+
   await openSection(page, "map-guide");
   await openSection(page, "sources");
   for (const { attribution, url } of MINIATURE_CREDITS) {
-    const credit = page.getByTestId("miniature-credit").locator(`a[href="${url}"]`);
+    const credit = page.getByTestId("miniature-source").locator(`a[href="${url}"]`);
     await expect(credit).toBeVisible();
     await expect(credit).toHaveText(attribution);
-    await expect(page.getByTestId("miniature-source").locator(`a[href="${url}"]`)).toBeVisible();
   }
   for (const locale of LOCALES) {
     const t = MESSAGES[locale];
-    await button(page, LOCALE_NAMES[locale]).click();
+    await setLanguage(page, locale);
     for (const key of ["miniatureNote", "miniatureGuide", "miniatureSource"] as const) {
       await expect(page.getByText(t[key])).toBeVisible();
     }
-    for (const key of ["limitRiver", "limitSea", "limitNow", "limitBlank"] as const) {
-      await expect(page.locator(".limits").getByText(t[key], { exact: true })).toBeVisible();
-    }
-    await expect(picture(page)).toHaveAttribute("aria-label", t.miniatureLabel);
   }
 });
 
@@ -162,7 +181,8 @@ test("a click on the illustration checks nothing", async ({ page }) => {
   await picture(page).click();
   await page.waitForTimeout(300);
   expect(requests).toEqual([]);
-  await expect(page.locator('[data-lookup="idle"]')).toBeVisible();
+  await expect(page.locator('[data-lookup="idle"]')).toHaveCount(1);
+  await expect(floodCard(page)).toHaveCount(0);
 });
 
 test("the result, the switch, and both maps survive going back and forth", async ({ page }) => {

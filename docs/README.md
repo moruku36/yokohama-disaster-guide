@@ -4,7 +4,8 @@ For what the app does today and how to run it, start with the top-level README: 
 
 | Document | Contents |
 |---|---|
-| [gis-mvp.ja.md](gis-mvp.ja.md) | Map data, lookup rules, limits, the Learn screen, the flat map, and the flood overlay on Small Yokohama (Japanese) |
+| [gis-mvp.ja.md](gis-mvp.ja.md) | Map data, lookup rules, limits, the Learn screen, the flat map, the flood overlay on Small Yokohama, the six-language public UI, and the view-only storm surge, tsunami, and landslide maps (Japanese) |
+| [extra-hazard-data.ja.md](extra-hazard-data.ja.md) | How the storm surge, tsunami, and landslide files are built: sources, output format, checks, and open questions (Japanese) |
 | [gemini-mock.ja.md](gemini-mock.ja.md) | The mock notice reading and explanations: contract, checks, limits, and what to confirm before connecting a real API (Japanese) |
 | [evidence/gis-mvp-verification.ja.md](evidence/gis-mvp-verification.ja.md) | GIS and learning test results (Japanese) |
 | [evidence/gemini-mock-verification.ja.md](evidence/gemini-mock-verification.ja.md) | Gemini mock test results and limitations (Japanese) |

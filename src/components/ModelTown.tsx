@@ -5,7 +5,7 @@ const CRANE = "#cf5f3c";
 
 /**
  * An imaginary harbour block, drawn for this app from the same parts as the Learn scenes. It is a
- * small mark beside the title, and its caption keeps it apart from the real map picture below.
+ * small logo beside the title, hidden from screen readers. Never place it on or beside a real map.
  */
 export function ModelTown() {
   const [boatX, boatY] = toScreen([6.5, 3.4, 0.45]);

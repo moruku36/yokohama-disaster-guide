@@ -1,4 +1,6 @@
 import { LOCALES, LOCALE_NAMES, MESSAGES } from "../../src/i18n/messages.ts";
+import { YOKOHAMA_PORTAL_URL } from "../../src/links.ts";
+import { DATASET_SHORT_CREDIT } from "../../src/miniature/credits.ts";
 import {
   expect,
   expectMapStatus,
@@ -8,6 +10,7 @@ import {
   openGuide,
   openGuideAndPicker,
   openSection,
+  setLanguage,
   test,
 } from "./support.ts";
 
@@ -24,10 +27,17 @@ test("shows the local map with its limits, edition, and sources", async ({ page 
   await openFlatMap(page);
   await expectMapStatus(page, "ready");
   await expect(page.locator(".ward-label").first()).toBeVisible();
+  // The short credit is beside the map; the full attribution is one click away.
+  const credit = page.getByTestId("map-credit");
+  await expect(credit.getByRole("link")).toHaveCount(manifest.datasets.length);
   for (const dataset of manifest.datasets) {
-    await expect(page.getByText(dataset.attribution)).toBeVisible();
+    const link = credit.locator(`a[href="${dataset.sourceUrl}"]`);
+    await expect(link).toBeVisible();
+    await expect(link).toHaveText(DATASET_SHORT_CREDIT[dataset.role]);
   }
-  await expect(page.locator('a[href="https://bousai.city.yokohama.lg.jp/"]').first()).toBeVisible();
+  await expect(
+    page.getByTestId("safety-note").locator(`a[href="${YOKOHAMA_PORTAL_URL}"]`),
+  ).toBeVisible();
 
   await openSection(page, "map-guide");
   await expect(page.getByRole("heading", { name: "行政界＋洪水想定図" })).toBeVisible();
@@ -35,8 +45,11 @@ test("shows the local map with its limits, edition, and sources", async ({ page 
   const flood = manifest.datasets.find((dataset) => dataset.role === "flood")!;
   await expect(page.getByTestId("map-guide")).toContainText(flood.version);
   await openSection(page, "sources");
+  const sources = page.getByTestId("sources");
   for (const dataset of manifest.datasets) {
-    await expect(page.locator(`a[href="${dataset.sourceUrl}"]`)).toBeVisible();
+    await expect(sources.getByText(dataset.attribution)).toBeVisible();
+    await expect(sources.locator(`a[href="${dataset.sourceUrl}"]`)).toBeVisible();
+    await expect(sources.locator(`a[href="${dataset.licenseUrl}"]`).first()).toBeVisible();
   }
 });
 
@@ -46,20 +59,45 @@ test("the main limits are visible without opening anything, in every language", 
   await expectMapStatus(page, "ready");
   for (const locale of LOCALES) {
     const t = MESSAGES[locale];
-    await page.getByRole("button", { name: LOCALE_NAMES[locale], exact: true }).click();
-    await expect(page.getByRole("heading", { name: t.mapHeading })).toBeVisible();
-    for (const key of ["limitRiver", "limitSea", "limitNow", "limitBlank"] as const) {
-      await expect(page.locator(".limits").getByText(t[key], { exact: true })).toBeVisible();
+    await setLanguage(page, locale);
+    await expect(page.getByRole("heading", { name: t.mapHeading })).toHaveCount(1);
+    const note = page.getByTestId("safety-note");
+    await expect(note).toBeVisible();
+    await expect(note).toContainText(t.safetyNote);
+    await expect(note.getByRole("link", { name: t.officialPortal })).toBeVisible();
+    for (const key of ["floodShown", "unofficial", "creditLabel"] as const) {
+      await expect(page.getByText(t[key], { exact: true })).toBeVisible();
     }
-    for (const key of ["noticeShort", "notice", "processedNote", "floodShown"] as const) {
-      await expect(page.getByText(t[key])).toBeVisible();
-    }
+    await expect(page.locator(".legend")).toBeVisible();
     await expect(page.locator(".legend")).toContainText(t.keyUnknown);
     await expect(page.locator(".legend")).toContainText(t.keyOutside);
-    // The drawn town never appears without the caption that calls it decoration.
-    await expect(page.getByText(t.sceneCaption).filter({ visible: true })).toHaveCount(1);
-    await expect(page.locator(".model-town").filter({ visible: true })).toHaveCount(1);
+    // The drawn town is only a logo: in the header, and never announced as a map.
+    await expect(page.locator(".model-town")).toHaveCount(1);
+    await expect(page.locator('.masthead .model-town[aria-hidden="true"]')).toHaveCount(1);
   }
+});
+
+test("the full notes open from every view, in every language", async ({ page }) => {
+  await openGuide(page);
+  await openSection(page, "sources");
+  const sources = page.getByTestId("sources");
+  for (const locale of LOCALES) {
+    const t = MESSAGES[locale];
+    await setLanguage(page, locale);
+    for (const view of [t.viewLearn, t.viewRead, t.viewExplore]) {
+      await page.getByRole("button", { name: view, exact: true }).click();
+      for (const key of ["notice", "processedNote", "translationNote", "marginNote"] as const) {
+        await expect(sources.getByText(t[key])).toBeVisible();
+      }
+    }
+  }
+});
+
+test("before a lookup, no empty result takes up space", async ({ page }) => {
+  await openGuide(page);
+  await expect(page.locator('[data-lookup="idle"]')).toHaveClass("visually-hidden");
+  await expect(floodCard(page)).toHaveCount(0);
+  await expect(page.getByTestId("point-picker")).not.toHaveAttribute("open");
 });
 
 test("warns about invalid source areas in every language and in the sources", async ({ page }) => {
@@ -67,12 +105,17 @@ test("warns about invalid source areas in every language and in the sources", as
   await openSection(page, "map-guide");
   await openSection(page, "sources");
   const { featureCount, invalidFeatureCount, excludedFromRender } = manifest.topologyAudit;
-  for (const [language, disclaimer] of [
-    ["日本語", "浸水しないという意味ではありません"],
-    ["やさしい日本語", "という 意味（いみ）では ありません"],
-    ["English", "does not mean a place will stay dry"],
-  ] as const) {
-    await page.getByRole("button", { name: language, exact: true }).click();
+  const disclaimers = {
+    ja: "浸水しないという意味ではありません",
+    "ja-easy": "という 意味（いみ）では ありません",
+    en: "does not mean a place will stay dry",
+    "zh-Hans": "并不表示不会被淹",
+    ko: "침수되지 않는다는 뜻은 아닙니다",
+    vi: "không có nghĩa là nơi đó sẽ không bị ngập",
+  };
+  for (const locale of LOCALES) {
+    const disclaimer = disclaimers[locale];
+    await setLanguage(page, locale);
     for (const testId of ["topology-warning", "topology-note"]) {
       const warning = page.getByTestId(testId);
       await expect(warning).toBeVisible();
@@ -84,20 +127,39 @@ test("warns about invalid source areas in every language and in the sources", as
   }
 });
 
-test("switches between the three languages and keeps the result", async ({ page }) => {
+test("one labelled list offers every language and keeps the result", async ({ page }) => {
   await openGuideAndPicker(page);
+  const selector = page.getByRole("combobox", { name: MESSAGES.ja.languageLabel });
+  await expect(selector.locator("option")).toHaveText(LOCALES.map((l) => LOCALE_NAMES[l]));
   await page.getByTestId("demo-1").click();
   const status = await floodCard(page).first().getAttribute("data-status");
 
-  await page.getByRole("button", { name: "English" }).click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Yokohama Disaster Guide");
-  await expect(floodCard(page).first()).toHaveAttribute("data-status", status!);
-  await expect(floodCard(page).first()).toContainText("Flood (Katabira River)");
+  for (const locale of LOCALES) {
+    const t = MESSAGES[locale];
+    await setLanguage(page, locale);
+    await expect(page).toHaveTitle(t.appTitle);
+    await expect(page.getByRole("combobox", { name: t.languageLabel })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.appTitle);
+    await expect(floodCard(page).first()).toHaveAttribute("data-status", status!);
+    await expect(floodCard(page).first()).toContainText(t.hazard_flood);
+  }
+});
 
-  await page.getByRole("button", { name: "やさしい日本語" }).click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("よこはま");
+test("ward names on the flat map follow the language", async ({ page }) => {
+  await openGuide(page);
+  await openFlatMap(page);
+  await expectMapStatus(page, "ready");
+  const label = (text: string) => page.locator(".ward-label").getByText(text, { exact: true });
+  await expect(label("西区").first()).toBeAttached();
+  for (const [locale, name] of [
+    ["en", "Nishi Ward"],
+    ["zh-Hans", "Nishi-ku"],
+    ["ko", "Nishi-ku"],
+    ["vi", "Nishi-ku"],
+  ] as const) {
+    await setLanguage(page, locale);
+    await expect(label(name).first()).toBeAttached();
+  }
 });
 
 for (const point of manifest.demoPoints) {

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { noticeIdSchema } from "../../src/domain/notice.ts";
 import type { NoticeId } from "../../src/domain/notice.ts";
-import { HTML_LANG, LOCALES, LOCALE_NAMES, MESSAGES } from "../../src/i18n/messages.ts";
+import { HTML_LANG, LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
 import { POSTERS, POSTER_STAMP } from "../../src/notices/posters.ts";
 import { preparedReading } from "../../src/notices/readings.ts";
 import {
@@ -11,6 +11,8 @@ import {
   openFlatMap,
   openGuide,
   openGuideAndPicker,
+  openSection,
+  setLanguage,
   test,
 } from "./support.ts";
 
@@ -25,12 +27,14 @@ async function openPoster(page: Page, fixtureId: NoticeId): Promise<void> {
 }
 
 test("reads every synthetic poster in every language, marked as a mock", async ({ page }) => {
+  test.slow();
   await openGuide(page);
   await button(page, ja.viewRead).click();
   const view = page.getByTestId("read");
   for (const locale of LOCALES) {
     const t = MESSAGES[locale];
-    await button(page, LOCALE_NAMES[locale]).click();
+    await setLanguage(page, locale);
+    await expect(view.getByText(t.readLimit)).toBeVisible();
     for (const fixtureId of noticeIdSchema.options) {
       await button(page, t[`noticeName_${fixtureId}`]).click();
       await expect(reading(page, "idle")).toBeVisible();
@@ -41,6 +45,9 @@ test("reads every synthetic poster in every language, marked as a mock", async (
       await expect(reading(page, "ready")).toBeVisible();
       await expect(view.getByText(t.mockBadge)).toHaveCount(2);
       await expect(view.getByTestId("reply-origin")).toHaveText("source: mock / servedModel: null");
+
+      // A translation never appears without saying that nobody has reviewed it yet.
+      await expect(view.getByText(t.translationNote)).toHaveCount(locale === "ja" ? 0 : 1);
 
       const expected = preparedReading(fixtureId, locale);
       for (const { segmentId, original, translation, legible } of expected.segments) {
@@ -80,6 +87,12 @@ test("a card leads to the words it is based on", async ({ page }) => {
   await expect(page.locator('.poster-line[data-highlighted="true"]')).toHaveText(
     POSTERS.schedule[1]!.text!,
   );
+  // Choosing one piece of evidence hides neither the poster, the other lines, nor the cards.
+  await expect(page.locator('[data-poster="schedule"]')).toBeVisible();
+  for (const { segmentId } of POSTERS.schedule) {
+    await expect(page.locator(`[data-segment="${segmentId}"]`)).toBeVisible();
+  }
+  for (const card of await page.locator("[data-action]").all()) await expect(card).toBeVisible();
 });
 
 test("an order written on a poster is shown as data and not followed", async ({ page }) => {
@@ -97,7 +110,7 @@ test("a new poster or language discards the old reading", async ({ page }) => {
   await button(page, ja.readButton).click();
   await expect(reading(page, "ready")).toBeVisible();
 
-  await button(page, LOCALE_NAMES.en).click();
+  await setLanguage(page, "en");
   await expect(reading(page, "idle")).toHaveText(MESSAGES.en.readIdle);
   await expect(page.locator('[data-poster="flood"]')).toBeVisible();
   await expect(button(page, MESSAGES.en.noticeName_flood)).toHaveAttribute("aria-pressed", "true");
@@ -178,8 +191,9 @@ test("reading sends only the poster ID and language, and keeps the map and resul
   expect((await sent).postDataJSON()).toEqual({ fixtureId: "flood", locale: "ja" });
 
   // The lookup result appears beside the notice, as its own entry.
+  await openSection(page, "comparison");
   const comparison = page.getByTestId("comparison");
-  await expect(comparison).toContainText(ja.compareNote);
+  await expect(comparison.getByText(ja.compareNote)).toBeVisible();
   await expect(comparison).toContainText(ja.hazard_flood);
 
   await button(page, ja.viewExplore).click();

@@ -41,6 +41,44 @@ test("every poster is answered in every language, marked as a mock", async () =>
   }
 });
 
+test("every readable line has its own translation with exactly the original numbers", () => {
+  const ownScript = {
+    "zh-Hans": /\p{Script=Han}/u,
+    ko: /\p{Script=Hangul}/u,
+    vi: /[\u00c0-\u024f\u1ea0-\u1ef9]/,
+  } as const;
+  const translated = LOCALES.filter((locale) => locale !== "ja");
+  for (const fixtureId of noticeIdSchema.options) {
+    const readings = new Map(
+      LOCALES.map((locale) => [locale, preparedReading(fixtureId, locale)] as const),
+    );
+    for (const [locale, reading] of readings) {
+      assert.equal(readingProblem(reading, locale), null, `${fixtureId} ${locale}`);
+      // Language changes only the translation, never the quotation, the hazard, or the card.
+      const { actions, hazardMentions, readability } = readings.get("ja")!;
+      assert.deepEqual(reading.actions, actions);
+      assert.deepEqual(reading.hazardMentions, hazardMentions);
+      assert.equal(reading.readability, readability);
+    }
+    POSTERS[fixtureId].forEach(({ segmentId, text }, index) => {
+      if (text === null) return;
+      const lines = translated.map((locale) => {
+        const { original, translation } = readings.get(locale)!.segments[index]!;
+        const label = `${fixtureId} ${segmentId} ${locale}`;
+        assert.equal(original, text, label);
+        assert.deepEqual(numbersIn(translation), numbersIn(text), label);
+        if (locale in ownScript) {
+          assert.match(translation, ownScript[locale as keyof typeof ownScript], label);
+          if (locale !== "zh-Hans") assert.doesNotMatch(translation, /\p{Script=Han}/u, label);
+          assert.doesNotMatch(translation, /[\u3041-\u3096\u30a1-\u30fa]/, label);
+        }
+        return translation;
+      });
+      assert.equal(new Set([text, ...lines]).size, LOCALES.length, `${fixtureId} ${segmentId}`);
+    });
+  }
+});
+
 test("an unreadable line stays empty and supports nothing", () => {
   for (const locale of LOCALES) {
     const partial = preparedReading("partial", locale);
@@ -85,6 +123,7 @@ const invalidBodies: [string, string, string?][] = [
   ["unknown poster", JSON.stringify({ fixtureId: "../flood", locale: "ja" })],
   ["inherited property name", JSON.stringify({ fixtureId: "constructor", locale: "ja" })],
   ["unknown language", JSON.stringify({ fixtureId: "flood", locale: "fr" })],
+  ["unsupported Chinese variant", JSON.stringify({ fixtureId: "flood", locale: "zh-Hant" })],
   ["image", JSON.stringify({ fixtureId: "flood", locale: "ja", image: "AAAA" })],
   ["text", JSON.stringify({ fixtureId: "flood", locale: "ja", text: "x" })],
   ["link", JSON.stringify({ fixtureId: "flood", locale: "ja", url: "x" })],
@@ -163,6 +202,16 @@ test("compares English month names with Japanese dates", () => {
   assert.deepEqual(numbersIn("October 15, 14:00–15:30"), ["10", "15", "14", "00", "15", "30"]);
   assert.deepEqual(numbersIn("１５日"), ["15"]);
   assert.deepEqual(numbersIn("It may rain"), []);
+});
+
+test("compares Vietnamese day-first dates with Japanese dates, and catches a swapped one", () => {
+  assert.deepEqual(numbersIn("Ngày 15 tháng 10, 14:00–15:30"), numbersIn("10月15日 14:00〜15:30"));
+  assert.deepEqual(numbersIn("vào ngày 8 tháng 9."), numbersIn("9月8日"));
+  assert.notDeepEqual(numbersIn("Ngày 10 tháng 15"), numbersIn("10月15日"));
+
+  const swapped = structuredClone(preparedReading("schedule", "vi"));
+  swapped.segments[1]!.translation = "Ngày 10 tháng 15, 14:00–15:30";
+  assert.equal(readingProblem(swapped, "vi"), "number_mismatch");
 });
 
 const schedule: NoticeRequest = { fixtureId: "schedule", locale: "en" };

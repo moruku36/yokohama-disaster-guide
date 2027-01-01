@@ -147,11 +147,17 @@ const MONTHS = [
   "December",
 ];
 const MONTH_BEFORE_DAY = new RegExp(`\\b(${MONTHS.join("|")})\\s+(?=\\d)`, "g");
+/** Vietnamese writes the day first: "ngày 15 tháng 10" is 10月15日. */
+const VIETNAMESE_DATE = /ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})(?!\d)/giu;
 
-/** Digit groups in order, reading "October 15" as 10 and 15 so it compares with 10月15日. */
+/**
+ * Digit groups in order, with dates read as month then day. "October 15" and "ngày 15 tháng 10"
+ * both give 10 and 15, so they compare with 10月15日, and a swapped day and month does not.
+ */
 export function numbersIn(text: string): string[] {
   const numeric = text
     .normalize("NFKC")
-    .replace(MONTH_BEFORE_DAY, (_match, month: string) => `${MONTHS.indexOf(month) + 1} `);
+    .replace(MONTH_BEFORE_DAY, (_match, month: string) => `${MONTHS.indexOf(month) + 1} `)
+    .replace(VIETNAMESE_DATE, "$2 $1");
   return numeric.match(/\d+/g) ?? [];
 }
