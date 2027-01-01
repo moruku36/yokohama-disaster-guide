@@ -139,6 +139,7 @@ for (const width of [360, 320]) {
   test(`a result and every opened section fit a ${width} px screen in every language`, async ({
     page,
   }) => {
+    test.slow();
     await page.setViewportSize({ width, height: HEIGHT });
     await openGuideAndPicker(page);
     await page.getByTestId("demo-1").tap();

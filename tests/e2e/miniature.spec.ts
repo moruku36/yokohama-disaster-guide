@@ -133,6 +133,7 @@ test("moves with the mouse, the buttons, and the keyboard, and returns to the fi
 });
 
 test("the picture is credited, and its limits are visible in every language", async ({ page }) => {
+  test.slow();
   await openGuide(page);
   await expectMiniatureStatus(page, "ready");
   const floodSource = manifest.datasets.find((dataset) => dataset.role === "flood")!;

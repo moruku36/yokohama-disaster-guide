@@ -54,6 +54,7 @@ test("shows the local map with its limits, edition, and sources", async ({ page 
 });
 
 test("the main limits are visible without opening anything, in every language", async ({ page }) => {
+  test.slow();
   await openGuide(page);
   await openFlatMap(page);
   await expectMapStatus(page, "ready");
@@ -78,6 +79,7 @@ test("the main limits are visible without opening anything, in every language", 
 });
 
 test("the full notes open from every view, in every language", async ({ page }) => {
+  test.slow();
   await openGuide(page);
   await openSection(page, "sources");
   const sources = page.getByTestId("sources");
@@ -112,6 +114,12 @@ test("warns about invalid source areas in every language and in the sources", as
     "zh-Hans": "并不表示不会被淹",
     ko: "침수되지 않는다는 뜻은 아닙니다",
     vi: "không có nghĩa là nơi đó sẽ không bị ngập",
+    "zh-Hant": "並不表示不會淹水",
+    ne: "यसको अर्थ त्यहाँ डुबान हुँदैन भन्ने होइन",
+    fil: "nangangahulugang hindi babahain ang lugar",
+    id: "tidak berarti tempat itu tidak akan tergenang",
+    my: "ရေမလွှမ်းနိုင်ဟု မဆိုလိုပါ",
+    es: "no significa que el lugar no se vaya a inundar",
   };
   for (const locale of LOCALES) {
     const disclaimer = disclaimers[locale];
@@ -151,14 +159,10 @@ test("ward names on the flat map follow the language", async ({ page }) => {
   await expectMapStatus(page, "ready");
   const label = (text: string) => page.locator(".ward-label").getByText(text, { exact: true });
   await expect(label("西区").first()).toBeAttached();
-  for (const [locale, name] of [
-    ["en", "Nishi Ward"],
-    ["zh-Hans", "Nishi-ku"],
-    ["ko", "Nishi-ku"],
-    ["vi", "Nishi-ku"],
-  ] as const) {
+  for (const locale of LOCALES) {
+    if (locale === "ja" || locale === "ja-easy") continue;
     await setLanguage(page, locale);
-    await expect(label(name).first()).toBeAttached();
+    await expect(label(locale === "en" ? "Nishi Ward" : "Nishi-ku").first()).toBeAttached();
   }
 });
 

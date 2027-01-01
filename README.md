@@ -4,12 +4,12 @@
 
 **[Open the live public demo](https://yokohama-disaster-guide.vercel.app/)** · Vercel Hobby · Prototype (Gemini mock only)
 
-A web app for learning about Yokohama's disaster risks before an emergency, in six languages. You can look up a river flood scenario on a map, view storm surge, tsunami, and landslide maps, and see how floods, tsunamis, and landslides happen in illustrated models.
+A web app for learning about Yokohama's disaster risks before an emergency, in twelve languages. You can look up a river flood scenario on a map, view storm surge, tsunami, and landslide maps, and see how floods, tsunamis, and landslides happen in illustrated models.
 
-**Languages:** 日本語, やさしい日本語 (easy Japanese), English, 简体中文, 한국어, and Tiếng Việt. All text and translations are fixed and prepared in advance; readers of each language have not reviewed them yet.
+**Languages:** 日本語, やさしい日本語 (easy Japanese), English, 简体中文, 繁體中文, 한국어, Tiếng Việt, नेपाली, Filipino, Bahasa Indonesia, မြန်မာဘာသာ, and Español. All text and translations are fixed and prepared in advance; neither native readers nor disaster-terminology experts have reviewed them yet.
 
 > [!NOTE]
-> **Updated 2027-01-02 (JST):** Four hazard maps and six languages are live. The screenshots below show the tested local build; the same release was verified on the public URL. The three added hazards are approximate, view-only maps; Gemini remains mock-only.
+> **Updated 2027-01-02 (JST):** Four hazard maps and six languages were verified on the public URL. The other six (Traditional Chinese, Nepali, Filipino, Indonesian, Burmese, and Spanish) are added in this source but not yet published. The older screenshots below were taken with the six-language version; the new local screenshots show the twelve-language version. The three added hazards are approximate, view-only maps; Gemini remains mock-only in the public demo.
 
 It is an entry for **Build the Future with the Gemini API** (Google DeepMind × Cerebral Valley), due **2027-01-11 16:59 JST**.
 
@@ -17,6 +17,12 @@ It is an entry for **Build the Future with the Gemini API** (Google DeepMind × 
 > **This is a public educational prototype, not an official disaster service.** The public demo does not call Gemini: the notice reading and explanations are mocks with fixed answers. It does not replace warnings or evacuation information. In an emergency, check the [Yokohama City disaster information portal](https://bousai.city.yokohama.lg.jp/).
 
 ## Screens
+
+### New languages (local preview)
+
+![Burmese flood map on desktop](docs/images/current/flood-my-desktop.png)
+
+[ネパール語 / Nepali (320px)](docs/images/current/flood-ne-mobile.png) · [Indonesian (320px)](docs/images/current/flood-id-mobile.png)
 
 ### Explore: check a point on the flood map
 
@@ -78,7 +84,7 @@ The image-reading trial matched all eight fields of one synthetic notice, includ
 - **A result is shown only if the response headers prove the model and provider, and every field matches the prepared answer.** Otherwise the screen says "Not confirmed / not connected".
 
 > [!WARNING]
-> The app itself has no limit on the number or cost of requests. Do not put a key without a spending limit on a public server. A dedicated key and a budget limit must come first.
+> The app itself has no limit on the number or cost of requests. Do not put a key without a spending limit on a public server. A dedicated key and a budget limit must come first; neither is in place yet.
 
 Settings, checks, and open questions are in the [Gemini trial notes](docs/gemini-gateway.ja.md) (Japanese).
 
@@ -91,6 +97,7 @@ Settings, checks, and open questions are in the [Gemini trial notes](docs/gemini
 | Illustrated flood, tsunami, and landslide explanations | Implemented |
 | Japanese, easy Japanese, and English | Implemented with fixed text; not yet reviewed by readers of each language |
 | Simplified Chinese, Korean, and Vietnamese | Available in the public demo. Fixed text, not yet reviewed by readers of each language; ward names are romanized |
+| Traditional Chinese, Nepali, Filipino, Indonesian, Burmese, and Spanish | Added in the source, not yet in the public demo. Fixed text, not reviewed by native readers or experts; ward names are romanized |
 | Storm surge, tsunami, and landslide maps | Available in the public demo. View only on the illustrated map; no point lookup |
 | Other rivers, inland flooding, earthquakes | Not included |
 | Evacuation sites and routes, live warnings or site status | Not included |
@@ -100,7 +107,7 @@ Settings, checks, and open questions are in the [Gemini trial notes](docs/gemini
 | Photo upload | Not included |
 | Public URL | [Live on Vercel](https://yokohama-disaster-guide.vercel.app/); source repository remains private |
 
-The local trial on 2027-01-02 confirmed one actual image input and structured output through the app, HTTP 200, eight of eight expected fields, and the provider headers. Billing and the dedicated-key association were not yet visible in the usage console at the initial check; no repeat call was made. General OCR, translation quality, data retention, production activation and contest eligibility remain unverified. See the [trial evidence](docs/gemini-gateway.ja.md) (Japanese).
+The local trial on 2027-01-02 confirmed one actual image input and structured output through the app, HTTP 200, eight of eight expected fields, and the provider headers. The usage console later showed the call (03:08 JST, 2,293 tokens) as ¥1, and the balance fell by ¥1.1641. **It was charged to the default gateway key, not to the planned ¥50 project:** that project's key has not been issued, so its limit did not cover this call. No repeat call was made, and the trial stays disabled in preview and public deployments. General OCR, translation quality, data retention, production activation and contest eligibility remain unverified. See the [trial evidence](docs/gemini-gateway.ja.md) (Japanese).
 
 ## Run it locally
 
@@ -180,7 +187,9 @@ Public deployment verified on 2027-01-01: unauthenticated desktop/mobile views l
 
 Previous full local verification: **244/244 tests passed** (184 unit, 5 GIS data, 55 browser); typecheck and build passed. [Verification and desktop/mobile screenshots](docs/evidence/miniature-overlay-verification.ja.md) (Japanese). No live Gemini calls, no field accuracy or contest eligibility assessment.
 
-Both sets of counts above predate the new changes. **Current full local verification: 310/310 checks passed** (220 unit, 9 real GIS data, 81 browser); typecheck and production build passed. Separately, all 17 extra hazard data pipeline unit tests passed. See the [current verification record](docs/evidence/multi-hazard-verification.ja.md) (Japanese). On 2027-01-02, [PR #7](https://github.com/moruku36/yokohama-disaster-guide/pull/7) was released on Vercel: 72 public browser combinations (4 hazards × 6 locales × 3 widths) passed; three GeoJSON hashes matched, the flood API returned HTTP 200 and the expected release, and no browser page errors or external requests were observed. What changed and what still needs checking is in [chapters 10 and 11 of the GIS notes](docs/gis-mvp.ja.md#six-locales) (Japanese).
+Both sets of counts above predate the new changes. **Six-language local verification: 310/310 checks passed** (220 unit, 9 real GIS data, 81 browser); typecheck and production build passed. Separately, all 17 extra hazard data pipeline unit tests passed. See the [current verification record](docs/evidence/multi-hazard-verification.ja.md) (Japanese). On 2027-01-02, [PR #7](https://github.com/moruku36/yokohama-disaster-guide/pull/7) was released on Vercel: 72 public browser combinations (4 hazards × 6 locales × 3 widths) passed; three GeoJSON hashes matched, the flood API returned HTTP 200 and the expected release, and no browser page errors or external requests were observed. What changed and what still needs checking is in [chapters 10 and 11 of the GIS notes](docs/gis-mvp.ja.md#six-locales) (Japanese). These counts are for the six-language version; the twelve-language change is described in [chapter 12](docs/gis-mvp.ja.md#twelve-locales) (Japanese).
+
+**Twelve-language local verification:** 388/388 automated checks passed (292 unit, 9 GIS data, 83 desktop/mobile browser, and 4 configured Gemini-panel tests with dummy settings). Typecheck and production build passed. After a small 320px Indonesian selector adjustment, the build and the relevant twelve-language mobile test passed again. Visual checks of the six added languages at 320px and Burmese at 1280px showed no horizontal overflow, page errors or external requests. No additional Gemini call, translation expert review, or production deployment. [Verification details](docs/gis-mvp.ja.md#twelve-locales).
 
 Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.md) and [Gemini mock verification](docs/evidence/gemini-mock-verification.ja.md) (Japanese). Both were recorded before the illustrated map was added; its status is in [chapter 9 of the GIS notes](docs/gis-mvp.ja.md#small-yokohama-overlay) (Japanese). Lookup rules and data handling: [GIS notes](docs/gis-mvp.ja.md) (Japanese).
 
@@ -190,7 +199,7 @@ Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.
 
 The base picture comes from Small Yokohama (MIT, © 2026 moruku36), which existed before the hackathon. The app uses 24 tiles from its release `full-yokohama-v1` unchanged, and reuses part of its coordinate conversion code. The picture was made from © OpenStreetMap contributors (ODbL) data and Geospatial Information Authority of Japan seamless photos. The [licence](public/data/miniature/LICENSE) and the [SHA-256 of each file](public/data/miniature/SHA256SUMS) are included.
 
-New work made during the hackathon: the flood and other hazard layers, the data checks and point lookup, the guidance in six languages, and the Learn and Read screens. Hackathon eligibility for this existing material is **unconfirmed**. The exact GSI seamless-photo source at zoom 18 is listed in [category 2 of the official GSI tile register](https://maps.gsi.go.jp/development/ichiran.html), which permits use with attribution; short credits with source links are always visible beneath the map, and the full attribution is under “About this app and its data”. This check is specific to that source and does not establish eligibility for the hackathon.
+New work made during the hackathon: the flood and other hazard layers, the data checks and point lookup, the guidance in twelve languages, and the Learn and Read screens. Hackathon eligibility for this existing material is **unconfirmed**. The exact GSI seamless-photo source at zoom 18 is listed in [category 2 of the official GSI tile register](https://maps.gsi.go.jp/development/ichiran.html), which permits use with attribution; short credits with source links are always visible beneath the map, and the full attribution is under “About this app and its data”. This check is specific to that source and does not establish eligibility for the hackathon.
 
 ### Hazard and ward data
 

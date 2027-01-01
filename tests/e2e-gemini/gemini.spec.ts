@@ -38,6 +38,7 @@ async function send(page: Page, code: string): Promise<void> {
 test("the panel starts unconfirmed in every language and sends nothing by itself", async ({
   page,
 }) => {
+  test.slow();
   const sent: string[] = [];
   page.on("request", (request) => {
     if (request.url().includes("/api/notices/")) sent.push(request.url());
@@ -98,6 +99,7 @@ test("a wrong access code is refused by the real route, and the code is not kept
 test("one press sends one request, and a proved reading is shown beside the answer", async ({
   page,
 }) => {
+  test.slow();
   await openPanel(page);
   let requests = 0;
   let release = () => {};

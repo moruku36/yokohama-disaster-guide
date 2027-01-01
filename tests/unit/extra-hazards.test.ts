@@ -266,6 +266,9 @@ test("depth classes carry the numbers of the manifest in every language", () => 
   }
   assert.equal(depthText("ja", { minM: 0.01, maxM: 0.3 }), "0.01m以上0.3m未満");
   assert.equal(depthText("vi", { minM: 0.3, maxM: 0.5 }), "Từ 0,3 m đến dưới 0,5 m");
+  assert.equal(depthText("es", { minM: 0.3, maxM: 0.5 }), "De 0,3 m a menos de 0,5 m");
+  assert.equal(depthText("id", { minM: 0.3, maxM: 0.5 }), "Dari 0,3 m sampai kurang dari 0,5 m");
+  assert.equal(depthText("fil", { minM: 0.3, maxM: 0.5 }), "Mula 0.3 m hanggang wala pang 0.5 m");
   for (const locale of LOCALES) assert.deepEqual(numbers(depthText(locale, { minM: 10, maxM: null })), [10]);
   // Landslide zones are not depths, in the data and in the words.
   assert.ok(EXTRA_DATASETS.landslide.legend.every(({ depth }) => depth === null));

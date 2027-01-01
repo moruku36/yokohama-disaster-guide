@@ -1,9 +1,28 @@
+import { es } from "./es.ts";
+import { fil } from "./fil.ts";
+import { id } from "./id.ts";
 import { ko } from "./ko.ts";
+import { my } from "./my.ts";
+import { ne } from "./ne.ts";
 import { vi } from "./vi.ts";
 import { zhHans } from "./zh-hans.ts";
+import { zhHant } from "./zh-hant.ts";
 
 /** Fixed UI copy. Nothing here is generated at runtime. A missing key fails the type check. */
-export const LOCALES = ["ja", "ja-easy", "en", "zh-Hans", "ko", "vi"] as const;
+export const LOCALES = [
+  "ja",
+  "ja-easy",
+  "en",
+  "zh-Hans",
+  "zh-Hant",
+  "ko",
+  "vi",
+  "ne",
+  "fil",
+  "id",
+  "my",
+  "es",
+] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const LOCALE_NAMES: Record<Locale, string> = {
@@ -11,8 +30,14 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   "ja-easy": "やさしい日本語",
   en: "English",
   "zh-Hans": "简体中文",
+  "zh-Hant": "繁體中文",
   ko: "한국어",
   vi: "Tiếng Việt",
+  ne: "नेपाली",
+  fil: "Filipino",
+  id: "Bahasa Indonesia",
+  my: "မြန်မာဘာသာ",
+  es: "Español",
 };
 
 /** Easy Japanese is still Japanese for screen readers and fonts. */
@@ -21,8 +46,14 @@ export const HTML_LANG: Record<Locale, string> = {
   "ja-easy": "ja",
   en: "en",
   "zh-Hans": "zh-Hans",
+  "zh-Hant": "zh-Hant",
   ko: "ko",
   vi: "vi",
+  ne: "ne",
+  fil: "fil",
+  id: "id",
+  my: "my",
+  es: "es",
 };
 
 const ja = {
@@ -1104,8 +1135,14 @@ export const MESSAGES: Record<Locale, Messages> = {
   "ja-easy": jaEasy,
   en,
   "zh-Hans": zhHans,
+  "zh-Hant": zhHant,
   ko,
   vi,
+  ne,
+  fil,
+  id,
+  my,
+  es,
 };
 
 export function format(template: string, values: Record<string, string | number>): string {
@@ -1114,13 +1151,16 @@ export function format(template: string, values: Record<string, string | number>
   );
 }
 
-/** A depth class exactly as the source limits it: [minM, maxM). Vietnamese writes 0,3 for 0.3. */
+/** These write 0,3 for 0.3. */
+const DECIMAL_COMMA: ReadonlySet<Locale> = new Set<Locale>(["vi", "id", "es"]);
+
+/** A depth class exactly as the source limits it: [minM, maxM). */
 export function depthText(
   locale: Locale,
   { minM, maxM }: { minM: number; maxM: number | null },
 ): string {
   const metres = (value: number) =>
-    locale === "vi" ? String(value).replace(".", ",") : String(value);
+    DECIMAL_COMMA.has(locale) ? String(value).replace(".", ",") : String(value);
   const { depthRange, depthFrom } = MESSAGES[locale];
   return maxM === null
     ? format(depthFrom, { min: metres(minM) })
@@ -1148,7 +1188,7 @@ const WARD_NAMES:Record<string, { easy: string; en: string }> = {
   "14118": { easy: "つづきく", en: "Tsuzuki" },
 };
 
-/** Chinese, Korean, and Vietnamese use the romanized name: no reviewed translation exists yet. */
+/** Other languages use the romanized name: no reviewed translation exists yet. */
 export function wardLabel(locale: Locale, code: string, officialName: string): string {
   const names = WARD_NAMES[code];
   if (!names || locale === "ja") return officialName;

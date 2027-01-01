@@ -132,32 +132,42 @@ export function readingProblem(
   return null;
 }
 
+/** January to December in English, Filipino, Indonesian, Spanish, Nepali, and Burmese. */
 const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const MONTH_BEFORE_DAY = new RegExp(`\\b(${MONTHS.join("|")})\\s+(?=\\d)`, "g");
+  "January February March April May June July August September October November December",
+  "Enero Pebrero Marso Abril Mayo Hunyo Hulyo Agosto Setyembre Oktubre Nobyembre Disyembre",
+  "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember",
+  "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",
+  "जनवरी फेब्रुअरी मार्च अप्रिल मे जुन जुलाई अगस्ट सेप्टेम्बर अक्टोबर नोभेम्बर डिसेम्बर",
+  "ဇန်နဝါရီ ဖေဖော်ဝါရီ မတ် ဧပြီ မေ ဇွန် ဇူလိုင် ဩဂုတ် စက်တင်ဘာ အောက်တိုဘာ နိုဝင်ဘာ ဒီဇင်ဘာ",
+].map((names) => names.normalize("NFKC").split(" "));
+const MONTH_NUMBER = new Map(
+  MONTHS.flatMap((names) => names.map((name, index) => [name, index + 1] as const)),
+);
+const MONTH_NAME = [...MONTH_NUMBER.keys()].join("|");
+/** "October 15". Burmese adds လ (month) to the name. */
+const MONTH_BEFORE_DAY = new RegExp(`(?<![\\p{L}\\p{M}\\d_])(${MONTH_NAME})လ?\\s+(?=\\d)`, "gu");
+/** "15 Oktober" in Indonesian and "15 de octubre" in Spanish. */
+const DAY_BEFORE_MONTH = new RegExp(
+  `(?<![\\d:.,])(\\d{1,2})\\s+(?:de\\s+)?(${MONTH_NAME})(?![\\p{L}\\p{M}])`,
+  "gu",
+);
 /** Vietnamese writes the day first: "ngày 15 tháng 10" is 10月15日. */
 const VIETNAMESE_DATE = /ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})(?!\d)/giu;
 
 /**
- * Digit groups in order, with dates read as month then day. "October 15" and "ngày 15 tháng 10"
- * both give 10 and 15, so they compare with 10月15日, and a swapped day and month does not.
+ * Digit groups in order, with dates read as month then day. "October 15", "15 de octubre", and
+ * "ngày 15 tháng 10" all give 10 and 15, so they compare with 10月15日, and a swapped day and
+ * month does not.
  */
 export function numbersIn(text: string): string[] {
   const numeric = text
     .normalize("NFKC")
-    .replace(MONTH_BEFORE_DAY, (_match, month: string) => `${MONTHS.indexOf(month) + 1} `)
+    .replace(
+      DAY_BEFORE_MONTH,
+      (_match, day: string, month: string) => `${MONTH_NUMBER.get(month)} ${day}`,
+    )
+    .replace(MONTH_BEFORE_DAY, (_match, month: string) => `${MONTH_NUMBER.get(month)} `)
     .replace(VIETNAMESE_DATE, "$2 $1");
   return numeric.match(/\d+/g) ?? [];
 }
