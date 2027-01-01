@@ -4,6 +4,11 @@ import type { Hazard } from "./domain/schema.ts";
 export const YOKOHAMA_PORTAL_URL = "https://bousai.city.yokohama.lg.jp/";
 export const HAZARD_PORTAL_URL = "https://disaportal.gsi.go.jp/";
 
+/** Background for the Gemini trial: the city on the new alert names, and the official wording. */
+export const ALERT_NAMES_URL =
+  "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/bousai-saigai/iza/kodo/fusuigai/taifu/aratanabousai.html";
+export const JMA_MULTILINGUAL_URL = "https://www.data.jma.go.jp/developer/multilingual.html";
+
 /**
  * Where to check a hazard that this app only displays. The storm surge link is the prefecture's own
  * map of the same dataset. The national portal shows the other two in its own official layers.

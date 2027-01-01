@@ -14,7 +14,7 @@ A web app for learning about Yokohama's disaster risks before an emergency, in s
 It is an entry for **Build the Future with the Gemini API** (Google DeepMind × Cerebral Valley), due **2027-01-11 16:59 JST**.
 
 > [!IMPORTANT]
-> **This is a public educational prototype, not an official disaster service.** The app does not call Gemini yet: the notice reading and explanations are mocks with fixed answers. It does not replace warnings or evacuation information. In an emergency, check the [Yokohama City disaster information portal](https://bousai.city.yokohama.lg.jp/).
+> **This is a public educational prototype, not an official disaster service.** The public demo does not call Gemini: the notice reading and explanations are mocks with fixed answers. It does not replace warnings or evacuation information. In an emergency, check the [Yokohama City disaster information portal](https://bousai.city.yokohama.lg.jp/).
 
 ## Screens
 
@@ -64,6 +64,24 @@ Choose one of seven imaginary notices to see its original Japanese, a translatio
 
 The Explore result also has a "Try an explanation (mock)" button. It restates the map result in fixed sentences. Both features are labelled MOCK on screen.
 
+#### Gemini reading trial (off by default, not in the public demo)
+
+The code to have Gemini read an image through LOLIPOP! AI Gateway is ready. **One real local call succeeded on 2027-01-02 (JST); the public demo still does not include it.**
+
+![Actual local Gemini image-reading result, with the original example and its verified fields](docs/images/current/gemini-trial-ja.png)
+
+The image-reading trial matched all eight fields of one synthetic notice, including the issuing agency, restricted target area, and cropped timestamp. The gateway verified the requested and served Hydrogen model, Vertex provider, and zero fallbacks. It is not evidence of accuracy for other images.
+
+- **Only two imaginary images drawn for this app can be sent.** Photos, text, and locations cannot.
+- **It appears only when three environment variables are set on the server:** `YDG_GEMINI_ENABLED`, `AI_GATEWAY_API_KEY`, and `YDG_GEMINI_ACCESS_CODE`. Without them, you see only the mock, as before.
+- **Each press of the button, with the access code, sends one request.** Nothing is retried automatically. A failed request can still cost money.
+- **A result is shown only if the response headers prove the model and provider, and every field matches the prepared answer.** Otherwise the screen says "Not confirmed / not connected".
+
+> [!WARNING]
+> The app itself has no limit on the number or cost of requests. Do not put a key without a spending limit on a public server. A dedicated key and a budget limit must come first.
+
+Settings, checks, and open questions are in the [Gemini trial notes](docs/gemini-gateway.ja.md) (Japanese).
+
 ## What works now
 
 | Feature | Status |
@@ -78,10 +96,11 @@ The Explore result also has a "Try an explanation (mock)" button. It restates th
 | Evacuation sites and routes, live warnings or site status | Not included |
 | Reading of Japanese notices | Mock only: seven synthetic notices with fixed answers |
 | Explanations of a map result | Mock only: fixed sentences chosen from the lookup result |
-| Gemini API calls and photo upload | Not connected. Planned, through an approved gateway |
+| Gemini calls through the gateway | Code written for two imaginary images only. Off by default; one real local synthetic-image call passed; not in the public demo |
+| Photo upload | Not included |
 | Public URL | [Live on Vercel](https://yokohama-disaster-guide.vercel.app/); source repository remains private |
 
-For Gemini, the only check so far is one manual test in the gateway's playground, where a synthetic message returned `PONG`. Calls from the app, image input, JSON output, authentication, data retention, and cost are all unconfirmed. So is whether calls through the gateway meet the hackathon rules; the mock is not evidence that they do. See the [mock notes](docs/gemini-mock.ja.md) (Japanese).
+The local trial on 2027-01-02 confirmed one actual image input and structured output through the app, HTTP 200, eight of eight expected fields, and the provider headers. Billing and the dedicated-key association were not yet visible in the usage console at the initial check; no repeat call was made. General OCR, translation quality, data retention, production activation and contest eligibility remain unverified. See the [trial evidence](docs/gemini-gateway.ja.md) (Japanese).
 
 ## Run it locally
 
@@ -119,6 +138,9 @@ npm run test:pipeline
 npm run test:data
 npm run build
 npm run e2e    # uses the Chrome already installed on your computer
+
+npm run gemini:images    # draws the PNG files used by the Gemini trial
+npm run e2e:gemini       # the trial screen, with dummy settings; sends nothing outside
 ```
 
 ## How it works
@@ -195,7 +217,7 @@ None of these organisations made, reviewed, or endorsed this app.
 - **Development process:** Prism (`moruku36/pstack-prism`), not part of the app
 - **Illustrated map:** Small Yokohama, the owner's existing open-source project
 - **Flat map display:** MapLibre GL JS
-- **Planned runtime AI:** Gemini, through LOLIPOP! AI Gateway. Gemini did not contribute to development.
+- **Runtime AI (one local trial verified):** Gemini through LOLIPOP! AI Gateway. The public runtime remains disabled; Gemini did not contribute to development.
 
 These credits do not imply endorsement by any company or project.
 

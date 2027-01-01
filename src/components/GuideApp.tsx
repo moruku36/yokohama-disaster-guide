@@ -21,6 +21,7 @@ import {
   UNKNOWN_COLOR,
 } from "./depth-colors.ts";
 import { ExtraLegend, ExtraMapGuide, ExtraSource, OfficialMapLink } from "./ExtraHazardInfo.tsx";
+import { GeminiPanel } from "./GeminiPanel.tsx";
 import { hazardText } from "./hazard-text.ts";
 import { HazardMap } from "./HazardMap.tsx";
 import { HazardPicker } from "./HazardPicker.tsx";
@@ -43,8 +44,14 @@ type ViewId = (typeof VIEWS)[number]["id"];
 /** The illustration is for looking. The flat map is for checking a point. */
 type MapKind = "miniature" | "flat";
 
-/** `release` is null when the server could not verify the data. */
-export function GuideApp({ release }: { release: ClientRelease | null }) {
+type GuideProps = {
+  /** Null when the server could not verify the data. */
+  release: ClientRelease | null;
+  /** False unless the server has been set up for the Gemini trial. The mock view stays either way. */
+  hasGeminiTrial: boolean;
+};
+
+export function GuideApp({ release, hasGeminiTrial }: GuideProps) {
   const [locale, setLocale] = useState<Locale>("ja");
   const [view, setView] = useState<ViewId>("explore");
   const [hazard, setHazard] = useState<MapHazard>("flood");
@@ -229,6 +236,7 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
         {/* Hidden for the same reason as the map: the chosen poster and its reading survive. */}
         <div hidden={view !== "read"}>
           <ReadView lookup={lookup} locale={locale} t={t} />
+          {hasGeminiTrial && <GeminiPanel locale={locale} t={t} />}
         </div>
       </main>
 

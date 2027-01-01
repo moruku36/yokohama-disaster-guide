@@ -330,4 +330,50 @@ export const vi: Messages = {
   compareMentioned: "Có nhắc đến “{hazard}” ({segments})",
   comparePoint: "Điểm đã chọn",
   compareNoPoint: "Chưa có kết quả. Chọn một điểm trong mục “Bản đồ” để xem tại đây.",
+
+  geminiTitle: "Thử đọc bằng Gemini (chỉ hình ảnh tổng hợp)",
+  geminiButton: "Đọc bằng Gemini (hình ảnh tổng hợp, thử nghiệm)",
+  geminiChoose: "Hình ảnh tổng hợp để thử nghiệm",
+  "geminiName_storm-surge-alert": "Cảnh báo nước dâng do bão (tưởng tượng)",
+  "geminiName_evacuation-order": "Chỉ thị sơ tán (tưởng tượng)",
+  geminiImageAlt: "Hình ảnh tưởng tượng để học tập: {name}",
+  geminiCodeLabel: "Mã truy cập (không lưu lại)",
+  geminiCost:
+    "Mỗi lần nhấn chỉ gửi một yêu cầu và có thể mất phí. Ứng dụng không tự động thử lại.",
+  geminiLimit:
+    "Chỉ đọc hai hình ảnh tưởng tượng được tạo riêng cho ứng dụng này. Không thể gửi ảnh chụp hay văn bản. Ứng dụng không đánh giá cảnh báo có thật hay không, hoặc có cần sơ tán hay không.",
+  geminiUnconfirmed: "Chưa xác nhận / chưa kết nối",
+  geminiConfirmed: "Đã xác nhận kết quả đọc của một hình ảnh này",
+  geminiIdle: "Chưa gửi gì.",
+  geminiLoading: "Đang chờ phản hồi của Gemini…",
+  geminiReady:
+    "Kết quả khớp với đáp án đã chuẩn bị. Điều này không chứng minh rằng các hình ảnh khác cũng được đọc đúng.",
+  geminiError_network:
+    "Không kết nối được nên kết quả chưa được xác nhận. Nếu yêu cầu đã được gửi thì vẫn có thể mất phí.",
+  geminiError_timeout:
+    "Quá thời gian chờ nên kết quả chưa được xác nhận. Nếu yêu cầu đã được gửi thì vẫn có thể mất phí.",
+  geminiError_server:
+    "Không xác nhận được nguồn hoặc nội dung của phản hồi nên không hiển thị kết quả. Nếu yêu cầu đã được gửi thì vẫn có thể mất phí.",
+  geminiError_invalid_input:
+    "Yêu cầu không được chấp nhận và chưa gửi gì đến Gemini. Hãy kiểm tra mã truy cập.",
+  geminiExpected: "Đáp án đã chuẩn bị",
+  geminiRead: "Gemini đọc được",
+  geminiField_headline: "Tiêu đề",
+  geminiField_issuer: "Nơi ban hành",
+  geminiField_level: "Cấp độ",
+  geminiField_area: "Khu vực",
+  geminiField_time: "Thời điểm",
+  geminiIssuer_meteorological_agency: "Cơ quan khí tượng",
+  geminiIssuer_municipality: "Chính quyền thành phố, thị trấn hoặc làng",
+  geminiCropped: "Bị cắt ở mép hình ảnh và không được suy đoán.",
+  "geminiMeaning_storm-surge-alert":
+    "Đây là ví dụ về cảnh báo cấp độ 4 về nước dâng do bão do cơ quan khí tượng ban hành. Thông tin này khác với chỉ thị sơ tán do chính quyền địa phương ban hành.",
+  "geminiMeaning_evacuation-order":
+    "Đây là ví dụ về chỉ thị sơ tán ở cấp độ cảnh giác 4 do chính quyền địa phương ban hành. Thông tin này khác với cảnh báo khí tượng.",
+  geminiFixedNote:
+    "Phần giải thích này không do Gemini viết mà là câu cố định đã chuẩn bị sẵn. Cách dùng từ chưa được đối chiếu với thuật ngữ đa ngôn ngữ chính thức.",
+  geminiAlertNames:
+    "Trang chính thức: thông tin khí tượng phòng chống thiên tai mới (thành phố Yokohama, tiếng Nhật)",
+  geminiOfficialTerms:
+    "Thuật ngữ chính thức: tài liệu đa ngôn ngữ (Cơ quan Khí tượng Nhật Bản)",
 };
