@@ -29,8 +29,10 @@ export function PointPicker({ demoPoints, t, onSelect }: Props) {
   }
 
   return (
-    <section className="panel" aria-labelledby="pick-title">
-      <h2 id="pick-title">{t.pickTitle}</h2>
+    <details className="fold" data-testid="point-picker">
+      <summary>
+        <h2>{t.pickTitle}</h2>
+      </summary>
       {demoPoints.length > 0 && (
         <>
           <h3>{t.demoTitle}</h3>
@@ -79,7 +81,7 @@ export function PointPicker({ demoPoints, t, onSelect }: Props) {
           </p>
         )}
       </form>
-    </section>
+    </details>
   );
 }
 

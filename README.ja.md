@@ -13,9 +13,16 @@
 
 ### 調べる：洪水の想定を地図で確かめる
 
-![日本語の「調べる」画面。行政界の上に帷子川の浸水の深さが色分けされ、確かめられない範囲は灰色の点線の枠、右側に選んだ地点の結果が表示されている](docs/images/map-ja.png)
+![日本語の「調べる」画面。横浜の街を斜め上から描いたイラスト地図に、浸水の深さが透けた青で、確かめられない範囲が灰色の斜線で重なり、上に「ふだんの地図」と「想定洪水」の切替えがある](docs/images/map-ja.png)
 
-地図は帷子川の想定最大規模の洪水（2024年度版）のみが対象です。この実画面では選択地点のデータを確認できないことを示しています。表示がない場所も安全とは限りません。公式防災マップは[西区](https://sogo-bousai.city.yokohama.lg.jp/map/region/nishiku/)・[中区](https://sogo-bousai.city.yokohama.lg.jp/map/region/nakaku/)、現在の警報・避難所開設情報は[横浜市防災情報ポータル](https://bousai.city.yokohama.lg.jp/)を確認してください。
+最初に出るのは、所有者が以前に公開した[Small Yokohama](https://github.com/moruku36/small-yokohama)のイラスト地図です。その上に公式の洪水想定を重ねています。
+
+- **青が濃いほど、想定される浸水が深い場所です。** 地図の上のボタンで、洪水の色を出したり消したりできます。水かさが増えていく様子を示すものではありません。
+- **灰色の斜線は、元データを確かめられない範囲です。** 色がない場所も安全とは限りません。
+- **イラスト地図の位置は概略です。** 地面の高さをすべて0mとみなして重ねています。建物に色が重なっても、その建物の浸水の深さは示しません。
+- **地点を調べるときは「詳細平面図」を開きます。** 地点を押すと、想定の深さか、深さを示せない理由が出ます。
+
+対象は帷子川の想定最大規模の洪水（2024年度版）だけで、沿岸全域、高潮、津波は含みません。平面図の輪郭は公式データのとおりで、紙のふち、影、波は飾りです。公式防災マップは[西区](https://sogo-bousai.city.yokohama.lg.jp/map/region/nishiku/)・[中区](https://sogo-bousai.city.yokohama.lg.jp/map/region/nakaku/)、現在の警報・避難所開設情報は[横浜市防災情報ポータル](https://bousai.city.yokohama.lg.jp/)を確認してください。
 
 ### 知る：災害のしくみを見る
 
@@ -35,7 +42,8 @@
 
 | 機能 | 状態 |
 |---|---|
-| 帷子川の洪水の地図（想定最大規模）と地点の判定 | 実装済み |
+| イラスト地図に重ねた帷子川の洪水の想定（想定最大規模） | ローカル検証済み。位置は概略 |
+| 詳細平面図と地点の判定 | 実装済み |
 | 洪水・津波・土砂災害のしくみの絵と説明 | 実装済み |
 | 日本語・やさしい日本語・英語 | 固定文で実装済み。各言語を読む人による確認はまだ |
 | 津波・土砂災害の地図 | 未搭載。しくみの説明だけ |
@@ -95,6 +103,7 @@ flowchart LR
     C --> E["判定API"]
     E --> F["「調べる」画面"]
     D --> F
+    N["Small Yokohamaの<br>イラスト地図（既存）"] --> F
     G["自作の絵と固定文"] --> H["「知る」画面"]
     K["合成の掲示物"] --> L["モックのproviderと<br>応答の検査"]
     E -->|"区分だけ"| L
@@ -115,16 +124,26 @@ flowchart LR
 - **色がなくても、浸水しないという意味ではありません。** このデータに情報がないことを示します。
 - **公式の地図との照合はまだです。** 上の比較に使ったのは同じ作者による別の実装なので、独立した証明にはなりません。
 
-テスト結果は[GIS・学習UIの検証記録](docs/evidence/gis-mvp-verification.ja.md)と[Geminiモックの検証記録](docs/evidence/gemini-mock-verification.ja.md)、判定の規則とデータの扱いは[GISの実装記録](docs/gis-mvp.ja.md)にあります。
+最新のローカル検証は **244/244件合格**（単体184、GISデータ5、ブラウザ55）。型チェック・ビルドも成功。[検証結果とPC／スマホ画面](docs/evidence/miniature-overlay-verification.ja.md)。実Gemini・現地精度・大会適格性は未確認。
+
+テスト結果は[GIS・学習UIの検証記録](docs/evidence/gis-mvp-verification.ja.md)と[Geminiモックの検証記録](docs/evidence/gemini-mock-verification.ja.md)にあります。どちらもイラスト地図を入れる前の記録で、変更後の状態は[GISの実装記録の9章](docs/gis-mvp.ja.md#small-yokohama-overlay)にまとめています。判定の規則とデータの扱いは[GISの実装記録](docs/gis-mvp.ja.md)にあります。
 
 ## データとライセンス
 
-地図は、国土交通省の次のデータを加工して作成しています。どちらも [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) です。
+### 既存の素材：イラスト地図
+
+土台の絵は、大会より前からあるSmall Yokohama（MIT、© 2026 moruku36）の画像です。リリース `full-yokohama-v1` のタイル24枚を無変更で使い、座標変換のコードも一部を流用しています。画像の元資料は © OpenStreetMap contributors（ODbL）と国土地理院（シームレス写真）です。[ライセンス](public/data/miniature/LICENSE)と[各ファイルのSHA-256](public/data/miniature/SHA256SUMS)も置いています。
+
+大会期間中に新しく作ったのは、洪水レイヤー、データの検査と地点の判定、3言語の案内、「知る」「読む」画面です。既存の素材を使うことが大会の規則に合うか、画像を公開配布するときに測量法などの手続きが要るかは、**どちらも未確認**です。
+
+### 災害と行政界のデータ
+
+洪水の想定と行政界は、国土交通省の次のデータを加工して作成しています。どちらも [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) です。
 
 - [国土数値情報 洪水浸水想定区域データ（A31a、2024年度）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A31a-2024.html)
 - [国土数値情報 行政区域データ（N03、2026-01-01）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html)
 
-「知る」画面からは、[神奈川県](https://www.pref.kanagawa.jp/docs/f4i/cnt/f3747/p1039490.html)、[気象庁](https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html)、[国土交通省 関東地方整備局](https://www.ktr.mlit.go.jp/river/bousai/river_bousai00000078.html)のページへリンクしています。説明文はこのアプリが短くまとめたもので、絵はこのプロジェクトのために作りました。
+「知る」画面からは、[神奈川県](https://www.pref.kanagawa.jp/docs/f4i/cnt/f3747/p1039490.html)、[気象庁](https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html)、[国土交通省 関東地方整備局](https://www.ktr.mlit.go.jp/river/bousai/river_bousai00000078.html)のページへリンクしています。説明文はこのアプリが短くまとめたものです。この画面の絵と、詳細平面図の紙模型風の飾りは、このプロジェクトのために作りました。
 
 これらの機関が、このアプリを作成、確認、推奨しているわけではありません。
 
@@ -134,7 +153,8 @@ flowchart LR
 - **実装:** Claude Code（Claude Opus 5.6、effort high）
 - **レビューと検証:** Codex
 - **開発の進め方:** Prism（`moruku36/pstack-prism`）。アプリには含まれません
-- **地図の表示:** MapLibre GL JS
+- **イラスト地図:** Small Yokohama（所有者による既存のOSS）
+- **平面図の表示:** MapLibre GL JS
 - **実行時のAI（予定）:** Gemini（ロリポップ！AI Gateway経由）。開発には参加していません
 
 この記載は、各社や各プロジェクトによる推奨を意味しません。
@@ -143,4 +163,4 @@ flowchart LR
 
 - [文書の一覧](docs/README.md)
 - [全体設計](docs/architecture.ja.md)
-- 最初の要件ドラフト: [日本語](docs/requirements-draft.ja.md) / [英語](docs/requirements-draft.en.md)。当初の計画の記録で、現在の機能を示すものではありません
+- 最初の要件ドラフト: [日本語](docs/requirements-draft.ja.md) / [英語](docs/requirements-draft.en.md)。当初の計画の記録で、現在の機能を示すものではありません。Small Yokohamaを再利用する案は一度撤回し、同じ日に所有者の承認で採用し直しました

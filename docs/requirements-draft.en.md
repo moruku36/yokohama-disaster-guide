@@ -1,5 +1,11 @@
 # Yokohama Disaster Guide
 
+> [!WARNING]
+> **Superseded (2027-01-01): do not reuse Small Yokohama material.** The plans in §1, §2, §3 (MVP item 1), and §8 (item 4) to use its tiles or other assets are withdrawn. It is a style reference only; the map decoration is newly made for this project. The original text below is kept as history. Current state: [README](../README.md).
+
+> [!NOTE]
+> **Changed again (2027-01-01 19:03 JST):** with the owner's approval, part of the withdrawal above is reversed. The existing Small Yokohama illustration is now the base under the flood layer. Scope and credits are in [chapter 9 of the GIS notes](gis-mvp.ja.md#small-yokohama-overlay) (Japanese). Whether this fits the hackathon rules is unconfirmed.
+
 [日本語版 README](README.ja.md)
 
 > A multilingual, multimodal disaster guide for Yokohama — built on a miniature city map, powered at runtime by the Gemini API.

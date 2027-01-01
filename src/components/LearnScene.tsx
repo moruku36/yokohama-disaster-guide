@@ -20,14 +20,14 @@ const DEPTH = 7;
 const WIDTH = 16;
 const FLOOR = -1.2;
 
-const LAND: Tones = {
+export const LAND: Tones = {
   flat: "#a9c79a",
   up: "#b9d3ab",
   down: "#8fb282",
   cut: "#b08c66",
   side: "#96744f",
 };
-const WATER: Tones = {
+export const WATER: Tones = {
   flat: "#5ba6c4",
   up: "#8cc6da",
   down: "#4592b3",
@@ -367,7 +367,7 @@ function Land({ profile }: { profile: Corner[] }) {
 }
 
 /** Stretches a cross-section along y: its top surfaces, the cut in front, and the right end. */
-function Extrusion({
+export function Extrusion({
   profile,
   floor,
   tones,
@@ -440,7 +440,7 @@ function Box({
   );
 }
 
-function Building({ at, size, roof }: { at: Point3; size: Size; roof: string }) {
+export function Building({ at, size, roof }: { at: Point3; size: Size; roof: string }) {
   const [x, y, z] = at;
   const [width, depth, height] = size;
   const floors = Math.max(1, Math.round(height / 0.6));
@@ -476,7 +476,7 @@ function Rock({ at, size }: { at: Point3; size: number }) {
   return <Box at={at} size={[size, size, size]} top="#a39b91" left="#857c72" right="#6c645b" />;
 }
 
-function Tree({ at }: { at: Point3 }) {
+export function Tree({ at }: { at: Point3 }) {
   const [x, y] = toScreen(at);
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -531,7 +531,7 @@ function Flow({ points }: { points: Point3[] }) {
   );
 }
 
-function Line({ points, stroke, dashed }: { points: Point3[]; stroke: string; dashed?: boolean }) {
+export function Line({ points, stroke, dashed }: { points: Point3[]; stroke: string; dashed?: boolean }) {
   return (
     <polyline
       points={toPoints(points)}
@@ -558,7 +558,7 @@ function Face({ points, fill }: { points: Point3[]; fill: string }) {
   );
 }
 
-function toScreen([x, y, z]: Point3): [number, number] {
+export function toScreen([x, y, z]: Point3): [number, number] {
   const screenX = ORIGIN.x + (x - y) * UNIT * Math.cos(Math.PI / 6);
   const screenY = ORIGIN.y + ((x + y) / 2 - z) * UNIT;
   return [Math.round(screenX * 10) / 10, Math.round(screenY * 10) / 10];

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "1.0.0",
+  "releaseId": "full-yokohama-v1",
+  "createdAt": "2026-12-17T01:05:49.199Z",
+  "sceneSource": "documented-proxy",
+  "sceneNotice": {
+    "ja": "横浜臨海部 全24/24タイル（15,488×5,888px）Ligne-Claire & ウォームガッシュイラスト地図：横浜駅〜浅間町・軽井沢〜みなとみらい〜新港〜大さん橋〜山下公園〜中華街〜関内〜野毛〜山手をシームレス接合。",
+    "en": "Full Yokohama Waterfront (24/24 tiles, 15,488×5,888 px) in Ligne-Claire gouache: seamlessly stitched from Yokohama Station, Sengencho & Minato Mirai to Osanbashi, Yamashita Park, Chinatown, Kannai, Noge & Yamate."
+  },
+  "cameraPath": "camera.json",
+  "variants": {
+    "plain": {
+      "dziPath": "plain.dzi"
+    },
+    "illustrated": {
+      "dziPath": "illustrated.dzi"
+    }
+  },
+  "layers": {
+    "depth": {
+      "tilePattern": "depth/tile_{col}_{row}.png",
+      "encoding": "rgba8-rg16-depth-b-surfaceKind",
+      "nearM": 0,
+      "farM": 2500
+    },
+    "surfaceId": {
+      "tilePattern": "surface-id/tile_{col}_{row}.png",
+      "encoding": "rgba8-rgb24-featureId"
+    },
+    "roadElevation": {
+      "decks": {
+        "ground-road": {
+          "tilePattern": "road-elevation/ground-road_tile_{col}_{row}.png",
+          "encoding": "rgba8-rg16-elevation",
+          "minM": 0,
+          "maxM": 100
+        }
+      }
+    },
+    "waterMask": {
+      "encoding": "depth.b == 1 (SURFACE_KIND.WATER)",
+      "surfaceKindValue": 1
+    }
+  },
+  "featuresPath": "features.json",
+  "landmarksPath": "landmarks.json",
+  "qaReportPath": "qa-report.json",
+  "credits": [
+    {
+      "id": "small-yokohama-code",
+      "publisher": "Small Yokohama Contributors",
+      "dataset": "Small Yokohama 24-Tile Illustrated Map, Pipeline & Viewer",
+      "version": "full-yokohama-v1",
+      "retrievedAt": "2026-11-25",
+      "license": "MIT",
+      "redistribution": "Permitted under MIT License",
+      "attributionText": "Small Yokohama (MIT)",
+      "modifications": "Stitched 24/24 illustrated tiles across 8x3 working grid (15,488x5,888 px) with core EPSG:6677 3D Shinko relief.",
+      "url": "https://github.com/moruku36/small-yokohama"
+    },
+    {
+      "id": "osm-contributors",
+      "publisher": "OpenStreetMap Contributors",
+      "dataset": "OSM Coastline, Buildings, Roads & POIs",
+      "version": "2026-11",
+      "retrievedAt": "2026-11-24",
+      "license": "ODbL 1.0",
+      "redistribution": "Open Database License attribution required",
+      "attributionText": "© OpenStreetMap contributors (ODbL)",
+      "modifications": "Used for coastline, building footprints, roads, parks & POIs.",
+      "url": "https://osmdata.openstreetmap.de/data/land-polygons.html"
+    },
+    {
+      "id": "gsi-japan-seamlessphoto",
+      "publisher": "Geospatial Information Authority of Japan (国土地理院)",
+      "dataset": "GSI Seamless Photo (地理院タイル シームレス写真 z=18)",
+      "version": "2026-11",
+      "retrievedAt": "2026-11-24",
+      "license": "GSI Terms of Use (出典明記で自由利用可)",
+      "redistribution": "Attribution required: 出典 国土地理院（シームレス写真）",
+      "attributionText": "国土地理院（シームレス写真）",
+      "modifications": "Orthorectified aerial reference under all 24 illustrated map tiles.",
+      "url": "https://maps.gsi.go.jp/development/ichiran.html"
+    },
+    {
+      "id": "odpt-yokohama-bus",
+      "publisher": "Transportation Bureau, City of Yokohama / ODPT",
+      "dataset": "Yokohama Municipal Bus GTFS-JP & GTFS-RT VehiclePosition",
+      "version": "2026-11",
+      "retrievedAt": "2026-11-24",
+      "license": "ODPT Public Data License / CC BY 4.0",
+      "redistribution": "Synthetic schedule replay modeled along Bayside Blue route.",
+      "attributionText": "横浜市交通局 / ODPT",
+      "modifications": "Deterministic loop schedule mapped in local EPSG:6677 meters.",
+      "url": "https://www.odpt.org/"
+    }
+  ],
+  "buildingsPath": "buildings.json"
+}

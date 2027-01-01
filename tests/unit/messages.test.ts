@@ -41,6 +41,22 @@ test("a point without a polygon is never described as dry", () => {
     assert.match(MESSAGES[locale].legendNoColor, disclaimers[locale]);
     assert.match(MESSAGES[locale].topologyWarning, disclaimers[locale]);
     assert.match(MESSAGES[locale].detail_quarantined, disclaimers[locale]);
+    // The short card text stands alone until the details are opened.
+    assert.match(MESSAGES[locale].brief_coverage_unknown, disclaimers[locale]);
+    assert.match(MESSAGES[locale].brief_quarantined, disclaimers[locale]);
+  }
+});
+
+test("a map without flood colour is never presented as free of hazard", () => {
+  const disclaimers = {
+    ja: [/安全とは限らない/, /安全という意味ではありません/],
+    "ja-easy": [/安全とは かぎらない/, /安全（あんぜん）という 意味（いみ）では ありません/],
+    en: [/does not mean dry/, /does not mean there is no hazard/],
+  } as const;
+  for (const locale of LOCALES) {
+    const [blank, hidden] = disclaimers[locale];
+    assert.match(MESSAGES[locale].limitBlank, blank);
+    assert.match(MESSAGES[locale].floodHidden, hidden);
   }
 });
 
