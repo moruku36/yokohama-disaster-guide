@@ -1,9 +1,16 @@
 import type { Page } from "@playwright/test";
 import { CODE_FOR_STATUS } from "../../src/domain/explanation.ts";
 import type { RiskStatus } from "../../src/domain/schema.ts";
-import { LOCALES, LOCALE_NAMES, MESSAGES } from "../../src/i18n/messages.ts";
+import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
 import { YOKOHAMA_PORTAL_URL } from "../../src/links.ts";
-import { expect, floodCard, manifest, openGuideAndPicker, test } from "./support.ts";
+import {
+  expect,
+  floodCard,
+  manifest,
+  openGuideAndPicker,
+  setLanguage,
+  test,
+} from "./support.ts";
 
 const ja = MESSAGES.ja;
 const explanation = (page: Page) => page.locator("[data-explanation]");
@@ -28,7 +35,10 @@ test("explains each demo result with fixed sentences, marked as a mock", async (
     await expect(panel.locator('[data-code="HAZARD_NOT_LOADED"]')).toContainText(
       ja.explain_HAZARD_NOT_LOADED,
     );
+    await expect(panel.getByText(ja.explainNote)).toBeVisible();
     await expect(panel.getByTestId("reply-origin")).toHaveText("source: mock / servedModel: null");
+    await panel.getByText(ja.originDetails, { exact: true }).click();
+    await expect(panel.getByTestId("reply-origin")).toBeVisible();
     await expect(panel.locator(`a[href="${YOKOHAMA_PORTAL_URL}"]`)).toBeVisible();
   }
 });
@@ -46,7 +56,7 @@ test("a new language or point discards the old explanation", async ({ page }) =>
   const [first, second] = manifest.demoPoints;
   await page.getByTestId(first!.id).click();
   for (const locale of LOCALES) {
-    await page.getByRole("button", { name: LOCALE_NAMES[locale], exact: true }).click();
+    await setLanguage(page, locale);
     await expect(explanation(page)).toHaveAttribute("data-explanation", "idle");
     await explanation(page)
       .getByRole("button", { name: MESSAGES[locale].explainButton })

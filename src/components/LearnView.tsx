@@ -3,6 +3,7 @@ import { hazardSchema } from "../domain/schema.ts";
 import type { Hazard } from "../domain/schema.ts";
 import type { Messages } from "../i18n/messages.ts";
 import { LEARN_SOURCE_URLS } from "../links.ts";
+import { ICON_PATHS, Icon } from "./LayerSwitch.tsx";
 import { LearnScene } from "./LearnScene.tsx";
 
 const STEPS = [1, 2, 3] as const;
@@ -12,7 +13,9 @@ export function LearnView({ t }: { t: Messages }) {
   const [hazard, setHazard] = useState<Hazard>("flood");
   return (
     <section className="learn" aria-labelledby="learn-title" data-testid="learn">
-      <h2 id="learn-title">{t.learnTitle}</h2>
+      <h2 id="learn-title" className="visually-hidden">
+        {t.learnTitle}
+      </h2>
       <div className="hazard-choice" role="group" aria-label={t.learnChoose}>
         {hazardSchema.options.map((option) => (
           <button
@@ -21,6 +24,7 @@ export function LearnView({ t }: { t: Messages }) {
             aria-pressed={option === hazard}
             onClick={() => setHazard(option)}
           >
+            <Icon path={ICON_PATHS[option]} />
             {t[`learnName_${option}`]}
           </button>
         ))}
@@ -49,10 +53,10 @@ export function LearnView({ t }: { t: Messages }) {
               </li>
             ))}
           </ol>
-          <p>
+          <p className="fine-print">
+            {t.learnSourceNote}{" "}
             <a href={LEARN_SOURCE_URLS[hazard]}>{t[`learnSource_${hazard}`]}</a>
           </p>
-          <p className="fine-print">{t.learnSourceNote}</p>
         </div>
       </div>
     </section>

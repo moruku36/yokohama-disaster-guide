@@ -6,7 +6,6 @@ import { loadRenderData } from "../client/render-data.ts";
 import type { ClientRelease } from "../domain/release.ts";
 import type { Messages } from "../i18n/messages.ts";
 import { HAZARD_PORTAL_URL } from "../links.ts";
-import { MINIATURE_CREDITS } from "../miniature/credits.ts";
 import { projectFlood, projectQuarantine } from "../miniature/overlay.ts";
 import type { FloodArea } from "../miniature/overlay.ts";
 import { TILES } from "../miniature/scene.ts";
@@ -200,14 +199,6 @@ export function MiniatureMap({ release, showFlood, onShowFloodChange, t }: Props
           </>
         )}
       </div>
-      <ul className="map-credit" lang="ja" data-testid="miniature-credit">
-        {MINIATURE_CREDITS.map(({ id, attribution, url }) => (
-          <li key={id}>
-            <a href={url}>{attribution}</a>
-          </li>
-        ))}
-      </ul>
-      <p className="miniature-note">{t.miniatureNote}</p>
     </div>
   );
 }

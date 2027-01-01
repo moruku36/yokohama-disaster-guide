@@ -23,7 +23,6 @@ export function ExplanationPanel({ query, shown, locale, t }: Props) {
     >
       <h3 id="explain-title">{t.explainTitle}</h3>
       <MockBadge t={t} />
-      <p className="fine-print">{t.explainNote}</p>
       <button
         type="button"
         className="is-primary"
@@ -47,7 +46,8 @@ export function ExplanationPanel({ query, shown, locale, t }: Props) {
               </li>
             ))}
           </ol>
-          <ReplyOrigin reply={state.response} />
+          <p className="fine-print">{t.explainNote}</p>
+          <ReplyOrigin reply={state.response} t={t} />
         </>
       )}
       {(state.kind === "ready" || state.kind === "error") && <OfficialLinks t={t} />}

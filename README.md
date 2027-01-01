@@ -4,7 +4,12 @@
 
 **[Open the live public demo](https://yokohama-disaster-guide.vercel.app/)** · Vercel Hobby · Prototype (Gemini mock only)
 
-A web app for learning about Yokohama's disaster risks before an emergency, in Japanese, easy Japanese, and English. You can look up a river flood scenario on a map, and see how floods, tsunamis, and landslides happen in illustrated models.
+A web app for learning about Yokohama's disaster risks before an emergency, in six languages. You can look up a river flood scenario on a map, and see how floods, tsunamis, and landslides happen in illustrated models.
+
+**Languages (this branch):** 日本語, やさしい日本語 (easy Japanese), English, 简体中文, 한국어, and Tiếng Việt. All text and translations are fixed and prepared in advance; readers of each language have not reviewed them yet.
+
+> [!NOTE]
+> **The public demo does not have these changes yet.** Simplified Chinese, Korean, Vietnamese, and the new screens with less text exist only on this branch. The live demo still has the earlier screens and three languages. The screenshots below also show the earlier screens.
 
 It is an entry for **Build the Future with the Gemini API** (Google DeepMind × Cerebral Valley), due **2027-01-11 16:59 JST**.
 
@@ -22,7 +27,7 @@ The first map is the illustration from [Small Yokohama](https://github.com/moruk
 - **Darker blue means deeper water.** The switch above the map shows or hides the flood layer. It does not show water rising over time.
 - **Grey hatching means the source data cannot be verified there.** No colour does not mean a place will stay dry.
 - **Positions on the illustration are approximate.** The overlay treats all ground as 0 m high. Colour over a building does not show how deep that building would flood.
-- **Open the detailed flat map to check a point.** Select a point there to see its depth, or the reason no depth can be given.
+- **Press “Check a point on the detailed map” to look up a place.** Select a point on the flat map that opens to see its depth, or the reason no depth can be given.
 
 Both maps cover one scenario: maximum-scale flooding from the Katabira River (FY2024 source). They do not cover the whole coast, storm surge, or tsunami. The outlines on the flat map are official data; its paper edges, shadows, and waves are decoration. For official preparedness maps, see [Nishi Ward](https://sogo-bousai.city.yokohama.lg.jp/en/map/region/nishiku/) and [Naka Ward](https://sogo-bousai.city.yokohama.lg.jp/en/map/region/nakaku/). For current alerts and shelter openings, use the [city disaster portal](https://bousai.city.yokohama.lg.jp/).
 
@@ -36,7 +41,7 @@ Choose flood, tsunami, or landslide to see a three-step explanation and a link t
 
 ![Read screen in English: a synthetic Japanese notice beside its original text, English translation, and evidence cards, with a badge saying MOCK and Gemini API not connected](docs/images/notice-en.png)
 
-Choose one of seven imaginary notices to see its original Japanese, a translation, and cards that quote the lines they are based on. **No image is recognised.** The app returns text prepared in advance for each notice, and you cannot upload a photo.
+Choose one of seven imaginary notices to see its original Japanese, a translation in the selected language, and cards that quote the lines they are based on. The original stays the same in every language. **No image is recognised.** The app returns text prepared in advance for each notice, and you cannot upload a photo.
 
 The Explore result also has a "Try an explanation (mock)" button. It restates the map result in fixed sentences. Both features are labelled MOCK on screen.
 
@@ -48,6 +53,7 @@ The Explore result also has a "Try an explanation (mock)" button. It restates th
 | Detailed flat map and point lookup | Implemented |
 | Illustrated flood, tsunami, and landslide explanations | Implemented |
 | Japanese, easy Japanese, and English | Implemented with fixed text; not yet reviewed by readers of each language |
+| Simplified Chinese, Korean, and Vietnamese | Added on this branch, not in the public demo yet. Fixed text, not yet reviewed by readers of each language; ward names are romanized |
 | Tsunami and landslide map layers | Not included; explanations only |
 | Other rivers, inland flooding, storm surge, earthquakes | Not included |
 | Evacuation sites and routes, live warnings or site status | Not included |
@@ -130,6 +136,8 @@ Public deployment verified on 2027-01-01: unauthenticated desktop/mobile views l
 
 Previous full local verification: **244/244 tests passed** (184 unit, 5 GIS data, 55 browser); typecheck and build passed. [Verification and desktop/mobile screenshots](docs/evidence/miniature-overlay-verification.ja.md) (Japanese). No live Gemini calls, no field accuracy or contest eligibility assessment.
 
+Both sets of counts above were recorded before the six languages and the new screens. What changed and what still needs checking is in [chapter 10 of the GIS notes](docs/gis-mvp.ja.md#six-locales) (Japanese).
+
 Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.md) and [Gemini mock verification](docs/evidence/gemini-mock-verification.ja.md) (Japanese). Both were recorded before the illustrated map was added; its status is in [chapter 9 of the GIS notes](docs/gis-mvp.ja.md#small-yokohama-overlay) (Japanese). Lookup rules and data handling: [GIS notes](docs/gis-mvp.ja.md) (Japanese).
 
 ## Data and licences
@@ -138,7 +146,7 @@ Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.
 
 The base picture comes from Small Yokohama (MIT, © 2026 moruku36), which existed before the hackathon. The app uses 24 tiles from its release `full-yokohama-v1` unchanged, and reuses part of its coordinate conversion code. The picture was made from © OpenStreetMap contributors (ODbL) data and Geospatial Information Authority of Japan seamless photos. The [licence](public/data/miniature/LICENSE) and the [SHA-256 of each file](public/data/miniature/SHA256SUMS) are included.
 
-New work made during the hackathon: the flood layer, the data checks and point lookup, the guidance in three languages, and the Learn and Read screens. Hackathon eligibility for this existing material is **unconfirmed**. The exact GSI seamless-photo source at zoom 18 is listed in [category 2 of the official GSI tile register](https://maps.gsi.go.jp/development/ichiran.html), which permits use with attribution; attribution and source links appear beneath the map. This check is specific to that source and does not establish eligibility for the hackathon.
+New work made during the hackathon: the flood layer, the data checks and point lookup, the guidance in six languages, and the Learn and Read screens. Hackathon eligibility for this existing material is **unconfirmed**. The exact GSI seamless-photo source at zoom 18 is listed in [category 2 of the official GSI tile register](https://maps.gsi.go.jp/development/ichiran.html), which permits use with attribution; short credits with source links are always visible beneath the map, and the full attribution is under “About this app and its data”. This check is specific to that source and does not establish eligibility for the hackathon.
 
 ### Hazard and ward data
 

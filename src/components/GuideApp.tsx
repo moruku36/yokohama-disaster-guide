@@ -6,7 +6,7 @@ import type { LookupController, LookupState } from "../client/lookup-controller.
 import { depthLabelKey } from "../domain/depth.ts";
 import type { DepthRank } from "../domain/depth.ts";
 import type { ClientRelease } from "../domain/release.ts";
-import type { DatasetInfo, HazardQuery } from "../domain/schema.ts";
+import type { HazardQuery } from "../domain/schema.ts";
 import { HTML_LANG, LOCALES, LOCALE_NAMES, MESSAGES, format } from "../i18n/messages.ts";
 import type { Locale, Messages } from "../i18n/messages.ts";
 import { HAZARD_PORTAL_URL, YOKOHAMA_PORTAL_URL } from "../links.ts";
@@ -19,15 +19,21 @@ import {
   UNKNOWN_COLOR,
 } from "./depth-colors.ts";
 import { HazardMap } from "./HazardMap.tsx";
+import { ICON_PATHS, Icon } from "./LayerSwitch.tsx";
 import { LearnView } from "./LearnView.tsx";
+import { MapCredit } from "./MapCredit.tsx";
 import { MiniatureMap } from "./MiniatureMap.tsx";
 import { ModelTown } from "./ModelTown.tsx";
 import { PointPicker } from "./PointPicker.tsx";
 import { ReadView } from "./ReadView.tsx";
 import { ResultPanel } from "./ResultPanel.tsx";
 
-/** What the map must not be mistaken for. Always visible above it. */
-const LIMITS = ["limitRiver", "limitSea", "limitNow", "limitBlank"] as const;
+const VIEWS = [
+  { id: "explore", label: "viewExplore", icon: ICON_PATHS.map },
+  { id: "learn", label: "viewLearn", icon: ICON_PATHS.learn },
+  { id: "read", label: "viewRead", icon: ICON_PATHS.read },
+] as const;
+type ViewId = (typeof VIEWS)[number]["id"];
 
 /** The illustration is for looking. The flat map is for checking a point. */
 type MapKind = "miniature" | "flat";
@@ -35,7 +41,7 @@ type MapKind = "miniature" | "flat";
 /** `release` is null when the server could not verify the data. */
 export function GuideApp({ release }: { release: ClientRelease | null }) {
   const [locale, setLocale] = useState<Locale>("ja");
-  const [view, setView] = useState<"explore" | "learn" | "read">("explore");
+  const [view, setView] = useState<ViewId>("explore");
   const [mapKind, setMapKind] = useState<MapKind>("miniature");
   /** MapLibre starts on first use, and then stays so that its position and marker survive. */
   const [hasFlatMap, setHasFlatMap] = useState(false);
@@ -76,6 +82,8 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
   };
   const selected = lookup.kind === "idle" ? null : lookup.query;
   const isFlat = mapKind === "flat";
+  // The side column opens together with the flat map, so a tap there never resizes the map.
+  const hasSideColumn = isFlat || lookup.kind !== "idle";
   const switchMap = () => {
     setHasFlatMap(true);
     setMapKind(isFlat ? "miniature" : "flat");
@@ -86,59 +94,48 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
       <header className="masthead">
         <div className="brand">
           <ModelTown />
-          <div>
-            <h1>{t.appTitle}</h1>
-            <p className="scene-note">{t.sceneCaption}</p>
-          </div>
+          <h1>{t.appTitle}</h1>
+        </div>
+        <div className="language">
+          <Icon path={ICON_PATHS.language} />
+          <select
+            aria-label={t.languageLabel}
+            value={locale}
+            data-testid="language"
+            onChange={(event) => {
+              const chosen = LOCALES.find((option) => option === event.target.value);
+              if (chosen) setLocale(chosen);
+            }}
+          >
+            {LOCALES.map((option) => (
+              <option key={option} value={option} lang={HTML_LANG[option]}>
+                {LOCALE_NAMES[option]}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="views" role="group" aria-label={t.viewLabel}>
-          <button
-            type="button"
-            aria-pressed={view === "explore"}
-            onClick={() => setView("explore")}
-          >
-            {t.viewExplore}
-          </button>
-          <button type="button" aria-pressed={view === "learn"} onClick={() => setView("learn")}>
-            {t.viewLearn}
-          </button>
-          <button type="button" aria-pressed={view === "read"} onClick={() => setView("read")}>
-            {t.viewRead}
-          </button>
-        </div>
-        <div className="languages" role="group" aria-label={t.languageLabel}>
-          {LOCALES.map((option) => (
-            <button
-              key={option}
-              type="button"
-              lang={HTML_LANG[option]}
-              aria-pressed={option === locale}
-              onClick={() => setLocale(option)}
-            >
-              {LOCALE_NAMES[option]}
+          {VIEWS.map(({ id, label, icon }) => (
+            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>
+              <Icon path={icon} />
+              {t[label]}
             </button>
           ))}
         </div>
       </header>
 
-      <p className="notice">
-        {t.noticeShort} <a href={YOKOHAMA_PORTAL_URL}>{t.officialPortal}</a>
+      <p className="notice" data-testid="safety-note">
+        {view === "explore" ? t.safetyNote : t.noticeShort}{" "}
+        <a href={YOKOHAMA_PORTAL_URL}>{t.officialPortal}</a>
       </p>
 
       <main>
         {/* Hidden rather than unmounted, so the map position and the result survive a switch. */}
-        <div className="workspace" hidden={view !== "explore"}>
+        <div className="workspace" data-side={hasSideColumn} hidden={view !== "explore"}>
           <section className="map-section" aria-labelledby="map-title">
-            <div className="map-heading">
-              <h2 id="map-title">{t.mapHeading}</h2>
-              {release && (
-                <ul className="limits" aria-label={t.limitsLabel}>
-                  {LIMITS.map((key) => (
-                    <li key={key}>{t[key]}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            <h2 id="map-title" className="visually-hidden">
+              {t.mapHeading}
+            </h2>
             {release ? (
               <>
                 <div hidden={isFlat}>
@@ -161,16 +158,20 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
                     />
                   </div>
                 )}
-                <button
-                  type="button"
-                  className="map-kind"
-                  data-testid="map-kind"
-                  data-map-kind={mapKind}
-                  onClick={switchMap}
-                >
-                  {isFlat ? t.openMiniature : t.openFlatMap}
-                </button>
-                <Legend ranks={release.ranksInMap} isFlat={isFlat} t={t} />
+                <MapCredit release={release} isFlat={isFlat} t={t} />
+                <div className="map-foot">
+                  <button
+                    type="button"
+                    className={isFlat ? "map-kind" : "map-kind is-primary"}
+                    data-testid="map-kind"
+                    data-map-kind={mapKind}
+                    onClick={switchMap}
+                  >
+                    <Icon path={isFlat ? ICON_PATHS.picture : ICON_PATHS.pin} />
+                    {isFlat ? t.openMiniature : t.openFlatMap}
+                  </button>
+                  <Legend ranks={release.ranksInMap} isFlat={isFlat} t={t} />
+                </div>
               </>
             ) : (
               <p className="data-warning" role="alert">
@@ -192,7 +193,7 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
             </div>
             <PointPicker demoPoints={release?.demoPoints ?? []} t={t} onSelect={selectFromPicker} />
           </div>
-          {release && <MapNotes release={release} isFlat={isFlat} t={t} />}
+          {release && <MapGuide release={release} isFlat={isFlat} t={t} />}
         </div>
         {view === "learn" && <LearnView t={t} />}
         {/* Hidden for the same reason as the map: the chosen poster and its reading survive. */}
@@ -201,56 +202,37 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
         </div>
       </main>
 
-      {view === "explore" && <Sources release={release} t={t} />}
-      <div className="about">
-        <p>{t.tagline}</p>
-        <p>{t.notice}</p>
-        <p>{t.processedNote}</p>
-      </div>
+      <About release={release} t={t} />
     </div>
   );
 }
 
-/** Attribution is always in view. The reading guide opens when it is wanted. */
-function MapNotes({
-  release,
-  isFlat,
-  t,
-}: {
-  release: ClientRelease;
-  isFlat: boolean;
-  t: Messages;
-}) {
+type MapGuideProps = { release: ClientRelease; isFlat: boolean; t: Messages };
+
+/** How to read the map that is open, with its limits in full. */
+function MapGuide({ release, isFlat, t }: MapGuideProps) {
   const flood = release.datasets.find((dataset) => dataset.role === "flood");
   return (
-    <div className="map-notes">
-      <ul className="map-credit" lang="ja">
-        {release.datasets.map((dataset) => (
-          <li key={dataset.datasetId}>{dataset.attribution}</li>
-        ))}
+    <details className="fold map-guide" data-testid="map-guide">
+      <summary>
+        <h2>{t.guideTitle}</h2>
+      </summary>
+      <h3>{isFlat ? t.mapTitle : t.miniatureTitle}</h3>
+      <ul className="badges">
+        <li>{t.badgeScenario}</li>
+        {flood && (
+          <li>{format(t.badgeVersion, { version: flood.version, retrieved: flood.retrievedAt })}</li>
+        )}
       </ul>
-      <details className="fold" data-testid="map-guide">
-        <summary>
-          <h2>{t.guideTitle}</h2>
-        </summary>
-        <h3>{isFlat ? t.mapTitle : t.miniatureTitle}</h3>
-        <ul className="badges">
-          <li>{t.badgeScenario}</li>
-          {flood && (
-            <li>
-              {format(t.badgeVersion, { version: flood.version, retrieved: flood.retrievedAt })}
-            </li>
-          )}
-        </ul>
-        <p className="data-warning" data-testid="topology-warning">
-          {topologyWarning(release, t)}
-        </p>
-        <p>
-          <strong>{t.legendNoColor}</strong> {isFlat ? t.legendBackground : t.miniatureGuide}
-        </p>
-        <p>{isFlat ? t.mapHint : t.miniatureHint}</p>
-      </details>
-    </div>
+      {!isFlat && <p>{t.miniatureNote}</p>}
+      <p className="data-warning" data-testid="topology-warning">
+        {topologyWarning(release, t)}
+      </p>
+      <p>
+        <strong>{t.legendNoColor}</strong> {isFlat ? t.legendBackground : t.miniatureGuide}
+      </p>
+      <p>{isFlat ? t.mapHint : t.miniatureHint}</p>
+    </details>
   );
 }
 
@@ -329,20 +311,31 @@ function MiniatureSource({ t }: { t: Messages }) {
   );
 }
 
-function Sources({ release, t }: { release: ClientRelease | null; t: Messages }) {
-  const datasets: DatasetInfo[] = release?.datasets ?? [];
+/** In every view: who did not make this app, then the full limits, credits, and lookup rules. */
+function About({ release, t }: { release: ClientRelease | null; t: Messages }) {
+  const datasets = release?.datasets ?? [];
   return (
     <footer>
+      <p className="fine-print">{t.unofficial}</p>
       <details className="fold sources" data-testid="sources">
         <summary>
           <h2>{t.sourcesTitle}</h2>
         </summary>
+        <ul>
+          <li>{t.tagline}</li>
+          <li>{t.notice}</li>
+          <li>{t.processedNote}</li>
+          <li>{t.translationNote}</li>
+        </ul>
         <div className="source-list">
           {datasets.map((dataset) => (
             <section key={dataset.datasetId}>
               <h3>{t[`role_${dataset.role}`]}</h3>
               <p lang="ja">
                 {dataset.title}（{dataset.publisher}）
+              </p>
+              <p className="fine-print" lang="ja">
+                {dataset.attribution}
               </p>
               <dl>
                 <dt>{t.versionLabel}</dt>

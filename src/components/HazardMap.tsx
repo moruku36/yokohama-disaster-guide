@@ -156,7 +156,7 @@ export function HazardMap({
           maxZoom: MAX_ZOOM,
           maxPitch: 0,
           dragRotate: false,
-          // Sources are credited directly below the map, where the text is always visible.
+          // MapCredit names the sources directly below the map, where they are always visible.
           attributionControl: false,
         });
         map = created;

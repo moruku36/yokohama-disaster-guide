@@ -15,6 +15,7 @@ import { hazardSchema } from "../domain/schema.ts";
 import { HTML_LANG, format } from "../i18n/messages.ts";
 import type { Locale, Messages } from "../i18n/messages.ts";
 import { POSTERS } from "../notices/posters.ts";
+import { ICON_PATHS, Icon } from "./LayerSwitch.tsx";
 import { MockBadge, ReplyOrigin } from "./MockBadge.tsx";
 import { OfficialLinks } from "./OfficialLinks.tsx";
 import { Poster } from "./Poster.tsx";
@@ -26,10 +27,11 @@ export function ReadView({ lookup, locale, t }: Props) {
   const [fixtureId, setFixtureId] = useState<NoticeId>("flood");
   return (
     <section className="panel" aria-labelledby="read-title" data-testid="read">
-      <h2 id="read-title">{t.readTitle}</h2>
+      <h2 id="read-title" className="visually-hidden">
+        {t.readTitle}
+      </h2>
       <MockBadge t={t} />
-      <p>{t.readLimit}</p>
-      <div className="hazard-choice" role="group" aria-label={t.readChoose}>
+      <div className="poster-choice" role="group" aria-label={t.readChoose}>
         {noticeIdSchema.options.map((option) => (
           <button
             key={option}
@@ -81,8 +83,10 @@ function PosterReader({ fixtureId, lookup, locale, t }: Props & { fixtureId: Not
             read({ fixtureId, locale });
           }}
         >
+          <Icon path={ICON_PATHS.read} />
           {t.readButton}
         </button>
+        <p className="fine-print">{t.readLimit}</p>
       </div>
       <div className="read-result" ref={resultRef} data-reading={state.kind}>
         <p role="status">{statusText(state, t)}</p>
@@ -90,7 +94,6 @@ function PosterReader({ fixtureId, lookup, locale, t }: Props & { fixtureId: Not
         {state.kind === "ready" && (
           <>
             <MockBadge t={t} />
-            <ReplyOrigin reply={state.response} />
             <Segments reading={state.response} evidence={evidence} t={t} />
             <Actions
               actions={state.response.actions}
@@ -99,6 +102,7 @@ function PosterReader({ fixtureId, lookup, locale, t }: Props & { fixtureId: Not
               onShow={showEvidence}
             />
             <Comparison reading={state.response} lookup={lookup} t={t} />
+            <ReplyOrigin reply={state.response} t={t} />
           </>
         )}
       </div>
@@ -131,7 +135,7 @@ function Segments({ reading, evidence, t }: SegmentsProps) {
   return (
     <section aria-labelledby="original-title">
       <h3 id="original-title">{t.originalTitle}</h3>
-      {locale === "ja" && <p className="fine-print">{t.originalOnly}</p>}
+      <p className="fine-print">{locale === "ja" ? t.originalOnly : t.translationNote}</p>
       <ol className="segments">
         {segments.map((segment) => (
           <li
@@ -238,8 +242,10 @@ function Comparison({ reading, lookup, t }: ComparisonProps) {
   const facts = lookup.kind === "ready" ? lookup.response.facts : [];
 
   return (
-    <section aria-labelledby="compare-title" data-testid="comparison">
-      <h3 id="compare-title">{t.compareTitle}</h3>
+    <details className="more" data-testid="comparison">
+      <summary>
+        <h3>{t.compareTitle}</h3>
+      </summary>
       {mentioned.length === 0 ? (
         <p>{t.compareNone}</p>
       ) : (
@@ -268,6 +274,6 @@ function Comparison({ reading, lookup, t }: ComparisonProps) {
           ))}
         </>
       )}
-    </section>
+    </details>
   );
 }

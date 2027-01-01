@@ -1,4 +1,4 @@
-import { HTML_LANG, LOCALES, LOCALE_NAMES, MESSAGES } from "../../src/i18n/messages.ts";
+import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
 import { hazardSchema } from "../../src/domain/schema.ts";
 import { LEARN_SOURCE_URLS, YOKOHAMA_PORTAL_URL } from "../../src/links.ts";
 import {
@@ -8,10 +8,12 @@ import {
   openFlatMap,
   openGuide,
   openGuideAndPicker,
+  setLanguage,
   test,
 } from "./support.ts";
 
 test("explains each hazard in every language, marked as a schematic", async ({ page }) => {
+  test.slow();
   await openGuide(page);
   await expect(page.getByTestId("learn")).toHaveCount(0);
   await page.getByRole("button", { name: MESSAGES.ja.viewLearn, exact: true }).click();
@@ -19,8 +21,7 @@ test("explains each hazard in every language, marked as a schematic", async ({ p
 
   for (const locale of LOCALES) {
     const t = MESSAGES[locale];
-    await page.getByRole("button", { name: LOCALE_NAMES[locale], exact: true }).click();
-    await expect(page.locator("html")).toHaveAttribute("lang", HTML_LANG[locale]);
+    await setLanguage(page, locale);
     for (const hazard of hazardSchema.options) {
       const choice = learn.getByRole("button", { name: t[`learnName_${hazard}`], exact: true });
       await choice.click();

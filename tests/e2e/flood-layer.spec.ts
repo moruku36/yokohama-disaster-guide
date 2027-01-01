@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { MESSAGES } from "../../src/i18n/messages.ts";
+import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
 import {
   expect,
   expectFloodLayer,
@@ -8,6 +8,7 @@ import {
   openFlatMap,
   openGuide,
   openGuideAndPicker,
+  setLanguage,
   test,
 } from "./support.ts";
 
@@ -28,7 +29,8 @@ test("the flood layer starts on, and can be hidden and shown again", async ({ pa
   await expect(button(page, ja.layerOff)).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".map-tag")).toHaveText(ja.floodHidden);
   // The limits and the colour scale stay, so a plain map is not read as "nothing here".
-  await expect(page.getByText(ja.limitBlank)).toBeVisible();
+  await expect(page.getByTestId("safety-note")).toContainText(ja.safetyNote);
+  await expect(page.getByTestId("safety-note")).toBeVisible();
   await expect(page.locator(".legend")).toBeVisible();
 
   await button(page, ja.layerOn).click();
@@ -83,8 +85,11 @@ test("the switch keeps its state across languages and views", async ({ page }) =
   await button(page, ja.layerOff).click();
   await expectFloodLayer(page, "hidden");
 
-  await button(page, "English").click();
-  await expect(page.locator(".map-tag")).toHaveText(MESSAGES.en.floodHidden);
+  for (const locale of LOCALES) {
+    await setLanguage(page, locale);
+    await expect(page.locator(".map-tag")).toHaveText(MESSAGES[locale].floodHidden);
+  }
+  await setLanguage(page, "en");
   await button(page, MESSAGES.en.viewLearn).click();
   await button(page, MESSAGES.en.viewExplore).click();
   await expect(button(page, MESSAGES.en.layerOff)).toHaveAttribute("aria-pressed", "true");
