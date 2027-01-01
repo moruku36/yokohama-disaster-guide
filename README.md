@@ -128,7 +128,7 @@ Latest local checks for the drill release (2027-01-02 JST): typecheck and build 
 | Explanations of a map result | Mock only: fixed sentences chosen from the lookup result |
 | Gemini calls through the gateway | Code written for two imaginary images only. Off by default; one real local synthetic-image call passed; not in the public demo |
 | Photo upload | Not included |
-| Public URL | [Live on Vercel](https://yokohama-disaster-guide.vercel.app/); source repository remains private |
+| Public URL | [Live on Vercel](https://yokohama-disaster-guide.vercel.app/); source repository is public |
 
 The local trial on 2027-01-02 confirmed one actual image input and structured output through the app, HTTP 200, eight of eight expected fields, and the provider headers. The usage console later showed the call (03:08 JST, 2,293 tokens) as ¥1, and the balance fell by ¥1.1641. **It was charged to the default gateway key, not to the planned ¥50 project:** that project's key has not been issued, so its limit did not cover this call. No repeat call was made, and the trial stays disabled in preview and public deployments. General OCR, translation quality, data retention, production activation and contest eligibility remain unverified. See the [trial evidence](docs/gemini-gateway.ja.md) (Japanese).
 
