@@ -5,6 +5,8 @@ import { createLookupController } from "../client/lookup-controller.ts";
 import type { LookupController, LookupState } from "../client/lookup-controller.ts";
 import { depthLabelKey } from "../domain/depth.ts";
 import type { DepthRank } from "../domain/depth.ts";
+import { EXTRA_HAZARDS } from "../domain/map-hazard.ts";
+import type { MapHazard } from "../domain/map-hazard.ts";
 import type { ClientRelease } from "../domain/release.ts";
 import type { HazardQuery } from "../domain/schema.ts";
 import { HTML_LANG, LOCALES, LOCALE_NAMES, MESSAGES, format } from "../i18n/messages.ts";
@@ -18,7 +20,10 @@ import {
   OUTSIDE_COLOR,
   UNKNOWN_COLOR,
 } from "./depth-colors.ts";
+import { ExtraLegend, ExtraMapGuide, ExtraSource, OfficialMapLink } from "./ExtraHazardInfo.tsx";
+import { hazardText } from "./hazard-text.ts";
 import { HazardMap } from "./HazardMap.tsx";
+import { HazardPicker } from "./HazardPicker.tsx";
 import { ICON_PATHS, Icon } from "./LayerSwitch.tsx";
 import { LearnView } from "./LearnView.tsx";
 import { MapCredit } from "./MapCredit.tsx";
@@ -42,10 +47,12 @@ type MapKind = "miniature" | "flat";
 export function GuideApp({ release }: { release: ClientRelease | null }) {
   const [locale, setLocale] = useState<Locale>("ja");
   const [view, setView] = useState<ViewId>("explore");
+  const [hazard, setHazard] = useState<MapHazard>("flood");
+  /** Of the flood map. Kept while another hazard is shown, so the way back leads to the same map. */
   const [mapKind, setMapKind] = useState<MapKind>("miniature");
   /** MapLibre starts on first use, and then stays so that its position and marker survive. */
   const [hasFlatMap, setHasFlatMap] = useState(false);
-  const [showFlood, setShowFlood] = useState(true);
+  const [showLayer, setShowLayer] = useState(true);
   const [lookup, setLookup] = useState<LookupState>({ kind: "idle" });
   const [isInteractive, setIsInteractive] = useState(false);
   const controllerRef = useRef<LookupController | null>(null);
@@ -81,9 +88,17 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
     if (result && result.getBoundingClientRect().top < 0) result.scrollIntoView();
   };
   const selected = lookup.kind === "idle" ? null : lookup.query;
-  const isFlat = mapKind === "flat";
+  const text = hazardText(hazard, t);
+  // Only the flood has a flat map, a lookup, and a result. They are hidden, not lost, meanwhile.
+  const isFlood = hazard === "flood";
+  const isFlat = isFlood && mapKind === "flat";
   // The side column opens together with the flat map, so a tap there never resizes the map.
-  const hasSideColumn = isFlat || lookup.kind !== "idle";
+  const hasSideColumn = isFlood && (isFlat || lookup.kind !== "idle");
+  /** Choosing a hazard always shows it, even if the last one had been switched off. */
+  const chooseHazard = (chosen: MapHazard) => {
+    setHazard(chosen);
+    setShowLayer(true);
+  };
   const switchMap = () => {
     setHasFlatMap(true);
     setMapKind(isFlat ? "miniature" : "flat");
@@ -125,7 +140,7 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
       </header>
 
       <p className="notice" data-testid="safety-note">
-        {view === "explore" ? t.safetyNote : t.noticeShort}{" "}
+        {view === "explore" ? text.safetyNote : t.noticeShort}{" "}
         <a href={YOKOHAMA_PORTAL_URL}>{t.officialPortal}</a>
       </p>
 
@@ -134,15 +149,17 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
         <div className="workspace" data-side={hasSideColumn} hidden={view !== "explore"}>
           <section className="map-section" aria-labelledby="map-title">
             <h2 id="map-title" className="visually-hidden">
-              {t.mapHeading}
+              {text.heading}
             </h2>
             {release ? (
               <>
+                <HazardPicker hazard={hazard} onChange={chooseHazard} t={t} />
                 <div hidden={isFlat}>
                   <MiniatureMap
                     release={release}
-                    showFlood={showFlood}
-                    onShowFloodChange={setShowFlood}
+                    hazard={hazard}
+                    showLayer={showLayer}
+                    onShowLayerChange={setShowLayer}
                     t={t}
                   />
                 </div>
@@ -153,25 +170,32 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
                       locale={locale}
                       selected={selected}
                       onSelect={select}
-                      showFlood={showFlood}
-                      onShowFloodChange={setShowFlood}
+                      showFlood={showLayer}
+                      onShowFloodChange={setShowLayer}
                     />
                   </div>
                 )}
-                <MapCredit release={release} isFlat={isFlat} t={t} />
-                <div className="map-foot">
-                  <button
-                    type="button"
-                    className={isFlat ? "map-kind" : "map-kind is-primary"}
-                    data-testid="map-kind"
-                    data-map-kind={mapKind}
-                    onClick={switchMap}
-                  >
-                    <Icon path={isFlat ? ICON_PATHS.picture : ICON_PATHS.pin} />
-                    {isFlat ? t.openMiniature : t.openFlatMap}
-                  </button>
-                  <Legend ranks={release.ranksInMap} isFlat={isFlat} t={t} />
-                </div>
+                <MapCredit release={release} hazard={hazard} isFlat={isFlat} t={t} />
+                {hazard === "flood" ? (
+                  <div className="map-foot">
+                    <button
+                      type="button"
+                      className={isFlat ? "map-kind" : "map-kind is-primary"}
+                      data-testid="map-kind"
+                      data-map-kind={mapKind}
+                      onClick={switchMap}
+                    >
+                      <Icon path={isFlat ? ICON_PATHS.picture : ICON_PATHS.pin} />
+                      {isFlat ? t.openMiniature : t.openFlatMap}
+                    </button>
+                    <Legend ranks={release.ranksInMap} isFlat={isFlat} t={t} />
+                  </div>
+                ) : (
+                  <div className="map-foot">
+                    <OfficialMapLink hazard={hazard} t={t} />
+                    <ExtraLegend hazard={hazard} locale={locale} />
+                  </div>
+                )}
               </>
             ) : (
               <p className="data-warning" role="alert">
@@ -180,7 +204,8 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
             )}
           </section>
 
-          <div className="side">
+          {/* A flood result must never be read beside another hazard. */}
+          <div className="side" hidden={!isFlood} data-testid="side">
             <div ref={resultRef}>
               <ResultPanel
                 state={lookup}
@@ -193,7 +218,12 @@ export function GuideApp({ release }: { release: ClientRelease | null }) {
             </div>
             <PointPicker demoPoints={release?.demoPoints ?? []} t={t} onSelect={selectFromPicker} />
           </div>
-          {release && <MapGuide release={release} isFlat={isFlat} t={t} />}
+          {release &&
+            (hazard === "flood" ? (
+              <MapGuide release={release} isFlat={isFlat} t={t} />
+            ) : (
+              <ExtraMapGuide hazard={hazard} t={t} />
+            ))}
         </div>
         {view === "learn" && <LearnView t={t} />}
         {/* Hidden for the same reason as the map: the chosen poster and its reading survive. */}
@@ -351,6 +381,9 @@ function About({ release, t }: { release: ClientRelease | null; t: Messages }) {
               </dl>
               <a href={dataset.sourceUrl}>{t.sourceLink}</a>
             </section>
+          ))}
+          {EXTRA_HAZARDS.map((hazard) => (
+            <ExtraSource key={hazard} hazard={hazard} t={t} />
           ))}
           <MiniatureSource t={t} />
         </div>

@@ -224,8 +224,9 @@ export function HazardMap({
   return (
     <div className="hazard-map">
       <LayerSwitch
+        hazard="flood"
         isReady={loaded !== null}
-        showFlood={showFlood}
+        showLayer={showFlood}
         onChange={onShowFloodChange}
         t={t}
       />

@@ -3,16 +3,25 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { loadRenderData } from "../client/render-data.ts";
+import { useExtraLayer } from "../client/use-extra-layer.ts";
+import type { ExtraHazard, MapHazard } from "../domain/map-hazard.ts";
 import type { ClientRelease } from "../domain/release.ts";
 import type { Messages } from "../i18n/messages.ts";
 import { HAZARD_PORTAL_URL } from "../links.ts";
 import { projectFlood, projectQuarantine } from "../miniature/overlay.ts";
-import type { FloodArea } from "../miniature/overlay.ts";
+import type { ClassLayer, FloodArea } from "../miniature/overlay.ts";
 import { TILES } from "../miniature/scene.ts";
 import type { ImagePoint, ImageRect } from "../miniature/scene.ts";
 import { gripOf, homeView, moveView, viewRect, wholeView, zoomView } from "../miniature/view.ts";
 import type { Size, View } from "../miniature/view.ts";
-import { DEPTH_COLORS, DEPTH_OUTLINES, UNKNOWN_COLOR } from "./depth-colors.ts";
+import {
+  DEPTH_COLORS,
+  DEPTH_OUTLINES,
+  LANDSLIDE_OUTLINE,
+  UNKNOWN_COLOR,
+  extraColor,
+} from "./depth-colors.ts";
+import { hazardText } from "./hazard-text.ts";
 import { ICON_PATHS, Icon, LayerSwitch } from "./LayerSwitch.tsx";
 
 const KEY_STEP_PX = 80;
@@ -21,24 +30,27 @@ const HATCH_ID = "miniature-hatch";
 
 type Props = {
   release: ClientRelease;
-  showFlood: boolean;
-  onShowFloodChange: (showFlood: boolean) => void;
+  hazard: MapHazard;
+  showLayer: boolean;
+  onShowLayerChange: (showLayer: boolean) => void;
   t: Messages;
 };
 
 /**
- * The existing Small Yokohama illustration with the official flood areas drawn over it. For looking
- * only: a tap never checks a point, because the picture is not accurate enough for that.
+ * The existing Small Yokohama illustration with the official areas of one hazard drawn over it. For
+ * looking only: a tap never checks a point, because the picture is not accurate enough for that.
  */
-export function MiniatureMap({ release, showFlood, onShowFloodChange, t }: Props) {
+export function MiniatureMap({ release, hazard, showLayer, onShowLayerChange, t }: Props) {
   const frameRef = useRef<HTMLDivElement>(null);
   const pointersRef = useRef(new Map<number, ImagePoint>());
   const [size, setSize] = useState<Size | null>(null);
   /** Null until the reader moves the map, so the first view also fits after the frame resizes. */
   const [movedView, setMovedView] = useState<View | null>(null);
-  const [areas, setAreas] = useState<FloodArea[] | null>(null);
+  const [floodAreas, setFloodAreas] = useState<FloodArea[] | null>(null);
+  const [floodFailed, setFloodFailed] = useState(false);
   const [loadedTiles, setLoadedTiles] = useState(0);
-  const [failure, setFailure] = useState<"image-failed" | "data-failed" | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
+  const extra = useExtraLayer(hazard);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -56,23 +68,32 @@ export function MiniatureMap({ release, showFlood, onShowFloodChange, t }: Props
     const abort = new AbortController();
     loadRenderData(release.dataRelease, abort.signal)
       .then(({ flood }) => {
-        if (!abort.signal.aborted) setAreas(projectFlood(flood));
+        if (!abort.signal.aborted) setFloodAreas(projectFlood(flood));
       })
       .catch(() => {
-        if (!abort.signal.aborted) setFailure("data-failed");
+        if (!abort.signal.aborted) setFloodFailed(true);
       });
     return () => abort.abort();
   }, [release.dataRelease]);
 
-  const quarantine = useMemo(
+  const floodQuarantine = useMemo(
     () => projectQuarantine(release.topology.quarantineBounds),
     [release.topology.quarantineBounds],
   );
 
-  // The picture stays covered until the flood layer is there too, so it never looks hazard-free.
-  const isComplete = areas !== null && loadedTiles >= TILES.length;
+  // Everything below follows the chosen hazard alone: its data, its failure, and its grey boxes.
+  const isFlood = hazard === "flood";
+  const extraLayer = extra?.layer ?? null;
+  const hasData = isFlood ? floodAreas !== null : extraLayer !== null;
+  const dataFailed = isFlood ? floodFailed : extra !== null && extraLayer === null;
+  const quarantine = isFlood ? floodQuarantine : extraLayer?.quarantine;
+  const failure = imageFailed ? "image-failed" : dataFailed ? "data-failed" : null;
+
+  // The picture stays covered until the hazard layer is there too, so it never looks hazard-free.
+  const isComplete = hasData && loadedTiles >= TILES.length;
   const status = failure ?? (isComplete ? "ready" : "loading");
   const isReady = status === "ready";
+  const text = hazardText(hazard, t);
 
   function change(update: (view: View, size: Size) => View) {
     if (size) setMovedView((current) => update(current ?? homeView(size), size));
@@ -134,14 +155,25 @@ export function MiniatureMap({ release, showFlood, onShowFloodChange, t }: Props
   const view = size && (movedView ?? homeView(size));
   return (
     <div className="hazard-map">
-      <LayerSwitch isReady={isReady} showFlood={showFlood} onChange={onShowFloodChange} t={t} />
-      <div ref={frameRef} className="map-frame" data-miniature-status={status}>
+      <LayerSwitch
+        hazard={hazard}
+        isReady={isReady}
+        showLayer={showLayer}
+        onChange={onShowLayerChange}
+        t={t}
+      />
+      <div
+        ref={frameRef}
+        className="map-frame"
+        data-miniature-status={status}
+        data-miniature-hazard={hazard}
+      >
         {size && view && !failure && (
           <svg
             className="miniature"
             viewBox={toViewBox(viewRect(view, size))}
             role="img"
-            aria-label={t.miniatureLabel}
+            aria-label={text.label}
             tabIndex={0}
             data-testid="miniature"
             onPointerDown={onPointerDown}
@@ -151,24 +183,38 @@ export function MiniatureMap({ release, showFlood, onShowFloodChange, t }: Props
             onKeyDown={onKeyDown}
           >
             <Hatch scale={view.scale} />
-            <Picture onTileLoad={setLoadedTiles} onTileError={setFailure} />
+            <Picture onTileLoad={setLoadedTiles} onTileError={setImageFailed} />
             {/* One coordinate system for the picture and every layer: no layer has a transform. */}
-            <path d={quarantine.areas} fill={UNKNOWN_COLOR} fillOpacity={0.3} />
-            {areas && <FloodLayer areas={areas} isVisible={showFlood} />}
-            {/* Above the flood colours, as on the flat map: "cannot be verified", never a depth. */}
-            <path
-              d={quarantine.areas}
-              fill={`url(#${HATCH_ID})`}
-              data-testid="miniature-quarantine"
-            />
-            <path
-              d={quarantine.outline}
-              fill="none"
-              stroke="#3f4447"
-              strokeWidth={1.4}
-              strokeDasharray="5 3"
-              vectorEffect="non-scaling-stroke"
-            />
+            {quarantine?.areas && (
+              <path d={quarantine.areas} fill={UNKNOWN_COLOR} fillOpacity={0.3} />
+            )}
+            {hazard === "flood"
+              ? floodAreas && <FloodLayer areas={floodAreas} isVisible={showLayer} />
+              : extraLayer && (
+                  <ExtraHazardLayer
+                    hazard={hazard}
+                    classes={extraLayer.classes}
+                    isVisible={showLayer}
+                  />
+                )}
+            {/* Above the hazard colours, as on the flat map: "cannot be verified", never a depth. */}
+            {quarantine?.areas && (
+              <>
+                <path
+                  d={quarantine.areas}
+                  fill={`url(#${HATCH_ID})`}
+                  data-testid="miniature-quarantine"
+                />
+                <path
+                  d={quarantine.outline}
+                  fill="none"
+                  stroke="#3f4447"
+                  strokeWidth={1.4}
+                  strokeDasharray="5 3"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </>
+            )}
           </svg>
         )}
         {status === "loading" && (
@@ -179,15 +225,20 @@ export function MiniatureMap({ release, showFlood, onShowFloodChange, t }: Props
         {failure && (
           <div className="map-message" role="alert">
             <p>
-              {failure === "image-failed" ? t.miniatureImageFailed : t.mapDataFailed}{" "}
+              {/* The flood copy points to the flat map and the picker, which other hazards lack. */}
+              {!isFlood
+                ? t.extraFailed
+                : failure === "image-failed"
+                  ? t.miniatureImageFailed
+                  : t.mapDataFailed}{" "}
               <a href={HAZARD_PORTAL_URL}>{t.hazardPortal}</a>
             </p>
           </div>
         )}
         {isReady && (
           <>
-            <p className={showFlood ? "miniature-tag" : "miniature-tag is-hidden-layer"} role="status">
-              {showFlood ? t.miniatureShown : t.floodHidden}
+            <p className={showLayer ? "miniature-tag" : "miniature-tag is-hidden-layer"} role="status">
+              {showLayer ? text.shown : text.hidden}
             </p>
             <div className="map-controls">
               {controls.map(({ label, icon, onClick }) => (
@@ -205,11 +256,13 @@ export function MiniatureMap({ release, showFlood, onShowFloodChange, t }: Props
 
 type PictureProps = {
   onTileLoad: (update: (count: number) => number) => void;
-  onTileError: (failure: "image-failed") => void;
+  onTileError: (failed: true) => void;
 };
 
 /** Each tile sits in its own clipped box, so the pixels it shares with a neighbour appear once. */
 const Picture = memo(function Picture({ onTileLoad, onTileError }: PictureProps) {
+  // Unreadable hazard data removes the picture. When it returns, its tiles must arrive again.
+  useEffect(() => () => onTileLoad(() => 0), [onTileLoad]);
   return TILES.map(({ href, image, clip }) => (
     <svg
       key={href}
@@ -224,7 +277,7 @@ const Picture = memo(function Picture({ onTileLoad, onTileError }: PictureProps)
         href={href}
         preserveAspectRatio="none"
         onLoad={() => onTileLoad((count) => count + 1)}
-        onError={() => onTileError("image-failed")}
+        onError={() => onTileError(true)}
       />
     </svg>
   ));
@@ -245,6 +298,42 @@ const FloodLayer = memo(function FloodLayer({ areas, isVisible }: FloodLayerProp
           fill={DEPTH_COLORS[rank]}
           fillOpacity={0.72}
           stroke={DEPTH_OUTLINES[rank]}
+          strokeWidth={0.8}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </g>
+  );
+});
+
+type ExtraHazardLayerProps = { hazard: ExtraHazard; classes: ClassLayer[]; isVisible: boolean };
+
+/**
+ * One path per class. The group is translucent, not each path, so a special warning zone inside a
+ * warning zone keeps its own colour instead of a mixture.
+ */
+const ExtraHazardLayer = memo(function ExtraHazardLayer({
+  hazard,
+  classes,
+  isVisible,
+}: ExtraHazardLayerProps) {
+  const outline = hazard === "landslide" ? LANDSLIDE_OUTLINE : undefined;
+  return (
+    <g
+      data-testid="miniature-extra"
+      data-hazard={hazard}
+      opacity={0.72}
+      style={{ display: isVisible ? undefined : "none" }}
+    >
+      {classes.map(({ code, areaCount, path }) => (
+        <path
+          key={code}
+          d={path}
+          data-code={code}
+          data-areas={areaCount}
+          fillRule="nonzero"
+          fill={extraColor(hazard, code)}
+          stroke={outline}
           strokeWidth={0.8}
           vectorEffect="non-scaling-stroke"
         />

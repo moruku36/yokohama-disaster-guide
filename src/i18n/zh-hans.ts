@@ -3,7 +3,7 @@ import type { Messages } from "./messages.ts";
 /** Simplified Chinese. Prepared in advance; not yet reviewed by native readers. */
 export const zhHans: Messages = {
   appTitle: "横滨防灾指南",
-  tagline: "在平时用地图了解帷子川洪水淹没设想的试制版",
+  tagline: "在平时用地图了解横滨灾害设想的试制版",
   languageLabel: "语言 / Language",
   notice: "供平时学习使用，不能代替警报或避难信息。紧急时请查看地方政府发布的信息。",
   officialPortal: "横滨市防灾信息门户网站",
@@ -48,8 +48,60 @@ export const zhHans: Messages = {
   miniatureImageFailed: "无法加载插画地图，因此未显示。请用下方按钮打开详细地图，或查看官方网站。",
   role_miniature: "插画地图（已有素材）",
   miniatureSource:
-    "原样使用了本应用所有者此前公开的Small Yokohama图片。本应用制作的是叠加在上面的洪水设想和说明。",
+    "原样使用了本应用所有者此前公开的Small Yokohama图片。本应用制作的是叠加在上面的灾害设想和说明。",
   miniatureLicense: "MIT许可证全文",
+
+  mapHazardLabel: "地图上显示的灾害",
+  mapHazard_flood: "洪水",
+  "mapHazard_storm-surge": "风暴潮",
+  mapHazard_tsunami: "海啸",
+  mapHazard_landslide: "泥石流、滑坡等",
+  extraTitle: "插画地图与官方数据示意图：{hazard}",
+  extraLabel: "从斜上方描绘横滨站、港未来到山手一带的插画地图，叠加了官方数据的区域：{hazard}",
+  "safetyNote_storm-surge":
+    "仅为风暴潮设想，不是当前的警报或预报。因未修正大地基准的差异，位置只是大致的。没有颜色的地方也可能有危险。",
+  safetyNote_tsunami:
+    "仅为海啸设想，不是当前的警报或预报。实际的海啸可能比这更大。没有颜色的地方也可能有危险。",
+  safetyNote_landslide:
+    "泥石流、滑坡等区域的参考图（2025年6月），不是当前的警报或预报，也不能作为房产交易说明或申请的依据。没有颜色的地方也可能有危险。",
+  "layerOn_storm-surge": "风暴潮设想",
+  layerOn_tsunami: "海啸设想",
+  layerOn_landslide: "警戒区域",
+  "shown_storm-surge": "最大规模风暴潮设想（大致位置）",
+  shown_tsunami: "海啸淹没设想（大致位置）",
+  shown_landslide: "泥石流、滑坡等警戒区域（大致位置）",
+  "hidden_storm-surge": "风暴潮图层已隐藏，这并不表示没有危险",
+  hidden_tsunami: "海啸图层已隐藏，这并不表示没有危险",
+  hidden_landslide: "泥石流、滑坡等图层已隐藏，这并不表示没有危险",
+  "limits_storm-surge":
+    "这是把各地点的最大淹没深度合在一起的设想（2024年2月），不表示某一次风暴潮的情形。原始数据采用旧的大地基准JGD2000，未经转换直接叠加，因此位置只是大致的，偏差大小也没有测量。不足0.01米的地方和没有数据的地方没有绘制。",
+  limits_tsunami:
+    "这是2020年度版的设想。原始数据中有{count}个区域形状有问题，没有按深度着色，而是用灰色斜线和虚线框标出其范围。框内的情况无法确认。实际的海啸可能比此设想更大。",
+  limits_landslide:
+    "这是表示2025年6月时各区域大致位置的参考图，不表示准确的边界，也不是法律文件。不能用于房产交易的重要事项说明、申请等需要依据的资料。与目前的指定情况可能不同，请查看神奈川县的资料。",
+  openOfficialMap: "查看官方地图",
+  displayOnly: "此类灾害仅供显示，不能查询单个地点。",
+  legendZones: "区域的种类（不是深度）",
+  zoneWarning: "泥石流、滑坡等警戒区域（已指定）",
+  zoneSpecial: "泥石流、滑坡等特别警戒区域（已指定）",
+  depthRange: "{min}米以上、不足{max}米",
+  depthFrom: "{min}米以上",
+  extraVersion: "数据 {version}，获取日期 {retrieved}",
+  extraNoColor: "没有颜色的地方表示“没有信息”，并不表示没有危险。",
+  extraGuide:
+    "官方区域是假定所有地面高度为0米后，叠加在斜视图上的，没有反映地势高低。即使颜色落在墙面或屋顶上，也不表示对该建筑的影响。为了能看清街道，颜色是半透明的，与图例略有差异。图外的区域没有绘制。",
+  extraFailed: "无法确认地图的图片或数据，因此未显示。请查看官方网站。",
+  "role_storm-surge": "风暴潮淹没设想区域",
+  role_tsunami: "海啸淹没设想",
+  role_landslide: "泥石流、滑坡等警戒区域",
+  asOfLabel: "数据时点",
+  scenarioLabel: "设想",
+  datumLabel: "大地基准",
+  termsPage: "使用条件网页",
+  processingLabel: "加工内容",
+  limitsLabel: "数据的注意事项",
+  hashLabel: "原始文件SHA-256",
+  releaseLabel: "加工版编号",
 
   mapTitle: "区界与洪水设想图（不含道路和避难路线）",
   badgeScenario: "设想最大规模的示意图，不是当前状况或预报",
@@ -97,7 +149,7 @@ export const zhHans: Messages = {
   status_boundary_uncertain: "靠近分界线，无法判断",
   status_coverage_unknown: "没有此地点的信息",
   status_data_unavailable: "无法确认数据",
-  status_not_loaded: "未收录",
+  status_not_loaded: "不提供地点查询",
   detail_inside: "在此设想中，该地点位于预计会达到以下深度的淹没区域内。这不是对实际深度的预测。",
   detail_boundary_uncertain:
     "距区域或深度的分界线不到{margin}米，因此不显示深度。位置误差较大时，请放大地图后重新选择。",
@@ -109,7 +161,7 @@ export const zhHans: Messages = {
   multipleFacts: "有{count}个区域重叠。不作合并，全部列出。",
   scenario_maximum_assumed: "基于设想最大规模降雨的设想",
   evidence: "依据数据的编号",
-  notIncludedTitle: "此地图未包含的信息",
+  notIncludedTitle: "此结果未包含的信息",
   notIncluded_other_rivers: "帷子川以外河流的洪水",
   notIncluded_inland_flood: "内涝（下水道或水渠溢水造成的淹没）",
   notIncluded_storm_surge: "风暴潮",
@@ -145,7 +197,7 @@ export const zhHans: Messages = {
   adminOriginNote: "据来源网页所述，行政区数据的原始资料来自国土地理院和总务省。",
   marginNote:
     "距分界线30米加上位置误差的范围内不作判断。30米是本试制版的暂定值，并非数据公布的精度。",
-  datumNote: "原始数据的坐标为JGD2011。地图将其视为WGS84进行叠加，两者的差异既未修正也未测量。",
+  datumNote: "洪水和行政区的原始数据坐标为JGD2011。地图将其视为WGS84进行叠加，两者的差异既未修正也未测量。",
 
   viewLabel: "切换画面",
   viewExplore: "查地图",
@@ -193,7 +245,7 @@ export const zhHans: Messages = {
     "因靠近区域或深度的分界线，无法判断该地点的分类。这并不表示没有灾害风险。",
   explain_COVERAGE_UNKNOWN: "数据中没有该地点的信息，因此无法得知。这并不表示没有灾害风险。",
   explain_DATA_UNAVAILABLE: "无法确认原始数据，因此无法得知该地点的情况。这并不表示没有灾害风险。",
-  explain_HAZARD_NOT_LOADED: "本应用未收录这些灾害，因此无法得知。请在官方网站确认。",
+  explain_HAZARD_NOT_LOADED: "本应用不按地点查询这些灾害，因此无法得知。请在官方网站确认。",
 
   viewRead: "读告示",
   readTitle: "阅读告示",

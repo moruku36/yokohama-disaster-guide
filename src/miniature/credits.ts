@@ -1,3 +1,4 @@
+import type { ExtraHazard } from "../domain/map-hazard.ts";
 import type { DatasetInfo } from "../domain/schema.ts";
 import { MINIATURE } from "./scene.ts";
 
@@ -5,6 +6,12 @@ import { MINIATURE } from "./scene.ts";
 export const DATASET_SHORT_CREDIT: Record<DatasetInfo["role"], string> = {
   flood: "国土交通省 洪水浸水想定区域データを加工",
   admin: "国土交通省 行政区域データを加工",
+};
+
+export const EXTRA_SHORT_CREDIT: Record<ExtraHazard, string> = {
+  "storm-surge": "神奈川県 高潮浸水想定区域図を加工",
+  tsunami: "国土交通省 津波浸水想定データを加工",
+  landslide: "国土交通省 土砂災害警戒区域データを加工",
 };
 
 /**

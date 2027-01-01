@@ -27,7 +27,7 @@ export const HTML_LANG: Record<Locale, string> = {
 
 const ja = {
   appTitle: "横浜防災ガイド",
-  tagline: "帷子川の洪水浸水想定を、ふだんのうちに地図で確かめる試作版",
+  tagline: "横浜の災害の想定を、ふだんのうちに地図で確かめる試作版",
   languageLabel: "言語 / Language",
   notice:
     "平時の学習用です。警報や避難情報の代わりにはなりません。緊急時は自治体の情報を確認してください。",
@@ -80,8 +80,62 @@ const ja = {
     "イラスト地図の画像を読み込めないため、表示していません。下のボタンからくわしい地図を開くか、公式サイトを使ってください。",
   role_miniature: "イラスト地図（既存の素材）",
   miniatureSource:
-    "所有者が以前に公開したSmall Yokohamaの画像をそのまま使っています。このアプリで作ったのは、上に重ねた洪水の想定と案内です。",
+    "所有者が以前に公開したSmall Yokohamaの画像をそのまま使っています。このアプリで作ったのは、上に重ねた災害の想定と案内です。",
   miniatureLicense: "MITライセンスの全文",
+
+  // Hazards that are only displayed. `{hazard}` is always one of the mapHazard_ names.
+  mapHazardLabel: "地図に出す災害",
+  mapHazard_flood: "洪水",
+  "mapHazard_storm-surge": "高潮",
+  mapHazard_tsunami: "津波",
+  mapHazard_landslide: "土砂災害",
+  extraTitle: "イラスト地図＋公式データの概略図：{hazard}",
+  extraLabel:
+    "横浜駅からみなとみらい、山手までを斜め上から描いたイラスト地図。公式データの区域を重ねている：{hazard}",
+  "safetyNote_storm-surge":
+    "高潮だけの想定です。今の警報・予報ではありません。測地系の違いを直していないため、位置は概略です。色がなくても安全とは限りません。",
+  safetyNote_tsunami:
+    "津波だけの想定です。今の警報・予報ではありません。実際の津波はこれより大きい場合があります。色がなくても安全とは限りません。",
+  safetyNote_landslide:
+    "土砂災害の区域の参考図（2025年6月）です。今の警報・予報ではありません。重要事項説明や申請の根拠には使えません。色がなくても安全とは限りません。",
+  "layerOn_storm-surge": "想定高潮",
+  layerOn_tsunami: "想定津波",
+  layerOn_landslide: "警戒区域",
+  "shown_storm-surge": "最大規模の高潮想定（概略）",
+  shown_tsunami: "津波の浸水想定（概略）",
+  shown_landslide: "土砂災害の警戒区域（概略）",
+  "hidden_storm-surge": "高潮レイヤー非表示。安全という意味ではありません",
+  hidden_tsunami: "津波レイヤー非表示。安全という意味ではありません",
+  hidden_landslide: "土砂災害レイヤー非表示。安全という意味ではありません",
+  "limits_storm-surge":
+    "場所ごとの最大の浸水の深さを重ねた想定（2024年2月）で、1回の高潮の姿ではありません。元データの測地系はJGD2000です。変換せずに重ねたため位置は概略で、ずれの大きさは測っていません。0.01m未満の場所と、データのない場所は描いていません。",
+  limits_tsunami:
+    "2020年度版の想定です。元データの形が不正な{count}件は、深さの色を付けず、その範囲を灰色の斜線と点線の枠で示しています。枠の中は確かめられません。実際の津波は、この想定より大きい場合があります。",
+  limits_landslide:
+    "2025年6月時点の区域のおよその位置を示す参考図です。区域の境界を示すものでも、法的な図書でもありません。重要事項説明や申請など、根拠が必要な資料には使えません。現在の指定とは異なる場合があるため、神奈川県の資料で確認してください。",
+  openOfficialMap: "公式の地図で確かめる",
+  displayOnly: "この災害は表示だけで、地点の判定はできません。",
+  legendZones: "区域の種類（深さではありません）",
+  zoneWarning: "土砂災害警戒区域（指定済）",
+  zoneSpecial: "土砂災害特別警戒区域（指定済）",
+  depthRange: "{min}m以上{max}m未満",
+  depthFrom: "{min}m以上",
+  extraVersion: "データ {version}・取得 {retrieved}",
+  extraNoColor: "色のない場所は「情報なし」です。危険がないという意味ではありません。",
+  extraGuide:
+    "公式の区域を、地面の高さをすべて0mとみなして斜め上からの絵に重ねました。土地の高低は反映していません。色が壁や屋根に重なっても、その建物への影響を示すものではありません。色は街が見えるように透かしているので、凡例と少し違って見えます。絵の外の区域は描いていません。",
+  extraFailed: "地図の画像かデータを確認できないため、表示していません。公式サイトを確認してください。",
+  "role_storm-surge": "高潮浸水想定区域",
+  role_tsunami: "津波浸水想定",
+  role_landslide: "土砂災害警戒区域",
+  asOfLabel: "データの時点",
+  scenarioLabel: "想定",
+  datumLabel: "測地系",
+  termsPage: "利用条件のページ",
+  processingLabel: "加工の内容",
+  limitsLabel: "データの注意",
+  hashLabel: "元ファイルのSHA-256",
+  releaseLabel: "加工版の番号",
 
   mapTitle: "行政界＋洪水想定図（道路・避難経路なし）",
   badgeScenario: "想定最大規模の想定図。現在の状況や予報ではありません",
@@ -130,7 +184,7 @@ const ja = {
   status_boundary_uncertain: "境界付近で判定できません",
   status_coverage_unknown: "この地点の情報はありません",
   status_data_unavailable: "データを確認できません",
-  status_not_loaded: "未搭載",
+  status_not_loaded: "地点の判定なし",
   detail_inside: "この想定では、次の深さの浸水が見込まれる区域に入っています。実際の深さを予測するものではありません。",
   detail_boundary_uncertain:
     "区域や深さの境目から{margin}m以内のため、深さを示しません。位置の誤差が大きいときは、地図を拡大して選び直してください。",
@@ -143,7 +197,7 @@ const ja = {
   multipleFacts: "重なる区域が{count}件あります。まとめずに、すべて示します。",
   scenario_maximum_assumed: "想定最大規模の降雨による想定",
   evidence: "根拠データの番号",
-  notIncludedTitle: "この地図に入っていない情報",
+  notIncludedTitle: "この結果に入っていない情報",
   notIncluded_other_rivers: "帷子川以外の川の洪水",
   notIncluded_inland_flood: "内水氾濫（下水や水路があふれる浸水）",
   notIncluded_storm_surge: "高潮",
@@ -181,7 +235,7 @@ const ja = {
   marginNote:
     "境界から30mと位置の誤差を合わせた範囲では判定しません。30mは試作の暫定値で、データの公表精度ではありません。",
   datumNote:
-    "元データの座標はJGD2011です。地図ではWGS84とみなして重ねており、差は補正も測定もしていません。",
+    "洪水と行政界の元データの座標はJGD2011です。地図ではWGS84とみなして重ねており、差は補正も測定もしていません。",
 
   viewLabel: "画面の切替え",
   viewExplore: "調べる",
@@ -234,7 +288,7 @@ const ja = {
   explain_DATA_UNAVAILABLE:
     "元データを確かめられないため、この地点のことはわかりません。災害のおそれがないという意味ではありません。",
   explain_HAZARD_NOT_LOADED:
-    "このアプリに入っていない災害のため、わかりません。公式サイトで確認してください。",
+    "この災害は地点の判定をしていないため、わかりません。公式サイトで確認してください。",
 
   viewRead: "読む",
   readTitle: "掲示物を読む",
@@ -288,7 +342,7 @@ export type Messages = Record<MessageKey, string>;
 
 const jaEasy: Messages = {
   appTitle: "よこはま ぼうさいガイド",
-  tagline: "帷子川（かたびらがわ）の 洪水（こうずい）の 想定（そうてい）を 見（み）る 地図（ちず）です。まだ 試（ため）しの ものです。",
+  tagline: "横浜（よこはま）の 災害（さいがい）の 想定（そうてい）を 見（み）る 地図（ちず）です。まだ 試（ため）しの ものです。",
   languageLabel: "ことば / Language",
   notice:
     "ふだん 勉強（べんきょう）する ための 地図です。警報（けいほう）では ありません。あぶない ときは、市（し）の 情報（じょうほう）を 見て ください。",
@@ -341,8 +395,64 @@ const jaEasy: Messages = {
     "絵の 地図を 読（よ）めませんでした。絵は 出しません。下の くわしい 地図 か 公式サイトを 使って ください。",
   role_miniature: "絵の 地図（前から ある もの）",
   miniatureSource:
-    "この アプリの 持（も）ち主（ぬし）が 前に 作（つく）った Small Yokohamaの 絵を、そのまま 使って います。この アプリで 作ったのは、上に 重ねた 洪水の 想定 と 説明（せつめい）です。",
+    "この アプリの 持（も）ち主（ぬし）が 前に 作（つく）った Small Yokohamaの 絵を、そのまま 使って います。この アプリで 作ったのは、上に 重ねた 災害の 想定 と 説明（せつめい）です。",
   miniatureLicense: "MITライセンスの 文（ぶん）",
+
+  mapHazardLabel: "地図に 出（だ）す 災害（さいがい）",
+  mapHazard_flood: "洪水（こうずい）",
+  "mapHazard_storm-surge": "高潮（たかしお）",
+  mapHazard_tsunami: "津波（つなみ）",
+  mapHazard_landslide: "土砂災害（どしゃさいがい）",
+  extraTitle: "絵の 地図 と 公式（こうしき）データ（だいたいの 図（ず））：{hazard}",
+  extraLabel:
+    "横浜駅（よこはまえき）、みなとみらい、山手（やまて）を ななめ上（うえ）から 見た 絵の 地図。公式データの 区域（くいき）を 重ねて います：{hazard}",
+  "safetyNote_storm-surge":
+    "高潮（たかしお。海（うみ）の 水が 高く なる こと）だけの 想定（そうてい）です。今（いま）の 警報（けいほう）・予報（よほう）では ありません。場所は だいたいです。色（いろ）が なくても、安全（あんぜん）とは かぎりません。",
+  safetyNote_tsunami:
+    "津波（つなみ）だけの 想定（そうてい）です。今（いま）の 警報（けいほう）・予報（よほう）では ありません。本当（ほんとう）の 津波は もっと 大きい ことが あります。色（いろ）が なくても、安全（あんぜん）とは かぎりません。",
+  safetyNote_landslide:
+    "土砂災害（どしゃさいがい）の 区域（2025年6月）です。今（いま）の 警報（けいほう）・予報（よほう）では ありません。契約（けいやく）や 申請（しんせい）には 使（つか）えません。色（いろ）が なくても、安全（あんぜん）とは かぎりません。",
+  "layerOn_storm-surge": "想定高潮",
+  layerOn_tsunami: "想定津波",
+  layerOn_landslide: "警戒（けいかい）区域",
+  "shown_storm-surge": "とても 大（おお）きい 高潮の 想定（だいたいの 図）",
+  shown_tsunami: "津波の 想定（だいたいの 図）",
+  shown_landslide: "土砂災害の 警戒区域（だいたいの 図）",
+  "hidden_storm-surge": "高潮の 色を 消（け）して います。安全（あんぜん）という 意味（いみ）では ありません",
+  hidden_tsunami: "津波の 色を 消（け）して います。安全（あんぜん）という 意味（いみ）では ありません",
+  hidden_landslide:
+    "土砂災害の 色を 消（け）して います。安全（あんぜん）という 意味（いみ）では ありません",
+  "limits_storm-surge":
+    "場所ごとに、いちばん 深（ふか）い 水の 深さを 集（あつ）めた 図です（2024年2月）。1回の 高潮の 図では ありません。もとの データは、場所の 決（き）めかたが ちがいます（JGD2000）。なおして いないので、場所は だいたいです。どのくらい ずれるかは、はかって いません。0.01mより 浅（あさ）い 場所と、データが ない 場所は かいて いません。",
+  limits_tsunami:
+    "2020年度（ねんど）の 想定です。もとの データの {count}は、形（かたち）が 正（ただ）しく ありません。だから 色を つけないで、はい色の ななめの 線（せん）と 点線（てんせん）の 四角（しかく）で 見せて います。四角の 中は わかりません。本当の 津波は、この 想定より 大きい ことが あります。",
+  limits_landslide:
+    "2025年6月の 区域の だいたいの 場所です。正しい さかいでは ありません。法律（ほうりつ）の 書類（しょるい）でも ありません。家（いえ）の 契約の 説明（せつめい）や 申請には 使えません。今の 区域とは ちがう ことが あります。神奈川県（かながわけん）の 資料（しりょう）を 見て ください。",
+  openOfficialMap: "公式（こうしき）の 地図を 見る",
+  displayOnly: "この 災害は 見るだけです。場所を えらんで しらべる ことは できません。",
+  legendZones: "区域の 種類（しゅるい）（深さでは ありません）",
+  zoneWarning: "土砂災害 警戒区域（けいかいくいき）",
+  zoneSpecial: "土砂災害 特別（とくべつ）警戒区域",
+  depthRange: "{min}mから {max}mまで",
+  depthFrom: "{min}mか もっと 深い",
+  extraVersion: "データ {version}・もらった 日（ひ） {retrieved}",
+  extraNoColor:
+    "色が ない 場所は「情報（じょうほう）が ない」場所です。あぶなく ない という 意味では ありません。",
+  extraGuide:
+    "土地（とち）の 高（たか）さを ぜんぶ 0mと 考（かんが）えて、公式の 区域を 絵に 重ねました。本当の 土地の 高さは 入（はい）って いません。色が 建物（たてもの）の 上に 見えても、その 建物が どう なるかを 示（しめ）す ものでは ありません。町（まち）が 見えるように、色を うすく して います。絵の 外（そと）の 区域は かいて いません。",
+  extraFailed:
+    "地図の 絵か データに 問題（もんだい）が あります。地図は 出しません。公式サイトを 見て ください。",
+  "role_storm-surge": "高潮の 想定の 区域",
+  role_tsunami: "津波の 想定の 区域",
+  role_landslide: "土砂災害の 警戒区域",
+  asOfLabel: "いつの データか",
+  scenarioLabel: "想定",
+  datumLabel: "場所の 決めかた",
+  termsPage: "使う ルールの ページ",
+  processingLabel: "データを どう 変（か）えたか",
+  limitsLabel: "データの 注意（ちゅうい）",
+  hashLabel: "もとの ファイルの SHA-256",
+  releaseLabel: "この アプリの データの 番号",
 
   mapTitle: "区（く）の さかい と 洪水の 想定の 図（道（みち）や 逃（に）げる 道は ありません）",
   badgeScenario: "とても 大（おお）きい 雨（あめ）を 考（かんが）えた 図です。今（いま）の ようすや 予報（よほう）では ありません",
@@ -391,7 +501,7 @@ const jaEasy: Messages = {
   status_boundary_uncertain: "さかいに 近（ちか）いので わかりません",
   status_coverage_unknown: "この 場所の 情報は ありません",
   status_data_unavailable: "データを たしかめられません",
-  status_not_loaded: "まだ 入（はい）って いません",
+  status_not_loaded: "場所の 答（こた）えは 出（だ）しません",
   detail_inside: "この 想定では、水が 来る 区域の 中です。深さは 下の とおりです。本当（ほんとう）の 深さを あてる ものでは ありません。",
   detail_boundary_uncertain:
     "さかいから {margin}mより 近いです。だから 深さは 出しません。地図を 大きく して、もう 一度 えらんで ください。",
@@ -404,7 +514,7 @@ const jaEasy: Messages = {
   multipleFacts: "{count}つの 区域が 重（かさ）なって います。ぜんぶ 出します。",
   scenario_maximum_assumed: "とても 大きい 雨が ふった ときの 想定",
   evidence: "使った データの 番号（ばんごう）",
-  notIncludedTitle: "この 地図に ない 情報",
+  notIncludedTitle: "この 結果に ない 情報",
   notIncluded_other_rivers: "ほかの 川の 洪水",
   notIncluded_inland_flood: "内水（ないすい）。下水（げすい）などが あふれる こと",
   notIncluded_storm_surge: "高潮（たかしお）。海の 水が 高く なる こと",
@@ -439,7 +549,7 @@ const jaEasy: Messages = {
     "形は {validator}で しらべました。正しく ない 形は、なおして いません。けしても いません。しるしを つけて、のこして います。四角は 大きめなので、本当は 答えを 出せる 場所も 入って います。",
   adminOriginNote: "区の さかいの データは、国土地理院（こくどちりいん）と 総務省（そうむしょう）の 資料（しりょう）から 作（つく）られて います（データの ページに 書いて あります）。",
   marginNote: "さかいから 30mと「場所の ずれ」を たした 中では、答えを 出しません。30mは この アプリが 決（き）めた 数字です。",
-  datumNote: "もとの データと 地図では、場所の 決めかたが 少（すこ）し ちがいます。その 差（さ）は なおして いません。",
+  datumNote: "洪水と 区の さかいは、もとの データと 地図で、場所の 決めかたが 少（すこ）し ちがいます。その 差（さ）は なおして いません。",
 
   viewLabel: "画面（がめん）を かえる",
   viewExplore: "しらべる",
@@ -494,7 +604,7 @@ const jaEasy: Messages = {
   explain_DATA_UNAVAILABLE:
     "もとの データを たしかめられないので、わかりません。災害が 起きない という 意味では ありません。",
   explain_HAZARD_NOT_LOADED:
-    "この アプリに 入（はい）って いない 災害なので、わかりません。公式サイトを 見て ください。",
+    "この 災害は、場所の 答えを 出して いないので、わかりません。公式サイトを 見て ください。",
 
   viewRead: "読（よ）む",
   readTitle: "お知（し）らせを 読む",
@@ -546,7 +656,7 @@ const jaEasy: Messages = {
 
 const en: Messages = {
   appTitle: "Yokohama Disaster Guide",
-  tagline: "A prototype map for checking Katabira River flood scenarios before an emergency",
+  tagline: "A prototype map for looking at Yokohama's disaster scenarios before an emergency",
   languageLabel: "Language",
   notice:
     "For learning in normal times. This does not replace warnings or evacuation information. In an emergency, check what your local government announces.",
@@ -598,8 +708,63 @@ const en: Messages = {
     "The illustrated map could not be loaded, so it is not shown. Open the detailed map with the button below, or use the official site.",
   role_miniature: "Illustrated map (existing material)",
   miniatureSource:
-    "The pictures are used unchanged from Small Yokohama, which the owner of this app published earlier. What this app adds is the flood scenario and guidance on top.",
+    "The pictures are used unchanged from Small Yokohama, which the owner of this app published earlier. What this app adds is the hazard layers and guidance on top.",
   miniatureLicense: "Full text of the MIT licence",
+
+  mapHazardLabel: "Hazard shown on the map",
+  mapHazard_flood: "Flood",
+  "mapHazard_storm-surge": "Storm surge",
+  mapHazard_tsunami: "Tsunami",
+  mapHazard_landslide: "Landslide",
+  extraTitle: "Illustrated map with approximate official data: {hazard}",
+  extraLabel:
+    "Illustrated map seen from above at an angle, from Yokohama Station through Minato Mirai to Yamate, with areas from official data drawn over it: {hazard}",
+  "safetyNote_storm-surge":
+    "Storm surge scenario only. Not a live warning or forecast. Positions are approximate because the source uses an older datum. Places without colour can still be dangerous.",
+  safetyNote_tsunami:
+    "Tsunami scenario only. Not a live warning or forecast. A real tsunami can be larger than this. Places without colour can still be dangerous.",
+  safetyNote_landslide:
+    "Landslide zones for reference only (June 2025). Not a live warning or forecast, and not valid for property or legal documents. Places without colour can still be dangerous.",
+  "layerOn_storm-surge": "Surge scenario",
+  layerOn_tsunami: "Tsunami scenario",
+  layerOn_landslide: "Warning zones",
+  "shown_storm-surge": "Maximum storm surge scenario (approximate)",
+  shown_tsunami: "Tsunami flooding scenario (approximate)",
+  shown_landslide: "Landslide warning zones (approximate)",
+  "hidden_storm-surge": "Storm surge layer hidden. This does not mean there is no hazard",
+  hidden_tsunami: "Tsunami layer hidden. This does not mean there is no hazard",
+  hidden_landslide: "Landslide layer hidden. This does not mean there is no hazard",
+  "limits_storm-surge":
+    "This combines the greatest depth at each place (February 2024). It does not show one single storm surge. The source uses the older JGD2000 datum and is drawn without conversion, so positions are approximate and the offset has not been measured. Depths under 0.01 m and places without data are not drawn.",
+  limits_tsunami:
+    "This is the FY2020 scenario. {count} areas in the source data have invalid shapes. They get no depth colour; grey hatching and dashed boxes mark where they are, and nothing can be verified inside those boxes. A real tsunami can be larger than this scenario.",
+  limits_landslide:
+    "This reference picture shows the approximate position of zones as of June 2025. It does not show exact boundaries and is not a legal document. Do not use it for property disclosure, applications, or anything else that needs proof. Current designations may differ, so check the material from Kanagawa Prefecture.",
+  openOfficialMap: "Check the official map",
+  displayOnly: "This hazard is for viewing only. You cannot check a single point here.",
+  legendZones: "Type of zone (not a depth)",
+  zoneWarning: "Landslide warning zone (designated)",
+  zoneSpecial: "Landslide special warning zone (designated)",
+  depthRange: "{min} m to under {max} m",
+  depthFrom: "{min} m or more",
+  extraVersion: "Data edition {version}, retrieved {retrieved}",
+  extraNoColor:
+    "Places without colour have no information here. It does not mean there is no hazard.",
+  extraGuide:
+    "The official areas are laid over the angled picture as if all ground were at 0 m, so real ground height is not included. Colour over a wall or roof does not show what would happen to that building. The colours are see-through and look slightly different from the legend. Areas outside the picture are not drawn.",
+  extraFailed:
+    "The picture or the data could not be verified, so the map is not shown. Please use the official site.",
+  "role_storm-surge": "Storm surge flooding scenario",
+  role_tsunami: "Tsunami flooding scenario",
+  role_landslide: "Landslide warning zones",
+  asOfLabel: "Data as of",
+  scenarioLabel: "Scenario",
+  datumLabel: "Datum",
+  termsPage: "Terms page",
+  processingLabel: "Processing",
+  limitsLabel: "Limits",
+  hashLabel: "Source SHA-256",
+  releaseLabel: "Processed release",
 
   mapTitle: "Ward outlines and flood scenario (no roads or evacuation routes)",
   badgeScenario: "Maximum assumed scenario. Not current conditions or a forecast",
@@ -648,7 +813,7 @@ const en: Messages = {
   status_boundary_uncertain: "Too close to a boundary to tell",
   status_coverage_unknown: "No information for this point",
   status_data_unavailable: "Data could not be verified",
-  status_not_loaded: "Not included",
+  status_not_loaded: "No point check",
   detail_inside: "In this scenario, the point is in an area expected to flood to the depth below. It does not predict an actual depth.",
   detail_boundary_uncertain:
     "An area or depth boundary is within {margin} m, so no depth is shown. If the position error is large, zoom in and select the point again.",
@@ -661,7 +826,7 @@ const en: Messages = {
   multipleFacts: "{count} areas overlap here. All of them are listed separately.",
   scenario_maximum_assumed: "Scenario: maximum assumed rainfall",
   evidence: "Source record IDs",
-  notIncludedTitle: "Not included in this map",
+  notIncludedTitle: "Not included in this result",
   notIncluded_other_rivers: "Flooding from rivers other than the Katabira",
   notIncluded_inland_flood: "Inland flooding from drains and channels",
   notIncluded_storm_surge: "Storm surge",
@@ -699,7 +864,7 @@ const en: Messages = {
   marginNote:
     "No result is given within 30 m plus the position error of a boundary. The 30 m is a provisional choice for this prototype, not a published accuracy figure.",
   datumNote:
-    "Source coordinates use JGD2011. The map treats them as WGS84; the difference has been neither corrected nor measured.",
+    "Flood and ward source coordinates use JGD2011. The map treats them as WGS84; the difference has been neither corrected nor measured.",
 
   viewLabel: "Switch view",
   viewExplore: "Explore",
@@ -754,7 +919,7 @@ const en: Messages = {
   explain_DATA_UNAVAILABLE:
     "The source data could not be verified here, so the answer is unknown. This does not mean there is no hazard.",
   explain_HAZARD_NOT_LOADED:
-    "This app has no data for these hazards, so the answer is unknown. Please use the official sites.",
+    "This app does not check these hazards at a point, so the answer is unknown. Please use the official sites.",
 
   viewRead: "Read",
   readTitle: "Read a notice",
@@ -819,7 +984,20 @@ export function format(template: string, values: Record<string, string | number>
   );
 }
 
-const WARD_NAMES: Record<string, { easy: string; en: string }> = {
+/** A depth class exactly as the source limits it: [minM, maxM). Vietnamese writes 0,3 for 0.3. */
+export function depthText(
+  locale: Locale,
+  { minM, maxM }: { minM: number; maxM: number | null },
+): string {
+  const metres = (value: number) =>
+    locale === "vi" ? String(value).replace(".", ",") : String(value);
+  const { depthRange, depthFrom } = MESSAGES[locale];
+  return maxM === null
+    ? format(depthFrom, { min: metres(minM) })
+    : format(depthRange, { min: metres(minM), max: metres(maxM) });
+}
+
+const WARD_NAMES:Record<string, { easy: string; en: string }> = {
   "14101": { easy: "つるみく", en: "Tsurumi" },
   "14102": { easy: "かながわく", en: "Kanagawa" },
   "14103": { easy: "にしく", en: "Nishi" },

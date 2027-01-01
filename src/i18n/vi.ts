@@ -3,7 +3,7 @@ import type { Messages } from "./messages.ts";
 /** Vietnamese. Prepared in advance; not yet reviewed by native readers. */
 export const vi: Messages = {
   appTitle: "Phòng thiên tai Yokohama",
-  tagline: "Bản thử nghiệm giúp xem trước kịch bản ngập lụt của sông Katabira trên bản đồ",
+  tagline: "Bản thử nghiệm giúp xem trước các kịch bản thiên tai ở Yokohama trên bản đồ",
   languageLabel: "Ngôn ngữ / Language",
   notice:
     "Dùng để học trong lúc bình thường. Không thay thế cảnh báo hay thông tin sơ tán. Khi khẩn cấp, hãy xem thông tin của chính quyền địa phương.",
@@ -55,8 +55,64 @@ export const vi: Messages = {
     "Không tải được bản đồ minh họa nên không hiển thị. Hãy mở bản đồ chi tiết bằng nút bên dưới hoặc xem trang chính thức.",
   role_miniature: "Bản đồ minh họa (tư liệu có sẵn)",
   miniatureSource:
-    "Dùng nguyên hình của Small Yokohama mà chủ sở hữu ứng dụng này đã công bố trước đây. Phần do ứng dụng này làm ra là kịch bản lũ chồng lên trên và phần hướng dẫn.",
+    "Dùng nguyên hình của Small Yokohama mà chủ sở hữu ứng dụng này đã công bố trước đây. Phần do ứng dụng này làm ra là các lớp thiên tai chồng lên trên và phần hướng dẫn.",
   miniatureLicense: "Toàn văn giấy phép MIT",
+
+  mapHazardLabel: "Thiên tai hiển thị trên bản đồ",
+  mapHazard_flood: "Lũ lụt",
+  "mapHazard_storm-surge": "Nước dâng do bão",
+  mapHazard_tsunami: "Sóng thần",
+  mapHazard_landslide: "Sạt lở đất",
+  extraTitle: "Bản đồ minh họa và dữ liệu chính thức (gần đúng): {hazard}",
+  extraLabel:
+    "Bản đồ minh họa nhìn chéo từ trên cao, từ ga Yokohama qua Minato Mirai đến Yamate, có chồng các khu vực từ dữ liệu chính thức: {hazard}",
+  "safetyNote_storm-surge":
+    "Chỉ là kịch bản nước dâng do bão. Không phải cảnh báo hay dự báo hiện tại. Vị trí chỉ gần đúng vì dữ liệu gốc dùng hệ tọa độ cũ. Nơi không có màu vẫn có thể nguy hiểm.",
+  safetyNote_tsunami:
+    "Chỉ là kịch bản sóng thần. Không phải cảnh báo hay dự báo hiện tại. Sóng thần thực tế có thể lớn hơn. Nơi không có màu vẫn có thể nguy hiểm.",
+  safetyNote_landslide:
+    "Hình tham khảo về khu vực sạt lở đất (tháng 6 năm 2025). Không phải cảnh báo hay dự báo hiện tại, không dùng làm căn cứ cho giao dịch nhà đất hay thủ tục. Nơi không có màu vẫn có thể nguy hiểm.",
+  "layerOn_storm-surge": "Kịch bản nước dâng",
+  layerOn_tsunami: "Kịch bản sóng thần",
+  layerOn_landslide: "Khu vực cảnh báo",
+  "shown_storm-surge": "Kịch bản nước dâng lớn nhất (vị trí gần đúng)",
+  shown_tsunami: "Kịch bản ngập do sóng thần (vị trí gần đúng)",
+  shown_landslide: "Khu vực cảnh báo sạt lở đất (vị trí gần đúng)",
+  "hidden_storm-surge":
+    "Đã ẩn lớp nước dâng do bão. Điều này không có nghĩa là không có nguy hiểm",
+  hidden_tsunami: "Đã ẩn lớp sóng thần. Điều này không có nghĩa là không có nguy hiểm",
+  hidden_landslide: "Đã ẩn lớp sạt lở đất. Điều này không có nghĩa là không có nguy hiểm",
+  "limits_storm-surge":
+    "Kịch bản này gộp độ sâu ngập lớn nhất ở từng nơi (tháng 2 năm 2024), không phải hình ảnh của một lần nước dâng. Dữ liệu gốc dùng hệ tọa độ cũ JGD2000 và được chồng lên mà không chuyển đổi, nên vị trí chỉ gần đúng và độ lệch chưa được đo. Nơi ngập dưới 0,01 m và nơi không có dữ liệu không được vẽ.",
+  limits_tsunami:
+    "Đây là kịch bản của năm tài chính 2020. Có {count} khu vực trong dữ liệu gốc bị lỗi hình dạng. Các khu vực đó không được tô màu độ sâu mà được đánh dấu bằng gạch chéo xám và khung nét đứt. Không thể xác nhận gì ở bên trong khung. Sóng thần thực tế có thể lớn hơn kịch bản này.",
+  limits_landslide:
+    "Hình tham khảo cho biết vị trí gần đúng của các khu vực tại thời điểm tháng 6 năm 2025. Hình không thể hiện ranh giới chính xác và không phải tài liệu pháp lý. Không dùng cho phần giải thích bắt buộc khi giao dịch nhà đất, hồ sơ xin phép hay tài liệu cần căn cứ. Chỉ định hiện tại có thể khác, hãy kiểm tra tài liệu của tỉnh Kanagawa.",
+  openOfficialMap: "Xem bản đồ chính thức",
+  displayOnly: "Loại thiên tai này chỉ để xem, không thể tra cứu từng địa điểm.",
+  legendZones: "Loại khu vực (không phải độ sâu)",
+  zoneWarning: "Khu vực cảnh báo sạt lở đất (đã chỉ định)",
+  zoneSpecial: "Khu vực cảnh báo đặc biệt về sạt lở đất (đã chỉ định)",
+  depthRange: "Từ {min} m đến dưới {max} m",
+  depthFrom: "Từ {min} m trở lên",
+  extraVersion: "Dữ liệu {version}, ngày lấy {retrieved}",
+  extraNoColor:
+    "Nơi không có màu là nơi “không có thông tin”. Điều này không có nghĩa là không có nguy hiểm.",
+  extraGuide:
+    "Các khu vực chính thức được chồng lên hình nhìn chéo với giả định mọi mặt đất đều cao 0 m, nên không phản ánh độ cao thật. Màu nằm trên tường hay mái không cho biết tòa nhà đó bị ảnh hưởng thế nào. Màu được làm trong để thấy đường phố nên hơi khác với chú giải. Các khu vực bên ngoài hình không được vẽ.",
+  extraFailed:
+    "Không xác nhận được hình hoặc dữ liệu của bản đồ nên không hiển thị. Hãy xem trang chính thức.",
+  "role_storm-surge": "Khu vực ngập giả định do nước dâng",
+  role_tsunami: "Kịch bản ngập do sóng thần",
+  role_landslide: "Khu vực cảnh báo sạt lở đất",
+  asOfLabel: "Thời điểm dữ liệu",
+  scenarioLabel: "Kịch bản",
+  datumLabel: "Hệ tọa độ",
+  termsPage: "Trang điều kiện sử dụng",
+  processingLabel: "Cách xử lý",
+  limitsLabel: "Lưu ý về dữ liệu",
+  hashLabel: "SHA-256 của tệp gốc",
+  releaseLabel: "Mã bản đã xử lý",
 
   mapTitle: "Ranh giới quận và kịch bản lũ (không có đường sá và lối sơ tán)",
   badgeScenario: "Kịch bản quy mô lớn nhất, không phải tình hình hiện tại hay dự báo",
@@ -112,7 +168,7 @@ export const vi: Messages = {
   status_boundary_uncertain: "Gần ranh giới nên không xác định được",
   status_coverage_unknown: "Không có thông tin về điểm này",
   status_data_unavailable: "Không xác nhận được dữ liệu",
-  status_not_loaded: "Chưa có dữ liệu",
+  status_not_loaded: "Không tra cứu theo điểm",
   detail_inside:
     "Trong kịch bản này, điểm đã chọn nằm trong khu vực dự kiến ngập với độ sâu dưới đây. Đây không phải dự đoán độ sâu thực tế.",
   detail_boundary_uncertain:
@@ -128,7 +184,7 @@ export const vi: Messages = {
   multipleFacts: "Có {count} khu vực chồng lên nhau. Tất cả được liệt kê riêng, không gộp lại.",
   scenario_maximum_assumed: "Kịch bản với lượng mưa giả định lớn nhất",
   evidence: "Mã của dữ liệu làm căn cứ",
-  notIncludedTitle: "Thông tin không có trên bản đồ này",
+  notIncludedTitle: "Thông tin không có trong kết quả này",
   notIncluded_other_rivers: "Lũ từ các sông khác ngoài sông Katabira",
   notIncluded_inland_flood: "Ngập úng nội đô (do cống hoặc kênh tràn nước)",
   notIncluded_storm_surge: "Nước dâng do bão",
@@ -168,7 +224,7 @@ export const vi: Messages = {
   marginNote:
     "Không đưa ra kết quả trong phạm vi 30 m cộng với sai số vị trí tính từ ranh giới. 30 m là giá trị tạm của bản thử nghiệm, không phải độ chính xác được công bố của dữ liệu.",
   datumNote:
-    "Tọa độ của dữ liệu gốc là JGD2011. Bản đồ coi như WGS84 khi chồng lên; độ chênh lệch chưa được hiệu chỉnh hay đo đạc.",
+    "Tọa độ của dữ liệu gốc về lũ và ranh giới quận là JGD2011. Bản đồ coi như WGS84 khi chồng lên; độ chênh lệch chưa được hiệu chỉnh hay đo đạc.",
 
   viewLabel: "Chuyển màn hình",
   viewExplore: "Bản đồ",
@@ -224,7 +280,7 @@ export const vi: Messages = {
   explain_DATA_UNAVAILABLE:
     "Không xác nhận được dữ liệu gốc nên không thể biết về điểm này. Điều này không có nghĩa là không có nguy cơ thiên tai.",
   explain_HAZARD_NOT_LOADED:
-    "Ứng dụng này không có dữ liệu về các thiên tai này nên không thể biết. Hãy xem trang chính thức.",
+    "Ứng dụng này không tra cứu các thiên tai này theo điểm nên không thể biết. Hãy xem trang chính thức.",
 
   viewRead: "Thông báo",
   readTitle: "Đọc thử thông báo",

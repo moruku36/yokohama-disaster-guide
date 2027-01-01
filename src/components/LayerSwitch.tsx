@@ -1,21 +1,24 @@
+import type { MapHazard } from "../domain/map-hazard.ts";
 import type { Messages } from "../i18n/messages.ts";
+import { hazardText } from "./hazard-text.ts";
 
 type Props = {
+  hazard: MapHazard;
   /** False until a map is drawn, so neither button claims a layer that is not there. */
   isReady: boolean;
-  showFlood: boolean;
-  onChange: (showFlood: boolean) => void;
+  showLayer: boolean;
+  onChange: (showLayer: boolean) => void;
   t: Messages;
 };
 
-/** Shows or hides one official scenario. Nothing else on the page changes. */
-export function LayerSwitch({ isReady, showFlood, onChange, t }: Props) {
+/** Shows or hides the chosen official layer. Nothing else on the page changes. */
+export function LayerSwitch({ hazard, isReady, showLayer, onChange, t }: Props) {
   return (
     <div className="layer-switch" role="group" aria-label={t.layerLabel}>
       <button
         type="button"
         disabled={!isReady}
-        aria-pressed={isReady && !showFlood}
+        aria-pressed={isReady && !showLayer}
         onClick={() => onChange(false)}
       >
         <Icon path={ICON_PATHS.map} />
@@ -24,11 +27,11 @@ export function LayerSwitch({ isReady, showFlood, onChange, t }: Props) {
       <button
         type="button"
         disabled={!isReady}
-        aria-pressed={isReady && showFlood}
+        aria-pressed={isReady && showLayer}
         onClick={() => onChange(true)}
       >
-        <Icon path={ICON_PATHS.flood} />
-        {t.layerOn}
+        <Icon path={ICON_PATHS[hazard]} />
+        {hazardText(hazard, t).layerOn}
       </button>
     </div>
   );
@@ -46,6 +49,8 @@ export const ICON_PATHS = {
   pin: "M12 21c5-5.500 7-8.500 7-11a7 7 0 0 0-14 0c0 2.500 2 5.500 7 11zM12 10v.1",
   picture: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M16 8.500v.1",
   flood: "M5 10l7-6 7 6M2 15q2.500-3 5 0t5 0 5 0 5 0M2 20q2.500-3 5 0t5 0 5 0 5 0",
+  "storm-surge":
+    "M3 7h10a2.500 2.500 0 1 0-2.500-2.500M3 11h14a2.500 2.500 0 1 1-2.500 2.500M2 20q2.500-3 5 0t5 0 5 0 5 0",
   tsunami: "M2 18c5 0 4-12 11-12c5 0 7 4 5 7c-1-2-4-3-5 0c-1 3 2 5 9 5M2 22h20",
   landslide: "M2 20h20M3 20V5h4l11 15M13 6h.1M16 10h.1M19 14h.1",
 };

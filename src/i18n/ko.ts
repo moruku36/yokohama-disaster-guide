@@ -3,7 +3,7 @@ import type { Messages } from "./messages.ts";
 /** Korean. Prepared in advance; not yet reviewed by native readers. */
 export const ko: Messages = {
   appTitle: "요코하마 방재 가이드",
-  tagline: "가타비라강의 홍수 침수 예상도를 평소에 지도로 확인하는 시험판",
+  tagline: "요코하마의 재해 예상도를 평소에 지도로 확인하는 시험판",
   languageLabel: "언어 / Language",
   notice:
     "평상시 학습용입니다. 경보나 대피 정보를 대신하지 않습니다. 긴급할 때는 지방자치단체의 정보를 확인하세요.",
@@ -54,8 +54,62 @@ export const ko: Messages = {
     "일러스트 지도를 불러올 수 없어 표시하지 않았습니다. 아래 버튼으로 상세 지도를 열거나 공식 사이트를 이용하세요.",
   role_miniature: "일러스트 지도(기존 소재)",
   miniatureSource:
-    "이 앱의 소유자가 이전에 공개한 Small Yokohama의 그림을 그대로 사용했습니다. 이 앱에서 만든 것은 그 위에 겹친 홍수 예상과 안내입니다.",
+    "이 앱의 소유자가 이전에 공개한 Small Yokohama의 그림을 그대로 사용했습니다. 이 앱에서 만든 것은 그 위에 겹친 재해 예상과 안내입니다.",
   miniatureLicense: "MIT 라이선스 전문",
+
+  mapHazardLabel: "지도에 표시할 재해",
+  mapHazard_flood: "홍수",
+  "mapHazard_storm-surge": "폭풍 해일",
+  mapHazard_tsunami: "쓰나미",
+  mapHazard_landslide: "토사 재해",
+  extraTitle: "일러스트 지도와 공식 데이터 개략도: {hazard}",
+  extraLabel:
+    "요코하마역에서 미나토미라이, 야마테까지를 비스듬히 위에서 그린 일러스트 지도. 공식 데이터의 구역을 겹쳐 표시: {hazard}",
+  "safetyNote_storm-surge":
+    "폭풍 해일만 다룬 예상도입니다. 현재의 경보·예보가 아닙니다. 측지계 차이를 보정하지 않아 위치는 대략적입니다. 색이 없는 곳도 위험할 수 있습니다.",
+  safetyNote_tsunami:
+    "쓰나미만 다룬 예상도입니다. 현재의 경보·예보가 아닙니다. 실제 쓰나미는 이보다 클 수 있습니다. 색이 없는 곳도 위험할 수 있습니다.",
+  safetyNote_landslide:
+    "산사태 등 토사 재해 구역의 참고도(2025년 6월)입니다. 현재의 경보·예보가 아니며, 부동산 거래 설명이나 신청의 근거로 쓸 수 없습니다. 색이 없는 곳도 위험할 수 있습니다.",
+  "layerOn_storm-surge": "해일 예상",
+  layerOn_tsunami: "쓰나미 예상",
+  layerOn_landslide: "재해 경계구역",
+  "shown_storm-surge": "최대 규모 폭풍 해일 예상(대략적 위치)",
+  shown_tsunami: "쓰나미 침수 예상(대략적 위치)",
+  shown_landslide: "토사 재해 경계구역(대략적 위치)",
+  "hidden_storm-surge": "폭풍 해일 레이어를 숨겼습니다. 위험이 없다는 뜻은 아닙니다",
+  hidden_tsunami: "쓰나미 레이어를 숨겼습니다. 위험이 없다는 뜻은 아닙니다",
+  hidden_landslide: "토사 재해 레이어를 숨겼습니다. 위험이 없다는 뜻은 아닙니다",
+  "limits_storm-surge":
+    "장소마다 가장 깊은 침수 깊이를 모은 예상도(2024년 2월)이며, 한 번의 폭풍 해일 모습이 아닙니다. 원본 데이터는 이전 측지계인 JGD2000을 사용합니다. 변환하지 않고 겹쳤기 때문에 위치는 대략적이며, 어긋난 정도는 측정하지 않았습니다. 0.01m 미만인 곳과 데이터가 없는 곳은 그리지 않았습니다.",
+  limits_tsunami:
+    "2020년도판 예상도입니다. 원본 데이터에서 형태에 문제가 있는 {count}개 구역은 깊이 색을 칠하지 않고, 그 범위를 회색 빗금과 점선 테두리로 표시합니다. 테두리 안은 확인할 수 없습니다. 실제 쓰나미는 이 예상보다 클 수 있습니다.",
+  limits_landslide:
+    "2025년 6월 기준 구역의 대략적인 위치를 보여 주는 참고도입니다. 정확한 경계를 나타내지 않으며 법적 문서도 아닙니다. 부동산 거래의 중요 사항 설명이나 신청 등 근거가 필요한 자료에는 쓸 수 없습니다. 현재의 지정 상황과 다를 수 있으니 가나가와현의 자료에서 확인하세요.",
+  openOfficialMap: "공식 지도에서 확인",
+  displayOnly: "이 재해는 표시만 합니다. 지점별 조회는 할 수 없습니다.",
+  legendZones: "구역의 종류(깊이가 아닙니다)",
+  zoneWarning: "토사 재해 경계구역(지정 완료)",
+  zoneSpecial: "토사 재해 특별경계구역(지정 완료)",
+  depthRange: "{min}m 이상 {max}m 미만",
+  depthFrom: "{min}m 이상",
+  extraVersion: "데이터 {version}, 취득일 {retrieved}",
+  extraNoColor: "색이 없는 곳은 ‘정보 없음’입니다. 위험이 없다는 뜻은 아닙니다.",
+  extraGuide:
+    "공식 구역을 지면 높이가 모두 0m라고 가정하고 비스듬히 본 그림에 겹쳤습니다. 땅의 높낮이는 반영하지 않았습니다. 벽이나 지붕에 색이 겹쳐도 그 건물이 받는 영향을 나타내지 않습니다. 거리가 보이도록 색을 반투명하게 했기 때문에 범례와 조금 다르게 보입니다. 그림 밖의 구역은 그리지 않았습니다.",
+  extraFailed:
+    "지도의 그림이나 데이터를 확인할 수 없어 표시하지 않았습니다. 공식 사이트를 확인하세요.",
+  "role_storm-surge": "폭풍 해일 침수 예상 구역",
+  role_tsunami: "쓰나미 침수 예상",
+  role_landslide: "토사 재해 경계구역",
+  asOfLabel: "데이터 기준 시점",
+  scenarioLabel: "예상 조건",
+  datumLabel: "측지계",
+  termsPage: "이용 조건 페이지",
+  processingLabel: "가공 내용",
+  limitsLabel: "데이터 주의 사항",
+  hashLabel: "원본 파일 SHA-256",
+  releaseLabel: "가공판 번호",
 
   mapTitle: "구 경계와 홍수 예상도(도로·대피 경로 없음)",
   badgeScenario: "예상 최대 규모의 예상도이며, 현재 상황이나 예보가 아닙니다",
@@ -108,7 +162,7 @@ export const ko: Messages = {
   status_boundary_uncertain: "경계 부근이라 판정할 수 없음",
   status_coverage_unknown: "이 지점의 정보 없음",
   status_data_unavailable: "데이터를 확인할 수 없음",
-  status_not_loaded: "포함되지 않음",
+  status_not_loaded: "지점 조회 없음",
   detail_inside:
     "이 예상에서는 다음 깊이의 침수가 예상되는 구역에 들어 있습니다. 실제 깊이를 예측하는 것은 아닙니다.",
   detail_boundary_uncertain:
@@ -122,7 +176,7 @@ export const ko: Messages = {
   multipleFacts: "겹치는 구역이 {count}개 있습니다. 합치지 않고 모두 표시합니다.",
   scenario_maximum_assumed: "예상 최대 규모의 강우에 따른 예상",
   evidence: "근거 데이터 번호",
-  notIncludedTitle: "이 지도에 포함되지 않은 정보",
+  notIncludedTitle: "이 결과에 포함되지 않은 정보",
   notIncluded_other_rivers: "가타비라강 이외 하천의 홍수",
   notIncluded_inland_flood: "내수 침수(하수도나 수로가 넘쳐 생기는 침수)",
   notIncluded_storm_surge: "폭풍 해일",
@@ -162,7 +216,7 @@ export const ko: Messages = {
   marginNote:
     "경계에서 30m와 위치 오차를 더한 범위에서는 판정하지 않습니다. 30m는 시험판의 잠정값이며 데이터의 공표 정확도가 아닙니다.",
   datumNote:
-    "원본 데이터의 좌표는 JGD2011입니다. 지도에서는 WGS84로 간주해 겹쳤으며, 차이는 보정하거나 측정하지 않았습니다.",
+    "홍수와 행정구역 원본 데이터의 좌표는 JGD2011입니다. 지도에서는 WGS84로 간주해 겹쳤으며, 차이는 보정하거나 측정하지 않았습니다.",
 
   viewLabel: "화면 전환",
   viewExplore: "지도 조회",
@@ -215,7 +269,7 @@ export const ko: Messages = {
   explain_DATA_UNAVAILABLE:
     "원본 데이터를 확인할 수 없어 이 지점에 대해서는 알 수 없습니다. 재해 위험이 없다는 뜻은 아닙니다.",
   explain_HAZARD_NOT_LOADED:
-    "이 앱에 포함되지 않은 재해라서 알 수 없습니다. 공식 사이트에서 확인하세요.",
+    "이 재해는 지점별로 판정하지 않으므로 알 수 없습니다. 공식 사이트에서 확인하세요.",
 
   viewRead: "안내문 읽기",
   readTitle: "안내문 읽기 체험",

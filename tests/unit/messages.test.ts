@@ -165,6 +165,63 @@ test("the one visible safety note keeps every limit of the map", () => {
   }
 });
 
+test("the note of every displayed hazard keeps its own limits", () => {
+  /** No live warning, no forecast, missing colour, and what "hidden" does not mean. */
+  const common: Record<Locale, { note: RegExp[]; hidden: RegExp }> = {
+    ja: {
+      note: [/警報・予報ではありません/, /色がなくても安全とは限りません/],
+      hidden: /安全という意味ではありません/,
+    },
+    "ja-easy": {
+      note: [
+        /警報（けいほう）・予報（よほう）では ありません/,
+        /色（いろ）が なくても、安全（あんぜん）とは かぎりません/,
+      ],
+      hidden: /安全（あんぜん）という 意味（いみ）では ありません/,
+    },
+    en: {
+      note: [/Not a live warning or forecast/, /without colour can still be dangerous/],
+      hidden: /does not mean there is no hazard/,
+    },
+    "zh-Hans": {
+      note: [/不是当前的警报或预报/, /没有颜色的地方也可能有危险/],
+      hidden: /并不表示没有危险/,
+    },
+    ko: {
+      note: [/경보·예보가 아/, /색이 없는 곳도 위험할 수 있습니다/],
+      hidden: /위험이 없다는 뜻은 아닙니다/,
+    },
+    vi: {
+      note: [/Không phải cảnh báo hay dự báo hiện tại/, /không có màu vẫn có thể nguy hiểm/],
+      hidden: /không có nghĩa là không có nguy hiểm/,
+    },
+  };
+  /** Approximate position, a larger real tsunami, and no use as legal evidence. */
+  const own: Record<Locale, { surge: RegExp; tsunami: RegExp; landslide: RegExp }> = {
+    ja: { surge: /概略/, tsunami: /大きい場合/, landslide: /根拠には使えません/ },
+    "ja-easy": { surge: /だいたい/, tsunami: /もっと 大きい/, landslide: /使（つか）えません/ },
+    en: { surge: /approximate/, tsunami: /can be larger/, landslide: /not valid for .* legal/ },
+    "zh-Hans": { surge: /大致/, tsunami: /可能比这更大/, landslide: /不能作为/ },
+    ko: { surge: /대략적/, tsunami: /클 수 있습니다/, landslide: /근거로 쓸 수 없습니다/ },
+    vi: { surge: /gần đúng/, tsunami: /lớn hơn/, landslide: /không dùng làm căn cứ/ },
+  };
+  for (const locale of LOCALES) {
+    const t = MESSAGES[locale];
+    for (const hazard of ["storm-surge", "tsunami", "landslide"] as const) {
+      for (const limit of common[locale].note) {
+        assert.match(t[`safetyNote_${hazard}`], limit, `${locale} ${hazard}`);
+      }
+      assert.match(t[`hidden_${hazard}`], common[locale].hidden, `${locale} ${hazard}`);
+    }
+    assert.match(t["safetyNote_storm-surge"], own[locale].surge, locale);
+    assert.match(t.safetyNote_tsunami, own[locale].tsunami, locale);
+    assert.match(t.safetyNote_landslide, own[locale].landslide, locale);
+    assert.match(t["limits_storm-surge"], /JGD2000/, locale);
+    assert.match(t.limits_tsunami, /2020.*\{count\}/, locale);
+    assert.match(t.limits_landslide, /2025/, locale);
+  }
+});
+
 test("every language says MOCK, names the unconnected API, and admits the missing review", () => {
   const unreviewed: Record<Locale, RegExp> = {
     ja: /確認はまだ/,

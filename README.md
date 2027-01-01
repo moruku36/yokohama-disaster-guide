@@ -4,12 +4,12 @@
 
 **[Open the live public demo](https://yokohama-disaster-guide.vercel.app/)** · Vercel Hobby · Prototype (Gemini mock only)
 
-A web app for learning about Yokohama's disaster risks before an emergency, in six languages. You can look up a river flood scenario on a map, and see how floods, tsunamis, and landslides happen in illustrated models.
+A web app for learning about Yokohama's disaster risks before an emergency, in six languages. You can look up a river flood scenario on a map, view storm surge, tsunami, and landslide maps, and see how floods, tsunamis, and landslides happen in illustrated models.
 
 **Languages (this branch):** 日本語, やさしい日本語 (easy Japanese), English, 简体中文, 한국어, and Tiếng Việt. All text and translations are fixed and prepared in advance; readers of each language have not reviewed them yet.
 
 > [!NOTE]
-> **The public demo does not have these changes yet.** Simplified Chinese, Korean, Vietnamese, and the new screens with less text exist only on this branch. The live demo still has the earlier screens and three languages. The screenshots below also show the earlier screens.
+> **The public demo does not have these changes yet.** Simplified Chinese, Korean, Vietnamese, the new screens with less text, and the storm surge, tsunami, and landslide maps exist only on this branch. Until a new version is explicitly released, the live demo has the earlier screens, three languages, and the flood map only. The screenshots below show the new local build.
 
 It is an entry for **Build the Future with the Gemini API** (Google DeepMind × Cerebral Valley), due **2027-01-11 16:59 JST**.
 
@@ -20,7 +20,7 @@ It is an entry for **Build the Future with the Gemini API** (Google DeepMind × 
 
 ### Explore: check a point on the flood map
 
-![Explore screen in English: an illustrated map of Yokohama seen from above at an angle, with flood depth in see-through blue, grey hatching over places that cannot be verified, and a switch between the plain map and the flood scenario](docs/images/map-en.png)
+![Explore screen in English: an illustrated map of Yokohama seen from above at an angle, with flood depth in see-through blue, grey hatching over places that cannot be verified, and a switch between the plain map and the flood scenario](docs/images/current/flood-en.png)
 
 The first map is the illustration from [Small Yokohama](https://github.com/moruku36/small-yokohama), which the owner published earlier. The official flood scenario is drawn over it.
 
@@ -29,17 +29,36 @@ The first map is the illustration from [Small Yokohama](https://github.com/moruk
 - **Positions on the illustration are approximate.** The overlay treats all ground as 0 m high. Colour over a building does not show how deep that building would flood.
 - **Press “Check a point on the detailed map” to look up a place.** Select a point on the flat map that opens to see its depth, or the reason no depth can be given.
 
-Both maps cover one scenario: maximum-scale flooding from the Katabira River (FY2024 source). They do not cover the whole coast, storm surge, or tsunami. The outlines on the flat map are official data; its paper edges, shadows, and waves are decoration. For official preparedness maps, see [Nishi Ward](https://sogo-bousai.city.yokohama.lg.jp/en/map/region/nishiku/) and [Naka Ward](https://sogo-bousai.city.yokohama.lg.jp/en/map/region/nakaku/). For current alerts and shelter openings, use the [city disaster portal](https://bousai.city.yokohama.lg.jp/).
+Both flood maps cover one scenario: maximum-scale flooding from the Katabira River (FY2024 source). They do not cover the whole coast, storm surge, tsunami, or inland flooding. For inland flooding use the [official Yokohama City inland-flood hazard maps](https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kasen-gesuido/gesuido/bousai/naisuihm.html). The outlines on the flat map are official data; its paper edges, shadows, and waves are decoration. For official preparedness maps, see [Nishi Ward](https://sogo-bousai.city.yokohama.lg.jp/en/map/region/nishiku/) and [Naka Ward](https://sogo-bousai.city.yokohama.lg.jp/en/map/region/nakaku/). For current alerts and shelter openings, use the [city disaster portal](https://bousai.city.yokohama.lg.jp/).
+
+#### Other hazards: view only (this branch)
+
+Four buttons above the illustration choose flood, storm surge, tsunami, or landslide. Only one is shown at a time, each with its own colours and legend.
+
+![Storm surge scenario and legend](docs/images/current/storm-surge-en.png)
+
+[Tsunami screen](docs/images/current/tsunami-en.png) · [Landslide screen](docs/images/current/landslide-en.png) · [Mobile storm surge (Japanese)](docs/images/current/mobile-ja-storm-surge.png) · [Mobile flood (easy Japanese)](docs/images/current/mobile-easy-flood.png)
+
+| Hazard | What is shown | Main limits |
+|---|---|---|
+| Storm surge | Greatest assumed depth at each place, Tokyo Bay coast (February 2024) | The source uses an older datum (JGD2000) and is drawn without conversion, so positions are approximate. The offset has not been measured |
+| Tsunami | Assumed flood depth (FY2020, the latest edition for Kanagawa) | 170 invalid source shapes appear as grey hatched boxes, not as depths. A real tsunami can be larger |
+| Landslide | Warning zones and special warning zones (June 2025). These are zones, not depths | Reference only. Not valid for property disclosure, applications, or other legal use. Current designations may differ |
+
+- **You cannot check a point for these three hazards.** The detailed map and point lookup cover the flood only. A flood result is hidden while another hazard is shown, and returns with the flood map.
+- **No colour does not mean a place is free of danger.** None of these maps is a live warning or forecast.
+- **Each map links to an official one.** Storm surge opens the prefecture's own map (PDF). Tsunami and landslide open the top page of the national [Hazard Map Portal](https://disaportal.gsi.go.jp/).
+- **A file that cannot be verified is not drawn.** The browser checks its size, SHA-256, and contents against the list built into the app.
 
 ### Learn: see how each hazard works
 
-![Learn screen in English: a cutaway model of an imaginary town with numbered markers, a badge reading "Schematic, not a real map", and a three-step explanation](docs/images/learning-en.png)
+![Learn screen in English: a cutaway model of an imaginary town with numbered markers, a badge reading "Schematic, not a real map", and a three-step explanation](docs/images/current/learning-en.png)
 
 Choose flood, tsunami, or landslide to see a three-step explanation and a link to an official page. The town is imaginary, and the drawings do not show real places, depths, or affected areas.
 
 ### Read: try the notice reader (mock)
 
-![Read screen in English: a synthetic Japanese notice beside its original text, English translation, and evidence cards, with a badge saying MOCK and Gemini API not connected](docs/images/notice-en.png)
+![Read screen in English: a synthetic Japanese notice beside its original text, English translation, and evidence cards, with a badge saying MOCK and Gemini API not connected](docs/images/current/notice-en.png)
 
 Choose one of seven imaginary notices to see its original Japanese, a translation in the selected language, and cards that quote the lines they are based on. The original stays the same in every language. **No image is recognised.** The app returns text prepared in advance for each notice, and you cannot upload a photo.
 
@@ -54,8 +73,8 @@ The Explore result also has a "Try an explanation (mock)" button. It restates th
 | Illustrated flood, tsunami, and landslide explanations | Implemented |
 | Japanese, easy Japanese, and English | Implemented with fixed text; not yet reviewed by readers of each language |
 | Simplified Chinese, Korean, and Vietnamese | Added on this branch, not in the public demo yet. Fixed text, not yet reviewed by readers of each language; ward names are romanized |
-| Tsunami and landslide map layers | Not included; explanations only |
-| Other rivers, inland flooding, storm surge, earthquakes | Not included |
+| Storm surge, tsunami, and landslide maps | Added on this branch, not in the public demo yet. View only on the illustrated map; no point lookup |
+| Other rivers, inland flooding, earthquakes | Not included |
 | Evacuation sites and routes, live warnings or site status | Not included |
 | Reading of Japanese notices | Mock only: seven synthetic notices with fixed answers |
 | Explanations of a map result | Mock only: fixed sentences chosen from the lookup result |
@@ -89,6 +108,8 @@ npm run data:build
 npm run data:check
 ```
 
+These commands cover the flood and ward data only. The storm surge, tsunami, and landslide files have a separate build that needs Shapely 2.0.7; see the [extra hazard data notes](docs/extra-hazard-data.ja.md) (Japanese).
+
 ### Run the checks
 
 ```sh
@@ -104,7 +125,7 @@ npm run e2e    # uses the Chrome already installed on your computer
 
 ```mermaid
 flowchart LR
-  subgraph now["Implemented, public prototype"]
+  subgraph now["Implemented (dashed box: this branch only)"]
     A["Official GIS files<br>fixed by SHA-256"] --> B["Python build"]
     B --> C["Lookup data"]
     B --> D["Display data"]
@@ -112,6 +133,8 @@ flowchart LR
     E --> F["Explore screen"]
     D --> F
     N["Small Yokohama<br>illustration (existing)"] --> F
+    X["Storm surge, tsunami,<br>landslide files<br>(view only)"] -->|"checked by the browser"| F
+    style X stroke-dasharray: 5 5
     G["Original drawings<br>and fixed text"] --> H["Learn screen"]
     K["Synthetic notices"] --> L["Mock provider<br>and checks"]
     E -->|"categories only"| L
@@ -136,7 +159,7 @@ Public deployment verified on 2027-01-01: unauthenticated desktop/mobile views l
 
 Previous full local verification: **244/244 tests passed** (184 unit, 5 GIS data, 55 browser); typecheck and build passed. [Verification and desktop/mobile screenshots](docs/evidence/miniature-overlay-verification.ja.md) (Japanese). No live Gemini calls, no field accuracy or contest eligibility assessment.
 
-Both sets of counts above were recorded before the six languages and the new screens. What changed and what still needs checking is in [chapter 10 of the GIS notes](docs/gis-mvp.ja.md#six-locales) (Japanese).
+Both sets of counts above predate the new changes. **Current full local verification: 310/310 checks passed** (220 unit, 9 real GIS data, 81 browser); typecheck and production build passed. Separately, all 17 extra hazard data pipeline unit tests passed. See the [current verification record](docs/evidence/multi-hazard-verification.ja.md) (Japanese). What changed and what still needs checking is in [chapters 10 and 11 of the GIS notes](docs/gis-mvp.ja.md#six-locales) (Japanese).
 
 Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.md) and [Gemini mock verification](docs/evidence/gemini-mock-verification.ja.md) (Japanese). Both were recorded before the illustrated map was added; its status is in [chapter 9 of the GIS notes](docs/gis-mvp.ja.md#small-yokohama-overlay) (Japanese). Lookup rules and data handling: [GIS notes](docs/gis-mvp.ja.md) (Japanese).
 
@@ -146,7 +169,7 @@ Test results: [GIS/learning verification](docs/evidence/gis-mvp-verification.ja.
 
 The base picture comes from Small Yokohama (MIT, © 2026 moruku36), which existed before the hackathon. The app uses 24 tiles from its release `full-yokohama-v1` unchanged, and reuses part of its coordinate conversion code. The picture was made from © OpenStreetMap contributors (ODbL) data and Geospatial Information Authority of Japan seamless photos. The [licence](public/data/miniature/LICENSE) and the [SHA-256 of each file](public/data/miniature/SHA256SUMS) are included.
 
-New work made during the hackathon: the flood layer, the data checks and point lookup, the guidance in six languages, and the Learn and Read screens. Hackathon eligibility for this existing material is **unconfirmed**. The exact GSI seamless-photo source at zoom 18 is listed in [category 2 of the official GSI tile register](https://maps.gsi.go.jp/development/ichiran.html), which permits use with attribution; short credits with source links are always visible beneath the map, and the full attribution is under “About this app and its data”. This check is specific to that source and does not establish eligibility for the hackathon.
+New work made during the hackathon: the flood and other hazard layers, the data checks and point lookup, the guidance in six languages, and the Learn and Read screens. Hackathon eligibility for this existing material is **unconfirmed**. The exact GSI seamless-photo source at zoom 18 is listed in [category 2 of the official GSI tile register](https://maps.gsi.go.jp/development/ichiran.html), which permits use with attribution; short credits with source links are always visible beneath the map, and the full attribution is under “About this app and its data”. This check is specific to that source and does not establish eligibility for the hackathon.
 
 ### Hazard and ward data
 
@@ -154,6 +177,12 @@ The flood scenario and ward outlines are made by processing these datasets from 
 
 - [National Land Numerical Information, flood inundation areas (A31a, FY2024)](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A31a-2024.html)
 - [National Land Numerical Information, administrative areas (N03, 2026-01-01)](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html)
+
+The three view-only maps on this branch are made by processing these datasets. The [manifest](public/data/extra-hazards/manifest.json) records the full attribution, processing, and hashes, and the app shows them under “About this app and its data”.
+
+- [Kanagawa Prefecture, storm surge inundation areas for the Tokyo Bay coast (February 2024)](https://catalog.opendata.pref.kanagawa.jp/dataset/36a1b06b87a386958396c4e6b0083528/resource/232d6c25-60c9-4343-ba0b-d024b53a595f): CC BY. The version number of the licence has not been confirmed.
+- [MLIT National Land Numerical Information, tsunami inundation (A40, FY2020)](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A40-2024.html): CC BY 4.0
+- [MLIT National Land Numerical Information, landslide warning areas (A33, FY2025)](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A33-2025.html): CC BY 4.0 with [some restrictions](https://nlftp.mlit.go.jp/ksj/other/agreement_01.html)
 
 The Learn screen links to pages by [Kanagawa Prefecture](https://www.pref.kanagawa.jp/docs/f4i/cnt/f3747/p1039490.html), the [Japan Meteorological Agency](https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html), and the [MLIT Kanto Regional Development Bureau](https://www.ktr.mlit.go.jp/river/bousai/river_bousai00000078.html). Its text is our own short summary. Its drawings, and the paper-model decoration on the flat map, were made for this project.
 

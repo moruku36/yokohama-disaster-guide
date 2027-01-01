@@ -1,4 +1,7 @@
 import type { Page } from "@playwright/test";
+import { hazardText } from "../../src/components/hazard-text.ts";
+import { EXTRA_HAZARDS, MAP_HAZARDS } from "../../src/domain/map-hazard.ts";
+import type { MapHazard } from "../../src/domain/map-hazard.ts";
 import { noticeIdSchema } from "../../src/domain/notice.ts";
 import { hazardSchema } from "../../src/domain/schema.ts";
 import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
@@ -28,14 +31,22 @@ async function expectTouchTarget(page: Page, name: string, label: string): Promi
   expect(box.x + box.width, `${label} ${name}`).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
 
-/** The header, the safety note, the switch, and most of the map, before any scrolling. */
-async function expectFirstScreen(page: Page, mapTestId: string, label: string): Promise<void> {
+/** The header, the safety note, both choices, and most of the map, before any scrolling. */
+async function expectFirstScreen(
+  page: Page,
+  mapTestId: string,
+  label: string,
+  hazard: MapHazard = "flood",
+): Promise<void> {
   const t = MESSAGES[label as keyof typeof MESSAGES];
+  const hazardNames = MAP_HAZARDS.map((option) => t[`mapHazard_${option}`]);
+  const { layerOn } = hazardText(hazard, t);
   await page.evaluate(() => window.scrollTo(0, 0));
   const selector = (await page.getByTestId("language").boundingBox())!;
   expect(selector.height, label).toBeGreaterThanOrEqual(44);
   expect(selector.x + selector.width, label).toBeLessThanOrEqual(page.viewportSize()!.width);
-  for (const name of [t.viewExplore, t.viewLearn, t.viewRead, t.layerOff, t.layerOn]) {
+  const views = [t.viewExplore, t.viewLearn, t.viewRead];
+  for (const name of [...views, ...hazardNames, t.layerOff, layerOn]) {
     await expectTouchTarget(page, name, label);
     const box = (await button(page, name).boundingBox())!;
     expect(box.y + box.height, `${label} ${name}`).toBeLessThanOrEqual(HEIGHT);
@@ -96,6 +107,33 @@ for (const width of [360, 320]) {
     await expectFloodLayer(page, "hidden");
     await button(page, MESSAGES.en.layerOn).tap();
     await expectFloodLayer(page, "visible");
+  });
+
+  test(`every other hazard fits a ${width} px screen in every language`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width, height: HEIGHT });
+    await openGuide(page);
+    for (const hazard of EXTRA_HAZARDS) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.locator(`[data-hazard-option="${hazard}"]`).tap();
+      await expect(page.getByTestId("miniature-extra")).toHaveAttribute("data-hazard", hazard);
+      await expectMiniatureStatus(page, "ready");
+      // Once opened, it stays open from one of these hazards to the next.
+      if (hazard === EXTRA_HAZARDS[0]) await openSection(page, "map-guide");
+      for (const locale of LOCALES) {
+        const label = `${locale} ${hazard}`;
+        await setLanguage(page, locale);
+        await expectFirstScreen(page, "miniature", locale, hazard);
+        // The line over the picture names the hazard and must not cover the buttons.
+        const tag = (await page.locator(".miniature-tag").boundingBox())!;
+        const controls = (await page.locator(".map-controls").first().boundingBox())!;
+        expect(tag.y + tag.height, label).toBeLessThanOrEqual(controls.y);
+        const official = (await page.getByTestId("official-map").boundingBox())!;
+        expect(official.height, label).toBeGreaterThanOrEqual(44);
+        await expect(page.getByTestId("extra-legend")).toBeVisible();
+        await expectNoSidewaysScroll(page, label);
+      }
+    }
   });
 
   test(`a result and every opened section fit a ${width} px screen in every language`, async ({
