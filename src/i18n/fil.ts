@@ -299,7 +299,7 @@ export const fil: Messages = {
   noticeName_unreadable: "Hindi mabasa ang lahat",
   noticeName_injection: "May utos sa AI",
   posterIllegible: "Linyang hindi mabasa",
-  readButton: "Basahin gamit ang mock",
+  readButton: "Basahin",
   readIdle: "Hindi pa nababasa ang paunawang ito.",
   readLoading: "Kinukuha ang inihandang resulta…",
   readability_readable: "May inihandang orihinal na teksto ang lahat ng linya.",
@@ -334,6 +334,20 @@ export const fil: Messages = {
   compareMentioned: "Binabanggit ang “{hazard}” ({segments})",
   comparePoint: "Napiling lugar",
   compareNoPoint: "Wala pang resulta. Pumili ng lugar sa “Mapa” para makita ito rito.",
+
+  drillTitle: "60 segundong pagsasanay sa paghahambing",
+  drillChoose: "Parehong may nakasulat na “Antas 4”. Piliin ang ihahambing.",
+  drillKind: "Uri ng paunawa",
+  "drillArea_storm-surge-alert": "Hilagang bahagi ng kathang-isip na lungsod",
+  "drillArea_evacuation-order": "Distrito ng Hibari sa kathang-isip na bayan",
+  drillUnknown: "Hindi alam",
+  drillNoCause: "Hindi nakasulat sa paunawa ang uri ng sakuna, at hindi ito hinulaan.",
+  drillCaution:
+    "Parehong mabigat ang impormasyong ito. Ang babalang antas 4 ay hindi nangangahulugang puwedeng hintayin muna ang utos ng paglikas. Sa tunay na sakuna, tingnan ang opisyal na impormasyon. Hindi sinasabi ng pagsasanay na ito kung ano ang dapat gawin.",
+  drillBoxes:
+    "Ang mga kahon ng batayan ay nasa mga nakapirming koordinado na itinakda sa materyal sa pag-aaral. Hindi ito resulta ng pagbasa ng AI.",
+  drillMap: "Buksan ang mapa ng daluyong ng bagyo",
+  drillMapNote: "Kathang-isip ang lugar sa paunawa at wala ito sa mapang ito.",
 
   geminiTitle: "Pagsubok ng pagbasa ng Gemini (mga gawa-gawang larawan lang)",
   geminiButton: "Basahin gamit ang Gemini (gawa-gawang larawan, pagsubok)",

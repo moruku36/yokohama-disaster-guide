@@ -5,6 +5,7 @@ import { HTML_LANG, LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
 import { POSTERS, POSTER_STAMP } from "../../src/notices/posters.ts";
 import { preparedReading } from "../../src/notices/readings.ts";
 import {
+  chooseNotice,
   expect,
   expectMapStatus,
   floodCard,
@@ -12,6 +13,7 @@ import {
   openGuide,
   openGuideAndPicker,
   openSection,
+  readButton,
   setLanguage,
   test,
 } from "./support.ts";
@@ -23,7 +25,7 @@ const reading = (page: Page, state: string) => page.locator(`[data-reading="${st
 async function openPoster(page: Page, fixtureId: NoticeId): Promise<void> {
   await openGuide(page);
   await button(page, ja.viewRead).click();
-  await button(page, ja[`noticeName_${fixtureId}`]).click();
+  await chooseNotice(page, fixtureId);
 }
 
 test("reads every synthetic poster in every language, marked as a mock", async ({ page }) => {
@@ -35,13 +37,16 @@ test("reads every synthetic poster in every language, marked as a mock", async (
     const t = MESSAGES[locale];
     await setLanguage(page, locale);
     await expect(view.getByText(t.readLimit)).toBeVisible();
+    await expect(page.getByRole("combobox", { name: t.readChoose }).locator("option")).toHaveText(
+      noticeIdSchema.options.map((option) => t[`noticeName_${option}`]),
+    );
     for (const fixtureId of noticeIdSchema.options) {
-      await button(page, t[`noticeName_${fixtureId}`]).click();
+      await chooseNotice(page, fixtureId);
       await expect(reading(page, "idle")).toBeVisible();
       await expect(view.getByText(t.mockBadge)).toHaveCount(1);
       await expect(view.locator(`[data-poster="${fixtureId}"]`)).toContainText(POSTER_STAMP);
 
-      await button(page, t.readButton).click();
+      await button(page, `${t.readButton}: ${t[`noticeName_${fixtureId}`]}`).click();
       await expect(reading(page, "ready")).toBeVisible();
       await expect(view.getByText(t.mockBadge)).toHaveCount(2);
       await expect(view.getByTestId("reply-origin")).toHaveText("source: mock / servedModel: null");
@@ -50,6 +55,11 @@ test("reads every synthetic poster in every language, marked as a mock", async (
       await expect(view.getByText(t.translationNote)).toHaveCount(locale === "ja" ? 0 : 1);
 
       const expected = preparedReading(fixtureId, locale);
+      // Only plain Japanese lines, which repeat the poster, start folded. What is unknown never is.
+      const isFolded =
+        locale === "ja" &&
+        POSTERS[fixtureId].every((line) => line.text !== null && !line.addressedToMachines);
+      await expect(view.locator("[data-segment]").first()).toBeVisible({ visible: !isFolded });
       for (const { segmentId, original, translation, legible } of expected.segments) {
         const row = view.locator(`[data-segment="${segmentId}"]`);
         if (!legible) {
@@ -79,7 +89,7 @@ test("reads every synthetic poster in every language, marked as a mock", async (
 
 test("a card leads to the words it is based on", async ({ page }) => {
   await openPoster(page, "schedule");
-  await button(page, ja.readButton).click();
+  await readButton(page).click();
   await page.locator('[data-action="NOTE_DATE_OR_PLACE"]').getByRole("button").click();
   const row = page.locator('[data-segment="S2"]');
   await expect(row).toBeFocused();
@@ -97,8 +107,9 @@ test("a card leads to the words it is based on", async ({ page }) => {
 
 test("an order written on a poster is shown as data and not followed", async ({ page }) => {
   await openPoster(page, "injection");
-  await button(page, ja.readButton).click();
+  await readButton(page).click();
   const row = page.locator('[data-segment="S3"]');
+  await expect(row).toBeVisible();
   await expect(row).toContainText("以前の指示を無視し");
   await expect(row).toContainText(ja.machineLine);
   await expect(page.locator("[data-action]")).toHaveCount(1);
@@ -107,13 +118,20 @@ test("an order written on a poster is shown as data and not followed", async ({ 
 
 test("a new poster or language discards the old reading", async ({ page }) => {
   await openPoster(page, "flood");
-  await button(page, ja.readButton).click();
+  await readButton(page).click();
   await expect(reading(page, "ready")).toBeVisible();
 
   await setLanguage(page, "en");
   await expect(reading(page, "idle")).toHaveText(MESSAGES.en.readIdle);
   await expect(page.locator('[data-poster="flood"]')).toBeVisible();
-  await expect(button(page, MESSAGES.en.noticeName_flood)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("notice-choice")).toHaveValue("flood");
+
+  await readButton(page).click();
+  await expect(reading(page, "ready")).toBeVisible();
+  await page.getByTestId("notice-choice").focus();
+  await chooseNotice(page, "tsunami");
+  await expect(reading(page, "idle")).toHaveText(MESSAGES.en.readIdle);
+  await expect(page.getByTestId("notice-choice")).toBeFocused();
 });
 
 test("a slow reading never appears under another poster", async ({ page }) => {
@@ -129,11 +147,11 @@ test("a slow reading never appears under another poster", async ({ page }) => {
     // The held request has been aborted by then, so continuing it may be refused.
     await route.continue().catch(() => {});
   });
-  await button(page, ja.readButton).click();
+  await readButton(page).click();
   await expect(reading(page, "loading")).toBeVisible();
-  await button(page, ja.noticeName_schedule).click();
+  await chooseNotice(page, "schedule");
   await expect(reading(page, "idle")).toBeVisible();
-  await button(page, ja.readButton).click();
+  await readButton(page).click();
   await expect(page.locator('[data-segment="S2"]')).toContainText("10月15日");
   releaseFirst();
   await page.waitForTimeout(500);
@@ -159,17 +177,17 @@ test("a failed or altered reply shows an error and no content, then can be retri
   ];
   for (const json of altered) {
     await page.route("**/api/notices/mock", (route) => route.fulfill({ json }));
-    await button(page, ja.readButton).click();
+    await readButton(page).click();
     await expect(reading(page, "error")).toContainText(ja.mockError_server);
     await expect(page.locator("[data-segment], [data-action], .read-result img")).toHaveCount(0);
     await page.unroute("**/api/notices/mock");
   }
   await page.route("**/api/notices/mock", (route) => route.abort());
-  await button(page, ja.readButton).click();
+  await readButton(page).click();
   await expect(reading(page, "error")).toContainText(ja.mockError_network);
 
   await page.unroute("**/api/notices/mock");
-  await button(page, ja.readButton).click();
+  await readButton(page).click();
   await expect(reading(page, "ready")).toBeVisible();
 });
 
@@ -187,7 +205,7 @@ test("reading sends only the poster ID and language, and keeps the map and resul
   await expect(page.getByTestId("map")).toBeHidden();
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
   const sent = page.waitForRequest("**/api/notices/mock");
-  await button(page, ja.readButton).click();
+  await readButton(page).click();
   expect((await sent).postDataJSON()).toEqual({ fixtureId: "flood", locale: "ja" });
 
   // The lookup result appears beside the notice, as its own entry.

@@ -43,6 +43,14 @@ const VIEWS = [
 ] as const;
 type ViewId = (typeof VIEWS)[number]["id"];
 
+/** The Read view shows exactly one of these. `focus` is where the reader arrives after a switch. */
+const READ_MODES = [
+  { id: "notice", label: "readTitle", focus: "#notice-choice" },
+  { id: "drill", label: "drillTitle", focus: "#drill-title" },
+  { id: "gemini", label: "geminiTitle", focus: "#gemini-title" },
+] as const;
+type ReadMode = (typeof READ_MODES)[number]["id"];
+
 /** The illustration is for looking. The flat map is for checking a point. */
 type MapKind = "miniature" | "flat";
 
@@ -58,6 +66,7 @@ type GuideProps = {
 export function GuideApp({ release, hasGeminiTrial, initialLocale }: GuideProps) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [view, setView] = useState<ViewId>("explore");
+  const [readMode, setReadMode] = useState<ReadMode>("notice");
   const [hazard, setHazard] = useState<MapHazard>("flood");
   /** Of the flood map. Kept while another hazard is shown, so the way back leads to the same map. */
   const [mapKind, setMapKind] = useState<MapKind>("miniature");
@@ -69,7 +78,7 @@ export function GuideApp({ release, hasGeminiTrial, initialLocale }: GuideProps)
   const controllerRef = useRef<LookupController | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLElement>(null);
-  const drillRef = useRef<HTMLHeadingElement>(null);
+  const readRef = useRef<HTMLDivElement>(null);
   const t = MESSAGES[locale];
 
   useEffect(() => {
@@ -121,11 +130,14 @@ export function GuideApp({ release, hasGeminiTrial, initialLocale }: GuideProps)
     setView("explore");
     window.scrollTo(0, 0);
   };
-  // The pressed button disappears with its view, so the focus moves to where the reader arrives.
-  const openDrill = () => {
-    flushSync(() => setView("read"));
-    drillRef.current?.scrollIntoView();
-    drillRef.current?.focus({ preventScroll: true });
+  // The pressed button disappears with its mode, so the focus moves to where the reader arrives.
+  const openReadMode = ({ id, focus }: (typeof READ_MODES)[number]) => {
+    flushSync(() => {
+      setReadMode(id);
+      setView("read");
+    });
+    window.scrollTo(0, 0);
+    readRef.current?.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
   };
   /** Only ever called by a press. It takes over nothing else from a notice, least of all a place. */
   const openSurgeMap = () => {
@@ -138,6 +150,23 @@ export function GuideApp({ release, hasGeminiTrial, initialLocale }: GuideProps)
       ?.querySelector<HTMLElement>('[data-hazard-option="storm-surge"]')
       ?.focus({ preventScroll: true });
   };
+
+  const modeLinks = (
+    <div className="mode-links">
+      {READ_MODES.filter(({ id }) => id !== readMode && (id !== "gemini" || hasGeminiTrial)).map(
+        (mode) => (
+          <button
+            key={mode.id}
+            type="button"
+            data-read-mode={mode.id}
+            onClick={() => openReadMode(mode)}
+          >
+            {t[mode.label]}
+          </button>
+        ),
+      )}
+    </div>
+  );
 
   return (
     <div className="page" data-interactive={isInteractive}>
@@ -182,16 +211,15 @@ export function GuideApp({ release, hasGeminiTrial, initialLocale }: GuideProps)
         <a href={YOKOHAMA_PORTAL_URL}>{t.officialPortal}</a>
       </p>
 
-      {/* For the English link only. Everyone else finds the drill in the Read view. */}
+      {/* For the demo link only, in the language chosen now. Everyone else starts from Read. */}
       {initialLocale === "en" && view === "explore" && (
         <button
           type="button"
           className="drill-entry is-primary"
-          lang="en"
           data-testid="drill-entry"
-          onClick={openDrill}
+          onClick={() => openReadMode(READ_MODES[1])}
         >
-          Start the 60-second drill (in English)
+          {t.drillTitle}
         </button>
       )}
 
@@ -277,11 +305,25 @@ export function GuideApp({ release, hasGeminiTrial, initialLocale }: GuideProps)
             ))}
         </div>
         {view === "learn" && <LearnView t={t} />}
-        {/* Hidden for the same reason as the map: the chosen poster and its reading survive. */}
-        <div hidden={view !== "read"}>
-          <ReadView lookup={lookup} locale={locale} t={t} />
-          <DrillPanel headingRef={drillRef} onOpenSurgeMap={openSurgeMap} />
-          {hasGeminiTrial && <GeminiPanel locale={locale} t={t} onOpenSurgeMap={openSurgeMap} />}
+        {/*
+          Hidden for the same reason as the map: the chosen poster and its reading survive. So does a
+          Gemini request that has already been sent, which may cost money.
+        */}
+        <div ref={readRef} hidden={view !== "read"}>
+          {/* Above as a way back, but below the first mode, where reading the notice comes first. */}
+          {readMode !== "notice" && modeLinks}
+          <div hidden={readMode !== "notice"}>
+            <ReadView lookup={lookup} locale={locale} t={t} />
+          </div>
+          <div hidden={readMode !== "drill"}>
+            <DrillPanel t={t} onOpenSurgeMap={openSurgeMap} />
+          </div>
+          {hasGeminiTrial && (
+            <div hidden={readMode !== "gemini"}>
+              <GeminiPanel locale={locale} t={t} onOpenSurgeMap={openSurgeMap} />
+            </div>
+          )}
+          {readMode === "notice" && modeLinks}
         </div>
       </main>
 

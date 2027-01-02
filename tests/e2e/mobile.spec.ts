@@ -6,6 +6,7 @@ import { noticeIdSchema } from "../../src/domain/notice.ts";
 import { hazardSchema } from "../../src/domain/schema.ts";
 import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
 import {
+  chooseNotice,
   expect,
   expectFloodLayer,
   expectMapStatus,
@@ -16,6 +17,7 @@ import {
   openGuide,
   openGuideAndPicker,
   openSection,
+  readButton,
   setLanguage,
   test,
 } from "./support.ts";
@@ -192,10 +194,18 @@ for (const width of [360, 320]) {
       await page.evaluate(() => window.scrollTo(0, 0));
       const poster = (await page.locator("[data-poster]").boundingBox())!;
       expect(poster.y, `${locale} poster`).toBeLessThanOrEqual(HEIGHT / 2);
+      // The list and its button are seen together, before any scrolling.
+      for (const control of [page.getByTestId("notice-choice"), readButton(page)]) {
+        const box = (await control.boundingBox())!;
+        expect(Math.min(box.width, box.height), locale).toBeGreaterThanOrEqual(44);
+        expect(box.x + box.width, locale).toBeLessThanOrEqual(width);
+        expect(box.y + box.height, locale).toBeLessThanOrEqual(poster.y);
+      }
       for (const fixtureId of noticeIdSchema.options) {
-        await button(page, t[`noticeName_${fixtureId}`]).tap();
-        await button(page, t.readButton).tap();
+        await chooseNotice(page, fixtureId);
+        await readButton(page).tap();
         await expect(page.locator('[data-reading="ready"]')).toBeVisible();
+        await expect(page.locator('[data-reading="ready"] [role="status"]')).toBeInViewport();
         await page.getByTestId("comparison").locator("summary").tap();
         await expectNoSidewaysScroll(page, `${locale} ${fixtureId}`);
       }

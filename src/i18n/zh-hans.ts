@@ -259,7 +259,7 @@ export const zhHans: Messages = {
   noticeName_unreadable: "全部无法辨认",
   noticeName_injection: "含有对AI的命令",
   posterIllegible: "无法辨认的行",
-  readButton: "用模拟功能读取",
+  readButton: "读取",
   readIdle: "尚未读取此告示。",
   readLoading: "正在取出事先准备的结果…",
   readability_readable: "所有行都有事先准备的原文。",
@@ -289,6 +289,19 @@ export const zhHans: Messages = {
   compareMentioned: "提到了“{hazard}”（{segments}）",
   comparePoint: "所选地点",
   compareNoPoint: "还没有结果。在“查地图”中选择地点后，会显示在这里。",
+
+  drillTitle: "60秒比较练习",
+  drillChoose: "两张告示都写着“4级”。请选择要比较的项目。",
+  drillKind: "告示的种类",
+  "drillArea_storm-surge-alert": "虚构城市的北部",
+  "drillArea_evacuation-order": "虚构城镇的Hibari地区",
+  drillUnknown: "不明",
+  drillNoCause: "告示没有写明灾害种类，也没有推测。",
+  drillCaution:
+    "两者都是重大信息。4级警报并不表示可以等到发布避难指示再说。发生真实灾害时，请查看官方信息。本练习不指示应采取的行动。",
+  drillBoxes: "依据框使用教材中定义的固定坐标，不是AI的读取结果。",
+  drillMap: "打开风暴潮地图",
+  drillMapNote: "告示中的地区是虚构的，不在此地图上。",
 
   geminiTitle: "Gemini读取试验（仅限合成图片）",
   geminiButton: "用Gemini读取（合成图片·试验）",

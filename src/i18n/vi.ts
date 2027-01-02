@@ -295,7 +295,7 @@ export const vi: Messages = {
   noticeName_unreadable: "Hoàn toàn không đọc được",
   noticeName_injection: "Có mệnh lệnh cho AI",
   posterIllegible: "Dòng không đọc được",
-  readButton: "Đọc bằng bản mô phỏng",
+  readButton: "Đọc",
   readIdle: "Chưa đọc thông báo này.",
   readLoading: "Đang lấy kết quả đã chuẩn bị sẵn…",
   readability_readable: "Mọi dòng đều có nguyên văn đã chuẩn bị sẵn.",
@@ -330,6 +330,20 @@ export const vi: Messages = {
   compareMentioned: "Có nhắc đến “{hazard}” ({segments})",
   comparePoint: "Điểm đã chọn",
   compareNoPoint: "Chưa có kết quả. Chọn một điểm trong mục “Bản đồ” để xem tại đây.",
+
+  drillTitle: "Bài tập so sánh 60 giây",
+  drillChoose: "Cả hai đều ghi “Cấp độ 4”. Hãy chọn mục để so sánh.",
+  drillKind: "Loại thông báo",
+  "drillArea_storm-surge-alert": "Phía bắc của một thành phố tưởng tượng",
+  "drillArea_evacuation-order": "Khu Hibari của một thị trấn tưởng tượng",
+  drillUnknown: "Không rõ",
+  drillNoCause: "Thông báo không ghi loại thiên tai. Nội dung này không được suy đoán.",
+  drillCaution:
+    "Cả hai đều là thông tin nghiêm trọng. Cảnh báo cấp độ 4 không có nghĩa là có thể chờ đến khi có chỉ thị sơ tán. Khi có thiên tai thật, hãy xem thông tin chính thức. Bài tập này không chỉ dẫn bạn phải làm gì.",
+  drillBoxes:
+    "Khung căn cứ dùng tọa độ cố định được định sẵn trong học liệu, không phải kết quả đọc của AI.",
+  drillMap: "Mở bản đồ nước dâng do bão",
+  drillMapNote: "Địa điểm trong thông báo là tưởng tượng và không có trên bản đồ này.",
 
   geminiTitle: "Thử đọc bằng Gemini (chỉ hình ảnh tổng hợp)",
   geminiButton: "Đọc bằng Gemini (hình ảnh tổng hợp, thử nghiệm)",

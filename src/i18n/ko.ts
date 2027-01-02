@@ -284,7 +284,7 @@ export const ko: Messages = {
   noticeName_unreadable: "전부 읽을 수 없음",
   noticeName_injection: "AI에 대한 명령 포함",
   posterIllegible: "읽을 수 없는 줄",
-  readButton: "모의 기능으로 읽기",
+  readButton: "읽기",
   readIdle: "이 안내문은 아직 읽지 않았습니다.",
   readLoading: "준비된 결과를 꺼내는 중…",
   readability_readable: "모든 줄에 미리 준비한 원문이 있습니다.",
@@ -318,6 +318,19 @@ export const ko: Messages = {
   compareMentioned: "‘{hazard}’에 관한 내용 있음({segments})",
   comparePoint: "선택한 지점",
   compareNoPoint: "결과가 없습니다. ‘지도 조회’에서 지점을 선택하면 여기에 표시됩니다.",
+
+  drillTitle: "60초 비교 연습",
+  drillChoose: "둘 다 ‘레벨 4’입니다. 비교할 항목을 고르세요.",
+  drillKind: "안내문의 종류",
+  "drillArea_storm-surge-alert": "가상 도시의 북부",
+  "drillArea_evacuation-order": "가상 마을의 히바리 지구",
+  drillUnknown: "알 수 없음",
+  drillNoCause: "재해의 종류가 적혀 있지 않습니다. 추측하지 않았습니다.",
+  drillCaution:
+    "둘 다 중대한 정보입니다. 레벨 4 경보는 피난 지시가 나올 때까지 기다려도 된다는 뜻이 아닙니다. 실제 재해 때는 공식 정보를 확인하세요. 이 연습은 어떤 행동을 해야 하는지 알려 주지 않습니다.",
+  drillBoxes: "근거를 표시한 틀은 교재에 정해 둔 고정 좌표입니다. AI가 읽은 결과가 아닙니다.",
+  drillMap: "폭풍 해일 지도 열기",
+  drillMapNote: "안내문의 지역은 가상이며 이 지도에 없습니다.",
 
   geminiTitle: "Gemini 읽기 시험(합성 이미지만)",
   geminiButton: "Gemini로 읽기(합성 이미지·시험)",

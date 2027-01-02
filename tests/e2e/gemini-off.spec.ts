@@ -1,5 +1,5 @@
 import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
-import { expect, openGuide, setLanguage, test } from "./support.ts";
+import { expect, modeLink, openGuide, setLanguage, test } from "./support.ts";
 
 test("without server settings there is only the mock, in every language", async ({ page }) => {
   await openGuide(page);
@@ -9,7 +9,11 @@ test("without server settings there is only the mock, in every language", async 
     await expect(page.getByTestId("read").getByText(MESSAGES[locale].mockBadge)).toBeVisible();
     await expect(page.getByTestId("gemini-trial")).toHaveCount(0);
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
+    await expect(modeLink(page, "gemini")).toHaveCount(0);
   }
+  await modeLink(page, "drill").click();
+  await expect(page.getByTestId("drill")).toBeVisible();
+  await expect(modeLink(page, "gemini")).toHaveCount(0);
 });
 
 test("without server settings the Gemini route answers 404", async ({ request }) => {

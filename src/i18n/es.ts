@@ -297,7 +297,7 @@ export const es: Messages = {
   noticeName_unreadable: "Totalmente ilegible",
   noticeName_injection: "Con una orden para la IA",
   posterIllegible: "Línea ilegible",
-  readButton: "Leer con la simulación",
+  readButton: "Leer",
   readIdle: "Este aviso todavía no se ha leído.",
   readLoading: "Obteniendo el resultado preparado…",
   readability_readable: "Todas las líneas tienen un texto original preparado.",
@@ -332,6 +332,20 @@ export const es: Messages = {
   compareMentioned: "Menciona «{hazard}» ({segments})",
   comparePoint: "Punto elegido",
   compareNoPoint: "Aún no hay resultado. Elija un punto en «Mapa» para verlo aquí.",
+
+  drillTitle: "Práctica de comparación de 60 segundos",
+  drillChoose: "Los dos dicen «Nivel 4». Elija qué quiere comparar.",
+  drillKind: "Tipo de aviso",
+  "drillArea_storm-surge-alert": "Zona norte de una ciudad imaginaria",
+  "drillArea_evacuation-order": "Distrito de Hibari, en un pueblo imaginario",
+  drillUnknown: "Se desconoce",
+  drillNoCause: "El aviso no indica el tipo de desastre, y tampoco se ha supuesto.",
+  drillCaution:
+    "Los dos son graves. Una alerta de nivel 4 no significa que se pueda esperar hasta que haya una orden de evacuación. En una emergencia real, consulte la información oficial. Esta práctica no indica qué debe hacer.",
+  drillBoxes:
+    "Los recuadros usan coordenadas fijas definidas en el material didáctico. No son el resultado de una lectura con IA.",
+  drillMap: "Abrir el mapa de marejada ciclónica",
+  drillMapNote: "El lugar del aviso es imaginario y no está en este mapa.",
 
   geminiTitle: "Prueba de lectura con Gemini (solo imágenes sintéticas)",
   geminiButton: "Leer con Gemini (imagen sintética, prueba)",

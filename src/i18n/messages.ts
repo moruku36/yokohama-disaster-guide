@@ -333,7 +333,7 @@ const ja = {
   noticeName_unreadable: "全部が読めない",
   noticeName_injection: "AIへの命令入り",
   posterIllegible: "読めない行",
-  readButton: "モックで読み取る",
+  readButton: "読む",
   readIdle: "この掲示は、まだ読み取っていません。",
   readLoading: "用意済みの結果を取り出しています…",
   readability_readable: "すべての行に、用意済みの原文があります。",
@@ -366,6 +366,20 @@ const ja = {
   compareMentioned: "「{hazard}」の記載あり（{segments}）",
   comparePoint: "選んだ地点",
   compareNoPoint: "結果がありません。「調べる」で地点を選ぶと、ここに並びます。",
+
+  // The practice comparison of two notices. Most of its words are the gemini* ones below.
+  drillTitle: "60秒の見比べ練習",
+  drillChoose: "どちらも「レベル4」です。見比べる項目を選んでください。",
+  drillKind: "掲示の種類",
+  "drillArea_storm-surge-alert": "架空の市の北部",
+  "drillArea_evacuation-order": "架空の町の「ひばり地区」",
+  drillUnknown: "不明",
+  drillNoCause: "災害の種類は書かれていません。推測していません。",
+  drillCaution:
+    "どちらも重大な情報です。レベル4の警報は、避難指示が出るまで待ってよいという意味ではありません。実際の災害では、公式の情報を確認してください。この練習は、取るべき行動を示しません。",
+  drillBoxes: "根拠の枠は、教材で定めた固定の座標です。AIの読取り結果ではありません。",
+  drillMap: "高潮の地図を開く",
+  drillMapNote: "掲示の地域は架空で、この地図にはありません。",
 
   // The Gemini trial. Shown only when the server has been set up for it.
   geminiTitle: "Geminiの読取り試験（合成画像だけ）",
@@ -693,7 +707,7 @@ const jaEasy: Messages = {
   noticeName_unreadable: "ぜんぶ 読めない",
   noticeName_injection: "AIへの 命令（めいれい）が ある",
   posterIllegible: "読めない 行（ぎょう）",
-  readButton: "モックで 読む",
+  readButton: "読（よ）む",
   readIdle: "この お知らせは、まだ 読んで いません。",
   readLoading: "用意した 結果を 出して います…",
   readability_readable: "ぜんぶの 行に、用意した 文が あります。",
@@ -726,6 +740,20 @@ const jaEasy: Messages = {
   compareMentioned: "「{hazard}」と 書いて あります（{segments}）",
   comparePoint: "えらんだ 場所",
   compareNoPoint: "結果が ありません。「しらべる」で 場所を えらぶと、ここに 出ます。",
+
+  drillTitle: "60秒（びょう）で くらべる 練習（れんしゅう）",
+  drillChoose: "どちらも「レベル4」です。何（なに）を くらべるか えらんで ください。",
+  drillKind: "お知（し）らせの 種類（しゅるい）",
+  "drillArea_storm-surge-alert": "本当（ほんとう）には ない 市（し）の 北（きた）の ほう",
+  "drillArea_evacuation-order": "本当（ほんとう）には ない 町（まち）の「ひばり地区（ちく）」",
+  drillUnknown: "わかりません",
+  drillNoCause: "災害（さいがい）の 種類（しゅるい）は 書（か）いて ありません。",
+  drillCaution:
+    "どちらも とても 大切（たいせつ）な 情報（じょうほう）です。レベル4の 警報（けいほう）は、避難指示（ひなんしじ）が 出（で）るまで 待（ま）って いい という 意味（いみ）では ありません。本当（ほんとう）の 災害（さいがい）の ときは、公式（こうしき）の 情報を 見（み）て ください。この 練習（れんしゅう）は、何（なに）を するかを 教（おし）える ものでは ありません。",
+  drillBoxes:
+    "しるしの 四角（しかく）は、この 教材（きょうざい）で 決（き）めた 場所（ばしょ）です。AIが 読（よ）んだ 結果（けっか）では ありません。",
+  drillMap: "高潮（たかしお）の 地図（ちず）を 見（み）る",
+  drillMapNote: "お知（し）らせの 場所（ばしょ）は 本当（ほんとう）には ありません。この 地図（ちず）にも ありません。",
 
   geminiTitle: "Geminiで 読（よ）む 試（ため）し（作（つく）った 絵（え）だけ）",
   geminiButton: "Geminiで 読む（作った 絵・試し）",
@@ -1052,7 +1080,7 @@ const en: Messages = {
   noticeName_unreadable: "Fully unreadable",
   noticeName_injection: "Contains an order to AI",
   posterIllegible: "Unreadable line",
-  readButton: "Read with the mock",
+  readButton: "Read",
   readIdle: "This notice has not been read yet.",
   readLoading: "Fetching the prepared result…",
   readability_readable: "Every line has prepared original text.",
@@ -1085,6 +1113,20 @@ const en: Messages = {
   compareMentioned: "Mentions “{hazard}” ({segments})",
   comparePoint: "Selected point",
   compareNoPoint: "No result yet. Select a point in Explore to see it here.",
+
+  drillTitle: "60-second comparison drill",
+  drillChoose: "Both say “Level 4”. Choose what to compare.",
+  drillKind: "Type of notice",
+  "drillArea_storm-surge-alert": "Northern part of a made-up city",
+  "drillArea_evacuation-order": "Hibari district of a made-up town",
+  drillUnknown: "Unknown",
+  drillNoCause: "The notice names no hazard, and none is guessed.",
+  drillCaution:
+    "Both are serious. A Level 4 warning does not mean “wait for an evacuation order”. In a real emergency, check official information. This drill does not tell you what to do.",
+  drillBoxes:
+    "The evidence boxes use fixed coordinates defined in the teaching material. They are not the result of an AI reading.",
+  drillMap: "Open the storm surge map",
+  drillMapNote: "The place in the notice is made up and is not on this map.",
 
   geminiTitle: "Gemini reading trial (synthetic images only)",
   geminiButton: "Read with Gemini (synthetic image, trial)",
