@@ -46,8 +46,9 @@ export const id: Messages = {
     "Gambar perkiraan yang ditumpangkan pada peta ilustrasi Small Yokohama yang sudah ada. Ini bukan peta resmi dan posisinya bisa bergeser.",
   miniatureLabel:
     "Peta ilustrasi yang dilihat miring dari atas, dari Stasiun Yokohama melalui Minato Mirai sampai Yamate, dengan skenario banjir Sungai Katabira di atasnya",
+  mapGestures: "Seret untuk menggeser. Perbesar atau perkecil dengan roda mouse atau dua jari.",
   miniatureHint:
-    "Seret gambar untuk menggeser. Perbesar dengan dua jari atau tombol. Tombol panah, +, −, dan 0 (tampilan awal) juga bisa dipakai. Titik tidak dapat dicek pada gambar ini.",
+    "Seret gambar untuk menggeser. Perbesar dengan roda mouse, dua jari, klik dua kali, atau tombol. Tombol panah, +, −, dan 0 (tampilan awal) juga bisa dipakai. Titik tidak dapat dicek pada gambar ini.",
   miniatureTitle: "Peta ilustrasi dengan perkiraan skenario banjir",
   miniatureGuide:
     "Wilayah resmi ditumpangkan pada gambar miring dengan menganggap semua tanah setinggi 0 m, jadi tinggi rendahnya tanah tidak tercermin. Gedung tinggi menjulang ke atas dalam gambar, sehingga warna pada dinding atau atap tidak menunjukkan seberapa dalam atau sampai lantai berapa gedung itu tergenang. Warna dibuat tembus pandang agar kota tetap terlihat, jadi sedikit berbeda dari legenda. Di luar gambar juga ada wilayah skenario.",

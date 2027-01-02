@@ -19,9 +19,11 @@ import {
   homeView,
   moveView,
   viewRect,
+  wheelZoomFactor,
   wholeView,
   zoomView,
 } from "../../src/miniature/view.ts";
+import type { Size, View } from "../../src/miniature/view.ts";
 
 const PUBLIC = path.resolve(import.meta.dirname, "../../public");
 const read = (file: string) => readFileSync(path.join(PUBLIC, file));
@@ -284,18 +286,80 @@ for (const [name, size] of Object.entries(FRAMES)) {
   });
 }
 
+/** The picture point under a point of the frame. */
+const placeAt = ({ x, y, scale }: View, size: Size, at: ImagePoint): ImagePoint => ({
+  x: x + (at.x - size.width / 2) * scale,
+  y: y + (at.y - size.height / 2) * scale,
+});
+const distance = (a: ImagePoint, b: ImagePoint) => Math.hypot(a.x - b.x, a.y - b.y);
+
 test("a pinch keeps the place under the fingers", () => {
   const size = FRAMES["360 px"];
   const view = homeView(size);
   const from = { x: 100, y: 120, spread: 50 };
   const to = { x: 140, y: 150, spread: 100 };
   const after = moveView(view, size, from, to);
-  const placeAt = ({ x, y, scale }: typeof view, grip: { x: number; y: number }) => [
-    x + (grip.x - size.width / 2) * scale,
-    y + (grip.y - size.height / 2) * scale,
-  ];
-  const [x0, y0] = placeAt(view, from);
-  const [x1, y1] = placeAt(after, to);
   assert.ok(Math.abs(after.scale - view.scale / 2) < 1e-9);
-  assert.ok(Math.abs(x0! - x1!) < 1e-6 && Math.abs(y0! - y1!) < 1e-6);
+  assert.ok(distance(placeAt(view, size, from), placeAt(after, size, to)) < 1e-6);
+});
+
+test("zooming at the cursor keeps the place under it, in and out again", () => {
+  const size = FRAMES.desktop;
+  const home = homeView(size);
+  for (const at of [
+    { x: 440, y: 275 },
+    { x: 120, y: 90 },
+    { x: 800, y: 500 },
+  ]) {
+    const near = zoomView(home, size, wheelZoomFactor(-100, 0, false), at);
+    assert.ok(near.scale < home.scale);
+    assert.ok(distance(placeAt(home, size, at), placeAt(near, size, at)) < 1e-6);
+    const back = zoomView(near, size, wheelZoomFactor(100, 0, false), at);
+    assert.ok(Math.abs(back.scale - home.scale) < 1e-9);
+    assert.ok(distance(back, home) < 1e-6);
+  }
+});
+
+test("zooming at the cursor stops at both limits without drifting", () => {
+  const size = FRAMES.desktop;
+  const at = { x: 120, y: 90 };
+  let view = homeView(size);
+  for (let turn = 0; turn < 50; turn += 1) {
+    view = zoomView(view, size, wheelZoomFactor(-1e9, 0, false), at);
+  }
+  assert.equal(view.scale, 1);
+  assert.ok(distance(placeAt(homeView(size), size, at), placeAt(view, size, at)) < 1e-6);
+
+  for (let turn = 0; turn < 50; turn += 1) {
+    view = zoomView(view, size, wheelZoomFactor(1e9, 0, false), at);
+  }
+  // At the widest the edges decide, so the whole picture is shown wherever the cursor is.
+  const whole = wholeView(size);
+  assert.equal(view.scale, whole.scale);
+  assert.ok(distance(view, whole) < 1e-6);
+});
+
+test("the wheel zooms by direction and distance, and odd values do nothing or stay bounded", () => {
+  // The values of WheelEvent.deltaMode.
+  const PIXEL = 0;
+  const LINE = 1;
+  const PAGE = 2;
+  assert.ok(wheelZoomFactor(-100, PIXEL, false) > 1, "up is closer");
+  assert.ok(wheelZoomFactor(100, PIXEL, false) < 1, "down is wider");
+  const thrice = wheelZoomFactor(-20, PIXEL, false) ** 3;
+  assert.ok(Math.abs(thrice - wheelZoomFactor(-60, PIXEL, false)) < 1e-9, "small steps add up");
+
+  // Three lines, a usual notch of the wheel, count like 120 pixels.
+  assert.equal(wheelZoomFactor(-3, LINE, false), wheelZoomFactor(-120, PIXEL, false));
+  assert.equal(wheelZoomFactor(-1, PAGE, false), 2);
+  // A trackpad pinch arrives in small steps.
+  assert.ok(wheelZoomFactor(-5, PIXEL, true) > wheelZoomFactor(-5, PIXEL, false));
+
+  for (const nothing of [0, -0, NaN, Infinity, -Infinity]) {
+    assert.equal(wheelZoomFactor(nothing, PIXEL, false), 1, String(nothing));
+  }
+  for (const mode of [PIXEL, LINE, PAGE, 9]) {
+    assert.equal(wheelZoomFactor(-Number.MAX_VALUE, mode, true), 2);
+    assert.equal(wheelZoomFactor(Number.MAX_VALUE, mode, true), 0.5);
+  }
 });

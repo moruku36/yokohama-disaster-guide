@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { loadRenderData } from "../client/render-data.ts";
 import { useExtraLayer } from "../client/use-extra-layer.ts";
 import type { ExtraHazard, MapHazard } from "../domain/map-hazard.ts";
@@ -12,7 +12,15 @@ import { projectFlood, projectQuarantine } from "../miniature/overlay.ts";
 import type { ClassLayer, FloodArea } from "../miniature/overlay.ts";
 import { TILES } from "../miniature/scene.ts";
 import type { ImagePoint, ImageRect } from "../miniature/scene.ts";
-import { gripOf, homeView, moveView, viewRect, wholeView, zoomView } from "../miniature/view.ts";
+import {
+  gripOf,
+  homeView,
+  moveView,
+  viewRect,
+  wheelZoomFactor,
+  wholeView,
+  zoomView,
+} from "../miniature/view.ts";
 import type { Size, View } from "../miniature/view.ts";
 import {
   DEPTH_COLORS,
@@ -42,6 +50,7 @@ type Props = {
  */
 export function MiniatureMap({ release, hazard, showLayer, onShowLayerChange, t }: Props) {
   const frameRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const pointersRef = useRef(new Map<number, ImagePoint>());
   const [size, setSize] = useState<Size | null>(null);
   /** Null until the reader moves the map, so the first view also fits after the frame resizes. */
@@ -56,6 +65,8 @@ export function MiniatureMap({ release, hazard, showLayer, onShowLayerChange, t 
     const frame = frameRef.current;
     if (!frame) return;
     const observer = new ResizeObserver(() => {
+      // A gesture does not continue in a frame that has been resized or hidden.
+      pointersRef.current.clear();
       const { clientWidth: width, clientHeight: height } = frame;
       // The frame has no size while another view is open.
       if (width > 0 && height > 0) setSize({ width, height });
@@ -95,27 +106,63 @@ export function MiniatureMap({ release, hazard, showLayer, onShowLayerChange, t 
   const isReady = status === "ready";
   const text = hazardText(hazard, t);
 
+  // React's own wheel listeners are passive, so they could not keep the page from scrolling as well.
+  const isDrawn = size !== null && !failure;
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || !size) return;
+    const onWheel = (event: WheelEvent) => {
+      // Chrome keeps sending a run of wheel events here after the cursor has left the map. Those
+      // cannot be cancelled: the page is scrolling, and may already have moved the map below it.
+      const { left, top, right, bottom } = svg.getBoundingClientRect();
+      const { clientX: x, clientY: y } = event;
+      if (x < left || x >= right || y < top || y >= bottom || !event.cancelable) return;
+      // Also at the closest and the widest view, where the page would otherwise start to move.
+      event.preventDefault();
+      const factor = wheelZoomFactor(event.deltaY, event.deltaMode, event.ctrlKey);
+      if (factor === 1) return;
+      const at = positionInFrame(event, svg);
+      setMovedView((current) => zoomView(current ?? homeView(size), size, factor, at));
+    };
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onWheel);
+  }, [size, isDrawn]);
+
   function change(update: (view: View, size: Size) => View) {
     if (size) setMovedView((current) => update(current ?? homeView(size), size));
   }
 
   function onPointerDown(event: PointerEvent<SVGSVGElement>) {
     if (event.button !== 0) return;
+    // The first pointer of a new gesture: any other is left over from one whose end was never seen.
+    if (event.isPrimary) pointersRef.current.clear();
     event.currentTarget.setPointerCapture(event.pointerId);
-    pointersRef.current.set(event.pointerId, positionInFrame(event));
+    pointersRef.current.set(event.pointerId, positionInFrame(event, event.currentTarget));
   }
 
   function onPointerMove(event: PointerEvent<SVGSVGElement>) {
     const pointers = pointersRef.current;
     if (!pointers.has(event.pointerId)) return;
+    // Released, or the map hidden, without an event that said so. Going on would make a jump.
+    const isPressed = (event.buttons & 1) === 1;
+    if (!isPressed || !frameRef.current?.clientWidth) {
+      pointers.clear();
+      return;
+    }
     const from = gripOf([...pointers.values()]);
-    pointers.set(event.pointerId, positionInFrame(event));
+    pointers.set(event.pointerId, positionInFrame(event, event.currentTarget));
     const to = gripOf([...pointers.values()]);
     change((view, frame) => moveView(view, frame, from, to));
   }
 
+  /** Up, cancelled, or capture lost. The fingers that remain carry on from where they are. */
   function onPointerEnd(event: PointerEvent<SVGSVGElement>) {
     pointersRef.current.delete(event.pointerId);
+  }
+
+  function onDoubleClick(event: MouseEvent<SVGSVGElement>) {
+    const at = positionInFrame(event, event.currentTarget);
+    change((view, frame) => zoomView(view, frame, ZOOM_STEP, at));
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -170,6 +217,7 @@ export function MiniatureMap({ release, hazard, showLayer, onShowLayerChange, t 
       >
         {size && view && !failure && (
           <svg
+            ref={svgRef}
             className="miniature"
             viewBox={toViewBox(viewRect(view, size))}
             role="img"
@@ -180,6 +228,8 @@ export function MiniatureMap({ release, hazard, showLayer, onShowLayerChange, t 
             onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd}
             onPointerCancel={onPointerEnd}
+            onLostPointerCapture={onPointerEnd}
+            onDoubleClick={onDoubleClick}
             onKeyDown={onKeyDown}
           >
             <Hatch scale={view.scale} />
@@ -250,6 +300,7 @@ export function MiniatureMap({ release, hazard, showLayer, onShowLayerChange, t 
           </>
         )}
       </div>
+      {!failure && <p className="map-hint">{t.mapGestures}</p>}
     </div>
   );
 }
@@ -360,9 +411,12 @@ function Hatch({ scale }: { scale: number }) {
   );
 }
 
-function positionInFrame(event: PointerEvent<SVGSVGElement>): ImagePoint {
-  const { left, top } = event.currentTarget.getBoundingClientRect();
-  return { x: event.clientX - left, y: event.clientY - top };
+function positionInFrame(
+  { clientX, clientY }: { clientX: number; clientY: number },
+  svg: SVGSVGElement,
+): ImagePoint {
+  const { left, top } = svg.getBoundingClientRect();
+  return { x: clientX - left, y: clientY - top };
 }
 
 function toViewBox({ x, y, width, height }: ImageRect): string {

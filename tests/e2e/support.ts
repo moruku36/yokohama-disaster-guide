@@ -111,6 +111,53 @@ export async function expectMapStatus(page: Page, status: string): Promise<void>
   });
 }
 
+type Point = { x: number; y: number };
+
+/** The part of the picture that the illustration shows, in picture pixels. */
+export async function shownPart(page: Page) {
+  const viewBox = await page.getByTestId("miniature").getAttribute("viewBox");
+  const [x, y, width, height] = viewBox!.split(" ").map(Number) as [number, number, number, number];
+  return { x, y, width, height };
+}
+
+/** The picture point that the illustration shows at a point of the screen. */
+export async function pictureAt(page: Page, at: Point): Promise<Point> {
+  const part = await shownPart(page);
+  const box = (await page.getByTestId("miniature").boundingBox())!;
+  return {
+    x: part.x + ((at.x - box.x) / box.width) * part.width,
+    y: part.y + ((at.y - box.y) / box.height) * part.height,
+  };
+}
+
+/** Where MapLibre has drawn two ward names: `x` and `y` follow a move, and `spread` a zoom. */
+export async function drawnWards(page: Page) {
+  const [first, second] = await page.locator(".ward-label").evaluateAll((labels) =>
+    labels.slice(0, 2).map((label) => {
+      const { left, top, width, height } = label.getBoundingClientRect();
+      return { x: left + width / 2, y: top + height / 2 };
+    }),
+  );
+  return { ...first!, spread: Math.hypot(first!.x - second!.x, first!.y - second!.y) };
+}
+
+/** The same, once the flat map has come to rest. */
+export async function settledWards(page: Page) {
+  await expect(page.locator(".ward-label").nth(1)).toBeAttached();
+  let last = "";
+  await expect
+    .poll(
+      async () => {
+        const previous = last;
+        last = JSON.stringify(await drawnWards(page));
+        return last === previous;
+      },
+      { intervals: [400] },
+    )
+    .toBe(true);
+  return drawnWards(page);
+}
+
 export function floodCard(page: Page) {
   return page.locator('article[data-hazard="flood"]');
 }

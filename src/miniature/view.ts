@@ -48,9 +48,28 @@ export function moveView(view: View, size: Size, from: Grip, to: Grip): View {
   );
 }
 
-export function zoomView(view: View, size: Size, factor: number): View {
-  const centre = { x: size.width / 2, y: size.height / 2 };
-  return moveView(view, size, { ...centre, spread: 1 }, { ...centre, spread: factor });
+/** Zooms around `at`, a point in the frame. The buttons and the keyboard use its centre. */
+export function zoomView(
+  view: View,
+  size: Size,
+  factor: number,
+  at: ImagePoint = { x: size.width / 2, y: size.height / 2 },
+): View {
+  return moveView(view, size, { ...at, spread: 1 }, { ...at, spread: factor });
+}
+
+/** CSS pixels per unit of `WheelEvent.deltaMode`: pixels, lines, and pages. */
+const WHEEL_UNIT_PX = [1, 40, 300];
+/** Scrolling this far doubles the zoom. One event never counts for more, however large it is. */
+const WHEEL_DOUBLE_PX = 300;
+/** Browsers report a trackpad pinch as a wheel with Ctrl held, in much smaller steps. */
+const WHEEL_PINCH_GAIN = 3;
+
+/** The zoom factor of one wheel event: above 1 for scrolling up, and 1 when there is nothing to do. */
+export function wheelZoomFactor(deltaY: number, deltaMode: number, isPinch: boolean): number {
+  if (!Number.isFinite(deltaY)) return 1;
+  const scrolled = deltaY * (WHEEL_UNIT_PX[deltaMode] ?? 1) * (isPinch ? WHEEL_PINCH_GAIN : 1);
+  return 2 ** (-clamp(scrolled, -WHEEL_DOUBLE_PX, WHEEL_DOUBLE_PX) / WHEEL_DOUBLE_PX);
 }
 
 export function gripOf(points: readonly ImagePoint[]): Grip {
