@@ -323,6 +323,7 @@ export const zhHans: Messages = {
   geminiError_server:
     "无法确认响应的来源或读取内容，因此没有显示结果。如果请求已经发出，仍可能产生费用。",
   geminiError_invalid_input: "请求未被接受，没有向Gemini发送任何内容。请检查访问码。",
+  geminiError_budget: "无法确认预算是否充足，因此没有向Gemini发送任何内容。",
   geminiExpected: "事先准备的答案",
   geminiRead: "Gemini的读取结果",
   geminiField_headline: "标题",

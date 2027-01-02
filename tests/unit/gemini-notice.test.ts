@@ -26,6 +26,12 @@ import {
   isSyntheticPng,
   loadSyntheticImage,
 } from "../../src/server/synthetic-image.ts";
+import {
+  SETTINGS_REPLY,
+  budgetCheckWith,
+  evidenceFor,
+  signEvidence,
+} from "../support/budget-evidence.ts";
 
 // Nothing here goes online: every call receives a transport that only records and replies.
 
@@ -97,10 +103,16 @@ function post({ headers = {}, body = JSON.stringify(surge) }: PostOptions = {}):
   });
 }
 
+/** Signed synthetic evidence made from the given reply of the project settings API. */
+const budgetFrom = (reply: unknown) =>
+  budgetCheckWith(async () => signEvidence(evidenceFor(ENV.AI_GATEWAY_API_KEY, reply)));
+const budgetUnread = { checkBudget: () => assert.fail("the budget must not be looked up") };
+
 const handle = (request: Request, deps: Partial<GeminiDeps>) =>
   handleNoticeGeminiRequest(request, {
     config,
     loadImage: async () => png(),
+    checkBudget: budgetFrom(SETTINGS_REPLY),
     fetchImpl: () => assert.fail("the gateway must not be called"),
     ...deps,
   });
@@ -131,6 +143,7 @@ test("without settings the route answers 404 and sends nothing", async () => {
   const response = await handle(post(), {
     config: null,
     loadImage: () => assert.fail("no image is read"),
+    ...budgetUnread,
   });
   assert.equal(response.status, 404);
   assert.equal(((await response.json()) as ErrorBody).error.code, "NOT_CONFIGURED");
@@ -167,11 +180,41 @@ const refusals: [string, PostOptions, number, string][] = [
 ];
 for (const [name, options, status, expected] of refusals) {
   test(`refuses before the gateway is called: ${name}`, async () => {
-    const response = await handle(post(options), {});
+    const response = await handle(post(options), budgetUnread);
     assert.equal(response.status, status);
     assert.equal(((await response.json()) as ErrorBody).error.code, expected);
   });
 }
+
+const noBudget: [string, GeminiDeps["checkBudget"], string][] = [
+  ["no settings", budgetCheckWith(async () => "", {}), "not_set_up"],
+  ["failed lookup", budgetCheckWith(() => Promise.reject(new Error("x"))), "unreadable"],
+  ["lookup that hangs", budgetCheckWith(() => new Promise(() => {})), "unreadable"],
+  ["unsigned evidence", budgetCheckWith(async () => '{"spendMicroJpy":0}'), "not_signed"],
+  ["unknown spend", budgetFrom({ ...SETTINGS_REPLY, spendMicroJpy: null }), "unconfirmed"],
+  ["no cap", budgetFrom({ ...SETTINGS_REPLY, maxBudgetMicroJpy: null }), "unconfirmed"],
+  ["spent", budgetFrom({ ...SETTINGS_REPLY, spendMicroJpy: 50_000_000 }), "too_little_left"],
+];
+for (const [name, checkBudget, reason] of noBudget) {
+  test(`without proof of enough budget nothing is sent: ${name}`, async () => {
+    const { calls, fetchImpl } = transport(() => gatewayReply(answerText("storm-surge-alert")));
+    const response = await handle(post(), { checkBudget, fetchImpl });
+    assert.equal(response.status, 503);
+    const { error } = (await response.json()) as ErrorBody;
+    assert.deepEqual([error.code, error.reason], ["BUDGET_NOT_CONFIRMED", reason]);
+    assert.equal(calls.length, 0);
+  });
+}
+
+test("a confirmed zero or positive spend with room left lets one request through", async () => {
+  for (const spendMicroJpy of [0, 1_164_100]) {
+    const { calls, fetchImpl } = transport(() => gatewayReply(answerText("storm-surge-alert")));
+    const checkBudget = budgetFrom({ ...SETTINGS_REPLY, spendMicroJpy });
+    const response = await handle(post(), { checkBudget, fetchImpl });
+    assert.equal(response.status, 200);
+    assert.equal(calls.length, 1);
+  }
+});
 
 test("a missing or unusable image stops the request", async () => {
   const missing = await handle(post(), { loadImage: () => Promise.reject(new Error("ENOENT")) });
@@ -491,6 +534,16 @@ test("the browser accepts only a proved reading of the image it asked for", asyn
     const state = await readGeminiReply(Response.json(body, { status }), surge);
     assert.deepEqual(state, { kind: "error", query: surge, code: expected });
   }
+  for (const [code, expected] of [
+    ["BUDGET_NOT_CONFIRMED", "budget"],
+    ["IMAGE_UNAVAILABLE", "server"],
+  ] as const) {
+    const refused = Response.json({ error: { code } }, { status: 503 });
+    const state = await readGeminiReply(refused, surge);
+    assert.deepEqual(state, { kind: "error", query: surge, code: expected });
+  }
+  const notJson = await readGeminiReply(new Response("<html>", { status: 503 }), surge);
+  assert.deepEqual(notJson, { kind: "error", query: surge, code: "server" });
 });
 
 test("each drawing says that it is imaginary and carries its prepared answer", async () => {

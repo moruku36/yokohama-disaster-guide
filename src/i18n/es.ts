@@ -372,6 +372,8 @@ export const es: Messages = {
     "No se ha podido confirmar el origen o el contenido de la respuesta, por lo que no se muestra ningún resultado. Si la solicitud ya se había enviado, puede tener un coste.",
   geminiError_invalid_input:
     "La solicitud no se ha aceptado y no se ha enviado nada a Gemini. Revise el código de acceso.",
+  geminiError_budget:
+    "No se ha podido confirmar que quede presupuesto suficiente, por lo que no se ha enviado nada a Gemini.",
   geminiExpected: "Respuesta preparada",
   geminiRead: "Lectura de Gemini",
   geminiField_headline: "Titular",
