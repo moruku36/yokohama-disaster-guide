@@ -47,8 +47,9 @@ export const es: Messages = {
     "Superposición aproximada sobre la ilustración ya existente de Small Yokohama. No es un mapa oficial y las posiciones pueden estar desplazadas.",
   miniatureLabel:
     "Mapa ilustrado visto en diagonal desde arriba, desde la estación de Yokohama hasta Yamate pasando por Minato Mirai, con el escenario de inundación del río Katabira superpuesto",
+  mapGestures: "Arrastre para mover. Amplíe o reduzca con la rueda del ratón o con dos dedos.",
   miniatureHint:
-    "Arrastre la imagen para moverla. Amplíe con dos dedos o con los botones. También funcionan las flechas del teclado, +, − y 0 (vista inicial). En esta imagen no se puede consultar un punto.",
+    "Arrastre la imagen para moverla. Amplíe con la rueda del ratón, con dos dedos, con doble clic o con los botones. También funcionan las flechas del teclado, +, − y 0 (vista inicial). En esta imagen no se puede consultar un punto.",
   miniatureTitle: "Mapa ilustrado con el escenario de inundación aproximado",
   miniatureGuide:
     "Las zonas oficiales se han colocado sobre la imagen en diagonal como si todo el suelo estuviera a 0 m, así que no se refleja la altura real del terreno. Los edificios altos se extienden hacia arriba en la imagen; por eso, el color sobre una pared o un tejado no indica la profundidad ni el piso hasta el que se inundaría ese edificio. Los colores son translúcidos para dejar ver la ciudad y se ven algo distintos de la leyenda. También hay zonas del escenario fuera de la imagen.",

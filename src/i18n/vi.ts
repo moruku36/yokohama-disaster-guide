@@ -46,8 +46,9 @@ export const vi: Messages = {
     "Hình gần đúng được chồng lên bản đồ minh họa Small Yokohama có sẵn. Không phải bản đồ chính thức và vị trí có sai lệch.",
   miniatureLabel:
     "Bản đồ minh họa nhìn chéo từ trên cao, từ ga Yokohama qua Minato Mirai đến Yamate, có chồng kịch bản lũ của sông Katabira",
+  mapGestures: "Kéo để di chuyển. Phóng to, thu nhỏ bằng con lăn chuột hoặc hai ngón tay.",
   miniatureHint:
-    "Kéo hình để di chuyển, dùng hai ngón tay hoặc các nút để phóng to. Cũng có thể dùng phím mũi tên, +, −, 0 (phạm vi ban đầu). Không thể tra cứu địa điểm trên hình này.",
+    "Kéo hình để di chuyển, dùng con lăn chuột, hai ngón tay, nhấp đúp hoặc các nút để phóng to. Cũng có thể dùng phím mũi tên, +, −, 0 (phạm vi ban đầu). Không thể tra cứu địa điểm trên hình này.",
   miniatureTitle: "Bản đồ minh họa và kịch bản lũ gần đúng",
   miniatureGuide:
     "Các khu vực chính thức được chồng lên hình nhìn chéo với giả định mọi mặt đất đều cao 0 m, nên không phản ánh độ cao thật. Nhà cao tầng vươn lên trong hình, vì vậy màu nằm trên tường hay mái không cho biết tòa nhà đó ngập sâu bao nhiêu hoặc đến tầng nào. Màu được làm trong để thấy đường phố nên hơi khác với chú giải. Bên ngoài hình cũng có khu vực trong kịch bản.",

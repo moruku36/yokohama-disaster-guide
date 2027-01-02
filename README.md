@@ -39,6 +39,7 @@ It is an entry for **Build the Future with the Gemini API** (Google DeepMind × 
 
 The first map is the illustration from [Small Yokohama](https://github.com/moruku36/small-yokohama), which the owner published earlier. The official flood scenario is drawn over it.
 
+- **Move and zoom directly on the map.** Drag to move it. Zoom with the mouse wheel or two fingers; the buttons still work. On the illustration, a double-click also zooms in, and the arrow keys, `+`, `-`, and `0` work once it is selected. To scroll the page, point outside the map.
 - **Darker blue means deeper water.** The switch above the map shows or hides the flood layer. It does not show water rising over time.
 - **Grey hatching means the source data cannot be verified there.** No colour does not mean a place will stay dry.
 - **Positions on the illustration are approximate.** The overlay treats all ground as 0 m high. Colour over a building does not show how deep that building would flood.
@@ -118,6 +119,8 @@ Settings, checks, and open questions are in the [Gemini trial notes](docs/gemini
 Latest local checks for the simplified Read view (2027-01-02 JST): typecheck and build passed; 296 unit, 34 targeted browser and 5 protected-route tests passed (335 total). The initial Read controls fell from 15 to 3 at 1280, 360 and 320 px; all 12 locales and both modes fit each width. Browser tests used no real Gemini API. One prior real-Gemini test is reported separately below.
 
 Budget-guard local checks: typecheck and build passed; 339 unit and 8 targeted browser tests passed. Seven additional built-route cases with an intercepted fake gateway confirmed five refusals and two expected synthetic sends; no real external requests. The monitor and the dedicated key are not connected.
+
+Map gesture local checks: 342 unit and 49 targeted Chrome browser cases passed (two initially failed and were corrected and rerun); typecheck and build passed. Pointer, wheel and CDP touch input were exercised, including map boundaries and no unintended lookup. Physical Safari/Firefox devices have not been verified.
 
 | Feature | Status |
 |---|---|

@@ -276,6 +276,7 @@ export function HazardMap({
           </>
         )}
       </div>
+      {loaded && <p className="map-hint">{t.mapGestures}</p>}
       <div className="map-actions">
         {loaded && (
           <button type="button" onClick={checkCenter}>

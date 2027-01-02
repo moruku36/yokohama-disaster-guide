@@ -47,8 +47,9 @@ export const fil: Messages = {
     "Tinatayang larawang ipinatong sa dati nang nakaguhit na mapa ng Small Yokohama. Hindi ito opisyal na mapa at maaaring may paglihis ang posisyon.",
   miniatureLabel:
     "Nakaguhit na mapang tanaw nang pahilis mula sa itaas, mula Estasyon ng Yokohama, dumaraan sa Minato Mirai, hanggang Yamate, na pinatungan ng senaryo ng baha ng Ilog Katabira",
+  mapGestures: "I-drag para igalaw. Mag-zoom gamit ang mouse wheel o dalawang daliri.",
   miniatureHint:
-    "I-drag ang larawan para igalaw. Palakihin gamit ang dalawang daliri o ang mga button. Gumagana rin ang mga arrow key, +, −, at 0 (unang tanawin). Hindi matitingnan ang isang lugar sa larawang ito.",
+    "I-drag ang larawan para igalaw. Palakihin gamit ang mouse wheel, dalawang daliri, double-click, o ang mga button. Gumagana rin ang mga arrow key, +, −, at 0 (unang tanawin). Hindi matitingnan ang isang lugar sa larawang ito.",
   miniatureTitle: "Nakaguhit na mapa at tinatayang senaryo ng baha",
   miniatureGuide:
     "Ipinatong ang mga opisyal na sona sa larawang pahilis na parang 0 m ang taas ng lahat ng lupa, kaya hindi kasama ang tunay na taas ng lupa. Pataas ang matataas na gusali sa larawan, kaya ang kulay sa pader o bubong ay hindi nagpapakita kung gaano kalalim o hanggang aling palapag babahain ang gusali. Naaaninag ang mga kulay para makita ang lungsod, kaya medyo iba ang hitsura sa talaan ng kulay. Mayroon ding mga sona ng senaryo sa labas ng larawan.",

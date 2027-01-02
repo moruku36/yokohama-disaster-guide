@@ -102,8 +102,9 @@ const ja = {
     "既存のSmall Yokohamaのイラスト地図に重ねた概略です。公式の図ではなく、位置にずれがあります。",
   miniatureLabel:
     "横浜駅からみなとみらい、山手までを斜め上から描いたイラスト地図。帷子川の洪水の想定を重ねている",
+  mapGestures: "ドラッグで移動・ホイールか2本指で拡大縮小",
   miniatureHint:
-    "絵をドラッグすると動き、2本の指かボタンで拡大できます。矢印キー、＋、−、0（最初の範囲）も使えます。この絵では地点を調べられません。",
+    "絵をドラッグすると動き、ホイール、2本の指、ダブルクリック、ボタンで拡大できます。矢印キー、＋、−、0（最初の範囲）も使えます。この絵では地点を調べられません。",
   miniatureTitle: "イラスト地図＋洪水想定の概略図",
   miniatureGuide:
     "公式の区域を、地面の高さをすべて0mとみなして斜め上からの絵に重ねました。土地の高低は反映していません。高い建物は絵の中で上に伸びるため、色が壁や屋根に重なっても、その建物が浸水する深さや階を示すものではありません。色は街が見えるように透かしているので、凡例と少し違って見えます。絵の外にも想定区域があります。",
@@ -475,8 +476,10 @@ const jaEasy: Messages = {
     "前（まえ）から ある Small Yokohamaの 絵の 地図に、洪水の 想定を 重（かさ）ねました。だいたいの 図です。公式（こうしき）の 図では ありません。場所は 少（すこ）し ずれます。",
   miniatureLabel:
     "横浜駅（よこはまえき）、みなとみらい、山手（やまて）を ななめ上（うえ）から 見た 絵の 地図。帷子川の 洪水の 想定を 重ねて います",
+  mapGestures:
+    "ゆびや マウスで 引（ひ）っぱると 動（うご）きます。ホイール か 2本（ほん）の ゆびで 大きさを かえます。",
   miniatureHint:
-    "絵を ゆびや マウスで おして 動（うご）かします。2本（ほん）の ゆび か ボタンで 大きく できます。矢印（やじるし）キー、＋、−、0も 使（つか）えます。この 絵では 場所を しらべられません。",
+    "絵を ゆびや マウスで おして 動（うご）かします。ホイール、2本（ほん）の ゆび、ダブルクリック、ボタンで 大きく できます。矢印（やじるし）キー、＋、−、0も 使（つか）えます。この 絵では 場所を しらべられません。",
   miniatureTitle: "絵の 地図 と 洪水の 想定（だいたいの 図）",
   miniatureGuide:
     "土地（とち）の 高（たか）さを ぜんぶ 0mと 考（かんが）えて、公式の 区域（くいき）を 絵に 重ねました。本当（ほんとう）の 土地の 高さは 入（はい）って いません。色が 建物（たてもの）の 上に 見えても、その 建物の どこまで 水が 来るかを 示（しめ）す ものでは ありません。町（まち）が 見えるように、色を うすく して います。絵の 外（そと）にも 想定の 区域が あります。",
@@ -848,8 +851,9 @@ const en: Messages = {
     "An approximate overlay on the existing Small Yokohama illustration. Not an official map; positions can be off.",
   miniatureLabel:
     "Illustrated map seen from above at an angle, from Yokohama Station through Minato Mirai to Yamate, with the Katabira River flood scenario drawn over it",
+  mapGestures: "Drag to move. Zoom with the mouse wheel or two fingers.",
   miniatureHint:
-    "Drag the picture to move it. Zoom with two fingers or the buttons. The arrow keys, +, −, and 0 (first view) also work. You cannot check a point on this picture.",
+    "Drag the picture to move it. Zoom with the mouse wheel, two fingers, a double-click, or the buttons. The arrow keys, +, −, and 0 (first view) also work. You cannot check a point on this picture.",
   miniatureTitle: "Illustrated map with an approximate flood scenario",
   miniatureGuide:
     "The official areas are laid over the angled picture as if all ground were at 0 m, so real ground height is not included. Tall buildings reach upward in the picture, so colour over a wall or roof does not show how deep, or up to which floor, that building would flood. The colours are see-through and look slightly different from the legend. There are also scenario areas outside the picture.",
