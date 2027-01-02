@@ -10,11 +10,11 @@ A web app for learning about Yokohama's disaster risks before an emergency, in t
 
 ## Try it in 60 seconds
 
-1. Open the [English demo](https://yokohama-disaster-guide.vercel.app/?lang=en) and select **Start the 60-second drill**.
-2. Compare two fictional Level 4 notices. Select a question to highlight the original Japanese evidence; notice the missing timestamp.
-3. Select **Open the storm surge map** to explore the same hazard type in the miniature city (not the fictional location).
+1. Open the [English demo](https://yokohama-disaster-guide.vercel.app/?lang=en) and select **60-second comparison drill**.
+2. Compare two fictional Level 4 notices. The issuer is marked first. Choose **Time** from the list to see that one timestamp is cut off and stays unknown.
+3. Choose **Type of hazard**, then **Open the storm surge map**, to explore the same hazard type in the miniature city (not the fictional location).
 
-![English practice drill highlighting the cropped timestamp and the readable time](docs/images/current/drill-en.png)
+![English comparison drill: one selector highlights the cropped and readable times](docs/images/current/drill-en.png)
 
 [Mobile storm surge view](docs/images/current/drill-surge-mobile.png) · 12 interface languages · 4 hazard maps · educational prototype.
 
@@ -75,19 +75,23 @@ Choose flood, tsunami, or landslide to see a three-step explanation and a link t
 
 ![Read screen in English: a synthetic Japanese notice beside its original text, English translation, and evidence cards, with a badge saying MOCK and Gemini API not connected](docs/images/current/notice-en.png)
 
-Choose one of seven imaginary notices to see its original Japanese, a translation in the selected language, and cards that quote the lines they are based on. The original stays the same in every language. **No image is recognised.** The app returns text prepared in advance for each notice, and you cannot upload a photo.
+[Japanese mobile Read view](docs/images/current/read-ja-mobile.png) · 3 visible controls before reading instead of 15.
+
+Choose one of seven imaginary notices from the list and press "Read" to see its original Japanese, a translation in the selected language, and cards that quote the lines they are based on. In Japanese, lines that only repeat the notice stay folded until you press a card. The original stays the same in every language. **No image is recognised.** The app returns text prepared in advance for each notice, and you cannot upload a photo.
 
 The Explore result also has a "Try an explanation (mock)" button. It restates the map result in fixed sentences. Both features are labelled MOCK on screen.
 
-#### 60-second drill (in English, mock)
+#### 60-second comparison drill (mock)
 
-**To start in English, open `/?lang=en`** (locally <http://127.0.0.1:3000/?lang=en>) and press "Start the 60-second drill". The plain address still opens in Japanese. The drill is also in the Read view for every language, but its text is in English only. The English entry is available at the public demo link above.
+The drill is a separate mode of the Read view. A button below the notice opens it, and a button at the top leads back. The two are never shown together, and each keeps its state. **To start in English, open `/?lang=en`** (locally <http://127.0.0.1:3000/?lang=en>) and press "60-second comparison drill". The plain address still opens in Japanese.
 
-The drill compares two imaginary notices that both say Level 4: a storm surge danger warning from the weather agency and an evacuation order from a town. Press a question, such as "Who issued it?", to mark the printed words on both images.
+**The drill follows the selected language, in all twelve languages.** Only the words quoted from the notices stay in Japanese. The translations are fixed text and have not been reviewed by experts.
 
-- **Nothing in the drill is read by AI.** The answers are fixed, and the evidence boxes use fixed coordinates from the source artwork. It sends nothing to Gemini, and its result is never mixed with the Gemini trial below.
-- **What is not printed stays unknown.** The cut-off time and the missing cause of the evacuation order are shown as null, not guessed.
-- **Only a button opens the storm surge map.** The places in the notices are imaginary and are not on the map. The evacuation order names no hazard, so it leads to no map.
+It compares two imaginary notices that both say Level 4: a storm surge danger warning from the weather agency and an evacuation order from a town. Choose what to compare from one list, such as the issuer or the time, to mark the printed words on both images.
+
+- **Nothing in the drill is read by AI.** The answers are fixed, and the evidence boxes use fixed coordinates defined in the teaching material. It sends nothing to Gemini, and its result is never mixed with the Gemini trial below.
+- **What is not printed stays unknown.** The cut-off time and the missing cause of the evacuation order are shown as "Unknown" in the selected language, not guessed.
+- **Only a button opens the storm surge map.** It appears beside the storm surge notice when you compare the type of hazard. The places in the notices are imaginary and are not on the map. The evacuation order names no hazard, so it leads to no map.
 - **It is for learning only.** It does not show current warnings, shelters, or whether a place is in danger, and it does not tell anyone what to do.
 
 #### Gemini reading trial (off by default, not in the public demo)
@@ -99,7 +103,7 @@ The code to have Gemini read an image through LOLIPOP! AI Gateway is ready. **On
 The image-reading trial matched all eight fields of one synthetic notice, including the issuing agency, restricted target area, and cropped timestamp. The gateway verified the requested and served Hydrogen model, Vertex provider, and zero fallbacks. It is not evidence of accuracy for other images.
 
 - **Only two imaginary images drawn for this app can be sent.** Photos, text, and locations cannot.
-- **It appears only when three environment variables are set on the server:** `YDG_GEMINI_ENABLED`, `AI_GATEWAY_API_KEY`, and `YDG_GEMINI_ACCESS_CODE`. Without them, you see only the mock, as before.
+- **It appears only when three environment variables are set on the server:** `YDG_GEMINI_ENABLED`, `AI_GATEWAY_API_KEY`, and `YDG_GEMINI_ACCESS_CODE`. It is then a third mode of the Read view with its own button. Without them, neither the button nor the panel exists.
 - **Each press of the button, with the access code, sends one request.** Nothing is retried automatically. A failed request can still cost money.
 - **A result is shown only if the response headers prove the model and provider, and every field matches the prepared answer.** Otherwise the screen says "Not confirmed / not connected".
 
@@ -110,7 +114,7 @@ Settings, checks, and open questions are in the [Gemini trial notes](docs/gemini
 
 ## What works now
 
-Latest local checks for the drill release (2027-01-02 JST): typecheck and build passed; 294 unit, 32 targeted browser and 5 protected-route tests passed (331 total). Browser tests used no real Gemini API. One prior real-Gemini test is reported separately below.
+Latest local checks for the simplified Read view (2027-01-02 JST): typecheck and build passed; 296 unit, 34 targeted browser and 5 protected-route tests passed (335 total). The initial Read controls fell from 15 to 3 at 1280, 360 and 320 px; all 12 locales and both modes fit each width. Browser tests used no real Gemini API. One prior real-Gemini test is reported separately below.
 
 | Feature | Status |
 |---|---|
@@ -124,7 +128,7 @@ Latest local checks for the drill release (2027-01-02 JST): typecheck and build 
 | Other rivers, inland flooding, earthquakes | Not included |
 | Evacuation sites and routes, live warnings or site status | Not included |
 | Reading of Japanese notices | Mock only: seven synthetic notices with fixed answers |
-| 60-second drill with two imaginary notices | Public mock, English only; fixed source evidence and explicit map link |
+| 60-second drill with two imaginary notices | Mock with fixed source evidence and explicit map link. Available in twelve interface languages |
 | Explanations of a map result | Mock only: fixed sentences chosen from the lookup result |
 | Gemini calls through the gateway | Code written for two imaginary images only. Off by default; one real local synthetic-image call passed; not in the public demo |
 | Photo upload | Not included |

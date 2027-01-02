@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import type { NoticeId } from "../../src/domain/notice.ts";
 import { manifestSchema } from "../../src/domain/release.ts";
 import { HTML_LANG } from "../../src/i18n/messages.ts";
 import type { Locale } from "../../src/i18n/messages.ts";
@@ -48,6 +49,21 @@ export async function expectNoSidewaysScroll(page: Page, label: string): Promise
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow, label).toBeLessThanOrEqual(0);
+}
+
+/** One native list holds every practice notice, and one button reads the chosen one. */
+export async function chooseNotice(page: Page, fixtureId: NoticeId): Promise<void> {
+  await page.getByTestId("notice-choice").selectOption(fixtureId);
+  await expect(page.getByTestId("notice-choice")).toHaveValue(fixtureId);
+}
+
+export function readButton(page: Page) {
+  return page.getByTestId("read-button");
+}
+
+/** The link from the shown mode of the Read view to another one. */
+export function modeLink(page: Page, mode: "notice" | "drill" | "gemini") {
+  return page.locator(`[data-read-mode="${mode}"]`);
 }
 
 /** The illustration comes first. Tests of the flat map and its lookup open it as a reader does. */

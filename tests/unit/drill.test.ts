@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { geminiFixtureIdSchema } from "../../src/domain/gemini-notice.ts";
+import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
 import { DRILL, DRILL_TOPICS } from "../../src/notices/drill.ts";
 import {
   GEMINI_ANSWERS,
@@ -51,21 +52,41 @@ test("the drill agrees with the prepared answers and guesses neither a time nor 
   for (const fixtureId of geminiFixtureIdSchema.options) {
     const answer = GEMINI_ANSWERS[fixtureId];
     const { issuer, level, kind, area, time } = DRILL[fixtureId];
+    assert.equal(level.answer(MESSAGES.en), `Level ${answer.level}`);
     assert.equal(issuer.printed, answer.issuerName);
     assert.equal(area.printed, answer.areaText);
     assert.equal(time.printed, answer.time);
-    assert.match(level.english, new RegExp(`evel ${answer.level}$`));
     assert.ok(answer.headline!.startsWith(level.printed!));
     assert.ok(answer.headline!.endsWith(kind.printed!));
   }
   const cropped = DRILL["storm-surge-alert"].time;
   assert.equal(cropped.printed, null);
-  assert.match(cropped.english, /^Unknown \(null\)/);
-  assert.doesNotMatch(cropped.english, /\d/);
-  // The box for the cut-off time ends where the image ends.
-  assert.equal(cropped.box!.x + cropped.box!.width, GEMINI_IMAGE_SIZE.width);
-
   const cause = DRILL["evacuation-order"].hazard;
   assert.deepEqual([cause.printed, cause.box], [null, null]);
-  assert.match(cause.english, /^Not stated \(null\)/);
+  for (const locale of LOCALES) {
+    const t = MESSAGES[locale];
+    for (const { answer } of [cropped, cause]) {
+      assert.ok(answer(t).startsWith(`${t.drillUnknown}: `), locale);
+      assert.doesNotMatch(answer(t), /\d/, locale);
+    }
+  }
+  // The box for the cut-off time ends where the image ends.
+  assert.equal(cropped.box!.x + cropped.box!.width, GEMINI_IMAGE_SIZE.width);
+});
+
+test("every answer of the drill is in the chosen language, without null or English", () => {
+  for (const fixtureId of geminiFixtureIdSchema.options) {
+    for (const topic of DRILL_TOPICS) {
+      const { answer } = DRILL[fixtureId][topic];
+      const english = answer(MESSAGES.en);
+      for (const locale of LOCALES) {
+        const text = answer(MESSAGES[locale]);
+        const label = `${locale} ${fixtureId} ${topic}`;
+        assert.notEqual(text.trim(), "", label);
+        assert.doesNotMatch(text, /null|undefined/i, label);
+        // A clock time is written the same way in every language.
+        if (locale !== "en" && english !== "10:15") assert.notEqual(text, english, label);
+      }
+    }
+  }
 });

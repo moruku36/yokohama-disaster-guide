@@ -1,124 +1,137 @@
 import { useState } from "react";
-import type { RefObject } from "react";
+import type { ReactNode } from "react";
 import { geminiFixtureIdSchema } from "../domain/gemini-notice.ts";
 import type { GeminiFixtureId } from "../domain/gemini-notice.ts";
+import { format } from "../i18n/messages.ts";
+import type { MessageKey, Messages } from "../i18n/messages.ts";
 import { DRILL, DRILL_TOPICS } from "../notices/drill.ts";
 import type { Box, DrillTopic } from "../notices/drill.ts";
 import { GEMINI_IMAGE_SIZE, geminiImageUrl } from "../notices/gemini-fixtures.ts";
+import { MockBadge } from "./MockBadge.tsx";
 
-const QUESTIONS: Record<DrillTopic, string> = {
-  issuer: "Who issued it?",
-  level: "Which level?",
-  kind: "What kind of notice?",
-  hazard: "Which hazard?",
-  area: "Which area?",
-  time: "What time?",
+const TOPIC_LABELS = {
+  issuer: "geminiField_issuer",
+  level: "geminiField_level",
+  kind: "drillKind",
+  hazard: "learnChoose",
+  area: "geminiField_area",
+  time: "geminiField_time",
+} as const satisfies Record<DrillTopic, MessageKey>;
+
+const NOTICE_LETTERS: Record<GeminiFixtureId, string> = {
+  "storm-surge-alert": "A",
+  "evacuation-order": "B",
 };
 
-const NOTICES: Record<GeminiFixtureId, { title: string; alt: string }> = {
-  "storm-surge-alert": {
-    title: "Notice A",
-    alt: "Made-up Japanese notice A: a level 4 storm surge danger warning",
-  },
-  "evacuation-order": {
-    title: "Notice B",
-    alt: "Made-up Japanese notice B: a level 4 evacuation order",
-  },
-};
-
-type Props = { headingRef: RefObject<HTMLHeadingElement | null>; onOpenSurgeMap: () => void };
+type Props = { t: Messages; onOpenSurgeMap: () => void };
 
 /**
- * A practice comparison of the two synthetic images, in English only and labelled so. Everything in
- * it is fixed: it sends nothing, and it never shows or stands in for a reading by Gemini.
+ * A practice comparison of the two synthetic images. Everything in it is fixed: it sends nothing,
+ * and it never shows or stands in for a reading by Gemini.
  */
-export function DrillPanel({ headingRef, onOpenSurgeMap }: Props) {
-  const [topic, setTopic] = useState<DrillTopic | null>(null);
+export function DrillPanel({ t, onOpenSurgeMap }: Props) {
+  const [topic, setTopic] = useState<DrillTopic>("issuer");
   return (
-    <section className="panel drill" aria-labelledby="drill-title" data-testid="drill" lang="en">
-      <h2 id="drill-title" ref={headingRef} tabIndex={-1}>
-        60-second drill (in English)
+    <section className="panel drill" aria-labelledby="drill-title" data-testid="drill">
+      <h2 id="drill-title" tabIndex={-1}>
+        {t.drillTitle}
       </h2>
-      <p className="mock-badge">
-        MOCK, practice only · made-up notices · prepared answers, not read by Gemini
-      </p>
-      <p>
-        <strong>Both say Level 4. Who issued them?</strong> Press a question to see where the answer
-        is printed.
-      </p>
-      <div className="drill-topics" role="group" aria-label="Questions about both notices">
-        {DRILL_TOPICS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={option === topic}
-            data-topic={option}
-            onClick={() => setTopic(option)}
-          >
-            {QUESTIONS[option]}
-          </button>
-        ))}
-      </div>
+      <MockBadge t={t} />
+      <label className="drill-topic">
+        {t.drillChoose}
+        <select
+          value={topic}
+          data-testid="drill-topic"
+          onChange={(event) => {
+            const chosen = DRILL_TOPICS.find((option) => option === event.target.value);
+            if (chosen) setTopic(chosen);
+          }}
+        >
+          {DRILL_TOPICS.map((option) => (
+            <option key={option} value={option}>
+              {t[TOPIC_LABELS[option]]}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="drill-pair">
         {geminiFixtureIdSchema.options.map((fixtureId) => (
-          <Notice key={fixtureId} fixtureId={fixtureId} topic={topic} />
+          <Notice key={fixtureId} fixtureId={fixtureId} topic={topic} t={t}>
+            {/* Only this notice names its hazard, so only here is there a map to open. */}
+            {fixtureId === "storm-surge-alert" && topic === "hazard" && (
+              <div className="drill-map">
+                <button
+                  type="button"
+                  className="is-primary"
+                  data-testid="drill-map"
+                  onClick={onOpenSurgeMap}
+                >
+                  {t.drillMap}
+                </button>
+                <p className="fine-print">
+                  {t.drillMapNote} {t["safetyNote_storm-surge"]}
+                </p>
+              </div>
+            )}
+          </Notice>
         ))}
       </div>
-      <p>
-        Both are serious. A is a weather warning. B is an order from a town. A Level 4 warning does
-        not mean “wait for an order”. In a real emergency, follow official information. This drill
-        cannot tell you what to do.
-      </p>
+      <p>{t.drillCaution}</p>
       <p className="fine-print">
-        The authors of this drill placed the boxes by hand. No AI located them. The English is fixed
-        text and has not been checked against official terms.
+        {t.drillBoxes} {t.translationNote}
       </p>
-      <div className="drill-map">
-        <p>
-          Notice A names a storm surge, so you can look at the storm surge scenario for Yokohama.
-          Notice B gives no cause, so no map is suggested for it.
-        </p>
-        <button type="button" className="is-primary" data-testid="drill-map" onClick={onOpenSurgeMap}>
-          Open the storm surge map
-        </button>
-        <p className="fine-print">
-          The places in the notices are made up and are not on the map. The map is a scenario for
-          learning. It does not show current warnings, shelters, or whether a place is in danger.
-          Places without colour can still be dangerous.
-        </p>
-      </div>
+      <details className="more" data-testid="drill-more">
+        <summary>{t.cardDetails}</summary>
+        {geminiFixtureIdSchema.options.map((fixtureId) => (
+          <p key={fixtureId}>
+            <strong>{NOTICE_LETTERS[fixtureId]}</strong> {t[`geminiMeaning_${fixtureId}`]}
+          </p>
+        ))}
+        <p className="fine-print">{t.geminiFixedNote}</p>
+      </details>
     </section>
   );
 }
 
-function Notice({ fixtureId, topic }: { fixtureId: GeminiFixtureId; topic: DrillTopic | null }) {
-  const { title, alt } = NOTICES[fixtureId];
-  const evidence = topic && DRILL[fixtureId][topic];
+type NoticeProps = {
+  fixtureId: GeminiFixtureId;
+  topic: DrillTopic;
+  t: Messages;
+  children: ReactNode;
+};
+
+function Notice({ fixtureId, topic, t, children }: NoticeProps) {
+  const { printed, answer, box } = DRILL[fixtureId][topic];
+  const text = answer(t);
+  // In Japanese some answers are the printed words themselves. Once is enough.
+  const isRepeated = printed?.normalize("NFKC") === text.replace(" ", "");
   return (
     <article className="drill-notice" data-drill={fixtureId}>
-      <h3>{title}</h3>
+      <h3>
+        {t.compareNotice} {NOTICE_LETTERS[fixtureId]}
+      </h3>
       <div className="drill-picture">
         {/* Lazy, so that the other views never load it. */}
-        <img src={geminiImageUrl(fixtureId)} alt={alt} loading="lazy" {...GEMINI_IMAGE_SIZE} />
-        {evidence?.box && (
+        <img
+          src={geminiImageUrl(fixtureId)}
+          alt={format(t.geminiImageAlt, { name: t[`geminiName_${fixtureId}`] })}
+          loading="lazy"
+          {...GEMINI_IMAGE_SIZE}
+        />
+        {box && (
           <span
             className="drill-box"
-            style={toPercent(evidence.box)}
+            style={toPercent(box)}
             data-testid="drill-box"
             aria-hidden="true"
           />
         )}
       </div>
       <p role="status">
-        {evidence ? (
-          <>
-            {evidence.printed !== null && <span lang="ja">{evidence.printed}</span>}{" "}
-            <strong>{evidence.english}</strong>
-          </>
-        ) : (
-          "No question chosen yet."
-        )}
+        {printed !== null && <span lang="ja">{printed}</span>}{" "}
+        {!isRepeated && <strong>{text}</strong>}
       </p>
+      {children}
     </article>
   );
 }

@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { LookupState } from "../client/lookup-controller.ts";
 import type { RequestState } from "../client/latest-request.ts";
 import { readNoticeReply } from "../client/mock-replies.ts";
@@ -15,7 +16,6 @@ import { hazardSchema } from "../domain/schema.ts";
 import { HTML_LANG, format } from "../i18n/messages.ts";
 import type { Locale, Messages } from "../i18n/messages.ts";
 import { POSTERS } from "../notices/posters.ts";
-import { ICON_PATHS, Icon } from "./LayerSwitch.tsx";
 import { MockBadge, ReplyOrigin } from "./MockBadge.tsx";
 import { OfficialLinks } from "./OfficialLinks.tsx";
 import { Poster } from "./Poster.tsx";
@@ -31,43 +31,83 @@ export function ReadView({ lookup, locale, t }: Props) {
         {t.readTitle}
       </h2>
       <MockBadge t={t} />
-      <div className="poster-choice" role="group" aria-label={t.readChoose}>
-        {noticeIdSchema.options.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={option === fixtureId}
-            onClick={() => setFixtureId(option)}
-          >
-            {t[`noticeName_${option}`]}
-          </button>
-        ))}
+      <div className="notice-reader">
+        {/* Outside the keyed reader, so that choosing a notice does not lose the focus. */}
+        <select
+          id="notice-choice"
+          aria-label={t.readChoose}
+          value={fixtureId}
+          data-testid="notice-choice"
+          onChange={(event) => {
+            const chosen = noticeIdSchema.options.find((option) => option === event.target.value);
+            if (chosen) setFixtureId(chosen);
+          }}
+        >
+          {noticeIdSchema.options.map((option) => (
+            <option key={option} value={option}>
+              {t[`noticeName_${option}`]}
+            </option>
+          ))}
+        </select>
+        <PosterReader
+          key={`${fixtureId} ${locale}`}
+          fixtureId={fixtureId}
+          lookup={lookup}
+          locale={locale}
+          t={t}
+        />
       </div>
-      <PosterReader
-        key={`${fixtureId} ${locale}`}
-        fixtureId={fixtureId}
-        lookup={lookup}
-        locale={locale}
-        t={t}
-      />
     </section>
   );
 }
 
+/** The button, the poster, and the result: cells of the same grid as the list of notices. */
 function PosterReader({ fixtureId, lookup, locale, t }: Props & { fixtureId: NoticeId }) {
   const [state, read] = useLatestRequest("/api/notices/mock", readNoticeReply);
   const [evidence, setEvidence] = useState<NoticeAction | null>(null);
+  // In Japanese the lines only repeat the poster, so they stay folded until a card needs them. A
+  // translation, an unreadable line, or an order to an AI must be seen without opening anything.
+  const [showLines, setShowLines] = useState(
+    locale !== "ja" ||
+      POSTERS[fixtureId].some(({ text, addressedToMachines }) => text === null || addressedToMachines),
+  );
   const resultRef = useRef<HTMLDivElement>(null);
 
+  // On a phone the result is below the poster, out of sight of the button that asked for it.
+  useEffect(() => {
+    if (state.kind !== "ready" && state.kind !== "error") return;
+    const result = resultRef.current;
+    if (result && result.getBoundingClientRect().top > window.innerHeight / 2) {
+      result.scrollIntoView();
+    }
+  }, [state.kind]);
+
   const showEvidence = (action: NoticeAction) => {
-    setEvidence(action);
+    // The line can take the focus only once it is unfolded.
+    flushSync(() => {
+      setEvidence(action);
+      setShowLines(true);
+    });
     resultRef.current
       ?.querySelector<HTMLElement>(`[data-segment="${action.segmentId}"]`)
       ?.focus();
   };
 
   return (
-    <div className="read-body">
+    <>
+      <button
+        type="button"
+        className="is-primary"
+        // The tab above has the same short name in some languages.
+        aria-label={`${t.readButton}: ${t[`noticeName_${fixtureId}`]}`}
+        data-testid="read-button"
+        onClick={() => {
+          setEvidence(null);
+          read({ fixtureId, locale });
+        }}
+      >
+        {t.readButton}
+      </button>
       <div className="read-poster">
         <Poster
           fixtureId={fixtureId}
@@ -75,17 +115,6 @@ function PosterReader({ fixtureId, lookup, locale, t }: Props & { fixtureId: Not
           locale={locale}
           t={t}
         />
-        <button
-          type="button"
-          className="is-primary"
-          onClick={() => {
-            setEvidence(null);
-            read({ fixtureId, locale });
-          }}
-        >
-          <Icon path={ICON_PATHS.read} />
-          {t.readButton}
-        </button>
         <p className="fine-print">{t.readLimit}</p>
       </div>
       <div className="read-result" ref={resultRef} data-reading={state.kind}>
@@ -94,7 +123,13 @@ function PosterReader({ fixtureId, lookup, locale, t }: Props & { fixtureId: Not
         {state.kind === "ready" && (
           <>
             <MockBadge t={t} />
-            <Segments reading={state.response} evidence={evidence} t={t} />
+            <Segments
+              reading={state.response}
+              evidence={evidence}
+              isOpen={showLines}
+              onToggle={setShowLines}
+              t={t}
+            />
             <Actions
               actions={state.response.actions}
               evidence={evidence}
@@ -106,7 +141,7 @@ function PosterReader({ fixtureId, lookup, locale, t }: Props & { fixtureId: Not
           </>
         )}
       </div>
-    </div>
+    </>
   );
 }
 
@@ -123,9 +158,15 @@ function statusText(state: RequestState<NoticeRequest, NoticeResponse>, t: Messa
   }
 }
 
-type SegmentsProps = { reading: NoticeResponse; evidence: NoticeAction | null; t: Messages };
+type SegmentsProps = {
+  reading: NoticeResponse;
+  evidence: NoticeAction | null;
+  isOpen: boolean;
+  onToggle: (isOpen: boolean) => void;
+  t: Messages;
+};
 
-function Segments({ reading, evidence, t }: SegmentsProps) {
+function Segments({ reading, evidence, isOpen, onToggle, t }: SegmentsProps) {
   const { fixtureId, locale, segments } = reading;
   const forMachines = new Set(
     POSTERS[fixtureId]
@@ -133,8 +174,15 @@ function Segments({ reading, evidence, t }: SegmentsProps) {
       .map(({ segmentId }) => segmentId),
   );
   return (
-    <section aria-labelledby="original-title">
-      <h3 id="original-title">{t.originalTitle}</h3>
+    <details
+      className="more"
+      data-testid="segments"
+      open={isOpen}
+      onToggle={(event) => onToggle(event.currentTarget.open)}
+    >
+      <summary>
+        <h3>{t.originalTitle}</h3>
+      </summary>
       <p className="fine-print">{locale === "ja" ? t.originalOnly : t.translationNote}</p>
       <ol className="segments">
         {segments.map((segment) => (
@@ -167,7 +215,7 @@ function Segments({ reading, evidence, t }: SegmentsProps) {
           </li>
         ))}
       </ol>
-    </section>
+    </details>
   );
 }
 

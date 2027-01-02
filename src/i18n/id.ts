@@ -297,7 +297,7 @@ export const id: Messages = {
   noticeName_unreadable: "Semuanya tidak terbaca",
   noticeName_injection: "Berisi perintah untuk AI",
   posterIllegible: "Baris tidak terbaca",
-  readButton: "Baca dengan tiruan",
+  readButton: "Baca",
   readIdle: "Pengumuman ini belum dibaca.",
   readLoading: "Mengambil hasil yang sudah disiapkan…",
   readability_readable: "Semua baris memiliki teks asli yang sudah disiapkan.",
@@ -331,6 +331,20 @@ export const id: Messages = {
   compareMentioned: "Menyebut “{hazard}” ({segments})",
   comparePoint: "Titik yang dipilih",
   compareNoPoint: "Belum ada hasil. Pilih titik di “Peta” untuk melihatnya di sini.",
+
+  drillTitle: "Latihan membandingkan 60 detik",
+  drillChoose: "Keduanya bertuliskan “Tingkat 4”. Pilih hal yang ingin dibandingkan.",
+  drillKind: "Jenis pengumuman",
+  "drillArea_storm-surge-alert": "Bagian utara sebuah kota khayalan",
+  "drillArea_evacuation-order": "Distrik Hibari di sebuah kota kecil khayalan",
+  drillUnknown: "Tidak diketahui",
+  drillNoCause: "Jenis bencana tidak tertulis di pengumuman dan tidak ditebak.",
+  drillCaution:
+    "Keduanya adalah informasi yang serius. Peringatan tingkat 4 tidak berarti boleh menunggu sampai ada perintah evakuasi. Saat terjadi bencana sungguhan, periksa informasi resmi. Latihan ini tidak memberi tahu apa yang harus dilakukan.",
+  drillBoxes:
+    "Kotak penanda dasar memakai koordinat tetap yang ditentukan dalam bahan ajar, bukan hasil baca AI.",
+  drillMap: "Buka peta gelombang badai",
+  drillMapNote: "Tempat di pengumuman ini khayalan dan tidak ada di peta ini.",
 
   geminiTitle: "Uji baca dengan Gemini (hanya gambar sintetis)",
   geminiButton: "Baca dengan Gemini (gambar sintetis, uji coba)",

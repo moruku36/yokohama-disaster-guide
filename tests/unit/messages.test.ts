@@ -410,6 +410,29 @@ test("every language says MOCK, names the unconnected API, and admits the missin
   }
 });
 
+test("every language warns that a level 4 warning is no reason to wait for an order", () => {
+  const noWaiting: Record<Locale, RegExp> = {
+    ja: /待ってよいという意味ではありません/,
+    "ja-easy": /待（ま）って いい という 意味（いみ）では ありません/,
+    en: /does not mean “wait for an evacuation order”/,
+    "zh-Hans": /并不表示可以等到/,
+    ko: /기다려도 된다는 뜻이 아닙니다/,
+    vi: /không có nghĩa là có thể chờ/,
+    "zh-Hant": /並不表示可以等到/,
+    ne: /पर्खिए हुन्छ भन्ने होइन/,
+    fil: /hindi nangangahulugang puwedeng hintayin/,
+    id: /tidak berarti boleh menunggu/,
+    my: /စောင့်နိုင်သည်ဟု မဆိုလိုပါ/,
+    es: /no significa que se pueda esperar/,
+  };
+  for (const locale of LOCALES) {
+    assert.match(MESSAGES[locale].drillCaution, noWaiting[locale], locale);
+    // The boxes are fixed, and no AI found them.
+    assert.match(MESSAGES[locale].drillBoxes, /AI|IA/, locale);
+    for (const key of keys) assert.doesNotMatch(MESSAGES[locale][key], /\bnull\b/i, `${locale}.${key}`);
+  }
+});
+
 test("format fills known placeholders and ward names follow the language", () => {
   assert.equal(format("{margin}m / {other}", { margin: 30 }), "30m / {other}");
   const expected: Record<Locale, string> = {

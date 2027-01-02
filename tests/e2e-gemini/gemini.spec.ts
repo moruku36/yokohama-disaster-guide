@@ -3,7 +3,14 @@ import { TEST_ENV } from "../../playwright.gemini.config.ts";
 import { ACCESS_CODE_HEADER } from "../../src/domain/gemini-notice.ts";
 import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
 import { GEMINI_ANSWERS } from "../../src/notices/gemini-fixtures.ts";
-import { expect, expectNoSidewaysScroll, openGuide, setLanguage, test } from "../e2e/support.ts";
+import {
+  expect,
+  expectNoSidewaysScroll,
+  modeLink,
+  openGuide,
+  setLanguage,
+  test,
+} from "../e2e/support.ts";
 
 // The right access code is sent only while the app's own API is replaced by `page.route`, so the
 // server never gets as far as calling the gateway.
@@ -27,7 +34,13 @@ const proved = {
 async function openPanel(page: Page): Promise<void> {
   await openGuide(page);
   await button(page, ja.viewRead).click();
+  // A mode of its own: neither the mock nor the drill stands beside it.
+  await expect(panel(page)).toBeHidden();
+  await modeLink(page, "gemini").click();
   await expect(panel(page)).toBeVisible();
+  await expect(page.locator("#gemini-title")).toBeFocused();
+  await expect(page.getByTestId("read")).toBeHidden();
+  await expect(page.getByTestId("drill")).toBeHidden();
 }
 
 async function send(page: Page, code: string): Promise<void> {
@@ -58,9 +71,14 @@ test("the panel starts unconfirmed in every language and sends nothing by itself
         const isDrawn = (image: HTMLImageElement) => image.complete && image.naturalWidth === 960;
         await expect.poll(() => panel(page).locator("img").evaluate(isDrawn)).toBe(true);
       }
-      // The mock above stays as it was.
-      await expect(page.getByTestId("read").getByText(t.mockBadge)).toHaveCount(1);
       await expectNoSidewaysScroll(page, `${locale} ${width}`);
+      // The mock stays as it was, one press away. Going there and back sends nothing either.
+      await modeLink(page, "notice").click();
+      await expect(panel(page)).toBeHidden();
+      await expect(page.getByTestId("read").getByText(t.mockBadge)).toHaveCount(1);
+      await expect(page.getByTestId("read").getByText(t.mockBadge)).toBeVisible();
+      await expectNoSidewaysScroll(page, `${locale} ${width} notice`);
+      await modeLink(page, "gemini").click();
     }
   }
   expect(sent).toEqual([]);
@@ -119,7 +137,11 @@ test("one press sends one request, and a proved reading is shown beside the answ
   await expect(page.getByTestId("gemini-state")).toHaveText(ja.geminiUnconfirmed);
   await expect(button(page, ja.geminiButton)).toBeDisabled();
   await expect(button(page, ja["geminiName_evacuation-order"])).toBeDisabled();
+  // Looking at another mode meanwhile neither cancels the paid request nor sends a second one.
+  await modeLink(page, "drill").click();
+  await expect(panel(page)).toBeHidden();
   release();
+  await modeLink(page, "gemini").click();
 
   await expect(panel(page)).toHaveAttribute("data-gemini", "ready");
   for (const locale of LOCALES) {

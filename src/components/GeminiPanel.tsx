@@ -70,7 +70,9 @@ export function GeminiPanel({ locale, t, onOpenSurgeMap }: PanelProps) {
       data-testid="gemini-trial"
       data-gemini={shown.kind}
     >
-      <h2 id="gemini-title">{t.geminiTitle}</h2>
+      <h2 id="gemini-title" tabIndex={-1}>
+        {t.geminiTitle}
+      </h2>
       <p
         className={shown.kind === "ready" ? "status-chip" : "mock-badge"}
         data-testid="gemini-state"
