@@ -104,17 +104,20 @@ The image-reading trial matched all eight fields of one synthetic notice, includ
 
 - **Only two imaginary images drawn for this app can be sent.** Photos, text, and locations cannot.
 - **It appears only when three environment variables are set on the server:** `YDG_GEMINI_ENABLED`, `AI_GATEWAY_API_KEY`, and `YDG_GEMINI_ACCESS_CODE`. It is then a third mode of the Read view with its own button. Without them, neither the button nor the panel exists.
-- **Each press of the button, with the access code, sends one request.** Nothing is retried automatically. A failed request can still cost money.
+- **Each press with a valid access code sends at most one request, only if the budget check passes.** Nothing is retried automatically. A failed request after sending can still cost money.
 - **A result is shown only if the response headers prove the model and provider, and every field matches the prepared answer.** Otherwise the screen says "Not confirmed / not connected".
+- **Nothing is sent unless enough budget is confirmed.** The server needs evidence signed by a trusted monitor within the last 60 seconds. It tells a confirmed zero, a confirmed spend, and an unknown spend apart, so a failed lookup never counts as ¥0. That monitor has not been built or connected, so for now every request stops before sending.
 
 > [!WARNING]
-> The app itself has no limit on the number or cost of requests. Do not put a key without a spending limit on a public server. A dedicated ¥50 project limit exists, but its key has not been issued or verified. Keep the public route disabled until the key, cost and access controls are confirmed.
+> The budget check does not replace a hard limit: spending is reported late, and the app itself has no hard limit on the number or cost of requests. Do not put a key without a spending limit on a public server. A dedicated ¥50 project limit exists, but its key has not been issued or verified. Keep the public route disabled until the key, cost and access controls are confirmed.
 
 Settings, checks, and open questions are in the [Gemini trial notes](docs/gemini-gateway.ja.md) (Japanese).
 
 ## What works now
 
 Latest local checks for the simplified Read view (2027-01-02 JST): typecheck and build passed; 296 unit, 34 targeted browser and 5 protected-route tests passed (335 total). The initial Read controls fell from 15 to 3 at 1280, 360 and 320 px; all 12 locales and both modes fit each width. Browser tests used no real Gemini API. One prior real-Gemini test is reported separately below.
+
+Budget-guard local checks: typecheck and build passed; 339 unit and 8 targeted browser tests passed. Seven additional built-route cases with an intercepted fake gateway confirmed five refusals and two expected synthetic sends; no real external requests. The monitor and the dedicated key are not connected.
 
 | Feature | Status |
 |---|---|

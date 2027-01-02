@@ -1,11 +1,13 @@
 import {
   ACCESS_CODE_HEADER,
+  BUDGET_NOT_CONFIRMED,
   GEMINI_MODEL,
   GEMINI_PROVIDER,
   geminiRequestSchema,
 } from "../domain/gemini-notice.ts";
 import type { GeminiFixtureId, GeminiResponse } from "../domain/gemini-notice.ts";
 import { mismatchedField } from "../notices/gemini-fixtures.ts";
+import type { BudgetCheck } from "./budget-guard.ts";
 import { isAccessCode } from "./gemini-config.ts";
 import type { GeminiConfig } from "./gemini-config.ts";
 import { readSyntheticImage } from "./gemini-gateway.ts";
@@ -19,13 +21,15 @@ export type GeminiDeps = {
   /** Null when the trial is not set up. Nothing is then read or sent. */
   config: GeminiConfig | null;
   loadImage: (fixtureId: GeminiFixtureId) => Promise<Uint8Array>;
+  /** Asked only for an accepted request, right before the call that may cost money. */
+  checkBudget: (apiKey: string) => Promise<BudgetCheck>;
   fetchImpl: FetchImpl;
 };
 
 /** Every check that can fail without the gateway comes before the single call that may cost money. */
 export async function handleNoticeGeminiRequest(
   request: Request,
-  { config, loadImage, fetchImpl }: GeminiDeps,
+  { config, loadImage, checkBudget, fetchImpl }: GeminiDeps,
 ): Promise<Response> {
   if (!config) return refuse(404, "NOT_CONFIGURED");
   if (!isSameOrigin(request)) return refuse(403, "FOREIGN_ORIGIN");
@@ -42,6 +46,9 @@ export async function handleNoticeGeminiRequest(
   } catch {
     return refuse(503, "IMAGE_UNAVAILABLE");
   }
+
+  const budget = await checkBudget(config.apiKey);
+  if (!budget.ok) return refuse(503, BUDGET_NOT_CONFIRMED, budget.reason);
 
   const result = await readSyntheticImage({ png, locale }, { apiKey: config.apiKey, fetchImpl });
   if (!result.ok) return refuse(502, "AI_NOT_CONFIRMED", result.reason);

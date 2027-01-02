@@ -374,6 +374,7 @@ export const fil: Messages = {
     "Hindi matiyak ang pinagmulan o nilalaman ng sagot, kaya walang ipinapakitang resulta. Kung naipadala na ang kahilingan, maaari pa ring may bayad.",
   geminiError_invalid_input:
     "Hindi tinanggap ang kahilingan, at walang ipinadala sa Gemini. Suriin ang access code.",
+  geminiError_budget: "Hindi matiyak kung may sapat pang badyet, kaya walang ipinadala sa Gemini.",
   geminiExpected: "Inihandang sagot",
   geminiRead: "Nabasa ng Gemini",
   geminiField_headline: "Pamagat",

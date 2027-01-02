@@ -323,6 +323,7 @@ export const zhHant: Messages = {
   geminiError_server:
     "無法確認回應的來源或讀取內容，因此沒有顯示結果。如果請求已經送出，仍可能產生費用。",
   geminiError_invalid_input: "請求未被接受，沒有向Gemini傳送任何內容。請檢查存取碼。",
+  geminiError_budget: "無法確認預算是否充足，因此沒有向Gemini傳送任何內容。",
   geminiExpected: "事先準備的答案",
   geminiRead: "Gemini的讀取結果",
   geminiField_headline: "標題",

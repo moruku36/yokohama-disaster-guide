@@ -357,6 +357,8 @@ export const ko: Messages = {
     "응답한 곳이나 읽은 내용을 확인할 수 없어 결과를 표시하지 않았습니다. 이미 전송된 경우 요금이 발생할 수 있습니다.",
   geminiError_invalid_input:
     "요청이 받아들여지지 않았으며 Gemini에는 아무것도 보내지 않았습니다. 액세스 코드를 확인하세요.",
+  geminiError_budget:
+    "예산이 충분히 남아 있는지 확인할 수 없어 Gemini에는 아무것도 보내지 않았습니다.",
   geminiExpected: "준비한 정답",
   geminiRead: "Gemini가 읽은 내용",
   geminiField_headline: "제목",

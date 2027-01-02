@@ -10,6 +10,9 @@ export const GEMINI_PROVIDER = "vertex";
 export const ACCESS_CODE_HEADER = "x-ydg-access-code";
 export const MAX_ACCESS_CODE_CHARS = 128;
 
+/** The error code that means: no proof of enough budget, so nothing was sent to the gateway. */
+export const BUDGET_NOT_CONFIRMED = "BUDGET_NOT_CONFIRMED";
+
 /** Synthetic images made for this trial. No other image can be requested. */
 export const geminiFixtureIdSchema = z.enum(["storm-surge-alert", "evacuation-order"]);
 export type GeminiFixtureId = z.infer<typeof geminiFixtureIdSchema>;

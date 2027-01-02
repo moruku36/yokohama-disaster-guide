@@ -8,6 +8,8 @@ export const TEST_ENV = {
   YDG_GEMINI_ENABLED: "true",
   AI_GATEWAY_API_KEY: "e2e-dummy-key-not-real",
   YDG_GEMINI_ACCESS_CODE: "e2e-dummy-access-code",
+  /** No evidence for the real route, which therefore refuses even the right access code. */
+  YDG_GEMINI_BUDGET_FILE: "",
 };
 
 /**

@@ -3,6 +3,15 @@ import { TEST_ENV } from "../../playwright.gemini.config.ts";
 import { ACCESS_CODE_HEADER } from "../../src/domain/gemini-notice.ts";
 import { LOCALES, MESSAGES } from "../../src/i18n/messages.ts";
 import { GEMINI_ANSWERS } from "../../src/notices/gemini-fixtures.ts";
+import { readGeminiConfig } from "../../src/server/gemini-config.ts";
+import { handleNoticeGeminiRequest } from "../../src/server/handle-notice-gemini.ts";
+import { loadSyntheticImage } from "../../src/server/synthetic-image.ts";
+import {
+  SETTINGS_REPLY,
+  budgetCheckWith,
+  evidenceFor,
+  signEvidence,
+} from "../support/budget-evidence.ts";
 import {
   expect,
   expectNoSidewaysScroll,
@@ -210,6 +219,87 @@ test("only a proved storm surge reading offers its map, and a later failure remo
   await expect(panel(page)).toHaveAttribute("data-gemini", "ready");
   await expect(mapButton).toHaveCount(0);
   expect(requests).toBe(3);
+});
+
+test("without proof of enough budget nothing goes to Gemini, and the page says so", async ({
+  page,
+}) => {
+  test.slow();
+  await openPanel(page);
+  const signed = (reply: unknown) => async () =>
+    signEvidence(evidenceFor(TEST_ENV.AI_GATEWAY_API_KEY, reply));
+  let readEvidence: () => Promise<string> = () => Promise.reject(new Error("no evidence"));
+  let inferences = 0;
+  // The real handler runs here, inside the test, with synthetic evidence and a stand-in gateway.
+  await page.route(API, async (route) => {
+    const sent = route.request();
+    const { origin, host } = new URL(sent.url());
+    const request = new Request(sent.url(), {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin,
+        host,
+        [ACCESS_CODE_HEADER]: sent.headers()[ACCESS_CODE_HEADER] ?? "",
+      },
+      body: sent.postData(),
+    });
+    const response = await handleNoticeGeminiRequest(request, {
+      config: readGeminiConfig(TEST_ENV),
+      loadImage: (fixtureId) => loadSyntheticImage(process.cwd(), fixtureId),
+      checkBudget: budgetCheckWith(readEvidence),
+      fetchImpl: async () => {
+        inferences += 1;
+        const content = JSON.stringify(proved.reading);
+        return Response.json(
+          { choices: [{ finish_reason: "stop", message: { content } }] },
+          {
+            headers: {
+              "x-aigateway-requested-model": proved.requestedModel,
+              "x-aigateway-served-model": proved.servedModel,
+              "x-aigateway-served-provider": proved.servedProvider,
+              "x-aigateway-fallback-count": "0",
+            },
+          },
+        );
+      },
+    });
+    await route.fulfill({
+      status: response.status,
+      contentType: "application/json",
+      body: await response.text(),
+    });
+  });
+
+  await send(page, TEST_ENV.YDG_GEMINI_ACCESS_CODE);
+  await expect(panel(page)).toHaveAttribute("data-gemini", "error");
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const locale of LOCALES) {
+    await setLanguage(page, locale);
+    await expect(panel(page)).toContainText(MESSAGES[locale].geminiError_budget);
+    await expect(page.getByTestId("gemini-state")).toHaveText(MESSAGES[locale].geminiUnconfirmed);
+    await expectNoSidewaysScroll(page, locale);
+  }
+  await setLanguage(page, "ja");
+  expect(inferences).toBe(0);
+
+  readEvidence = signed(SETTINGS_REPLY);
+  await send(page, TEST_ENV.YDG_GEMINI_ACCESS_CODE);
+  await expect(panel(page)).toHaveAttribute("data-gemini", "ready");
+  expect(inferences).toBe(1);
+
+  // An unknown spend is not a spend of zero, and it also removes the earlier reading.
+  readEvidence = signed({ ...SETTINGS_REPLY, spendMicroJpy: null });
+  await send(page, TEST_ENV.YDG_GEMINI_ACCESS_CODE);
+  await expect(panel(page)).toHaveAttribute("data-gemini", "error");
+  await expect(panel(page)).toContainText(ja.geminiError_budget);
+  await expect(panel(page).locator("table")).toHaveCount(0);
+  expect(inferences).toBe(1);
+
+  readEvidence = signed({ ...SETTINGS_REPLY, spendMicroJpy: 1_164_100 });
+  await send(page, TEST_ENV.YDG_GEMINI_ACCESS_CODE);
+  await expect(panel(page)).toHaveAttribute("data-gemini", "ready");
+  expect(inferences).toBe(2);
 });
 
 test("an unproved reply or a failure shows no reading and no mock in its place", async ({

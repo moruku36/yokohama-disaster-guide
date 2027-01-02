@@ -405,6 +405,7 @@ const ja = {
     "応答元か読取り内容を確認できないため、結果を表示していません。送信済みの場合は、料金がかかることがあります。",
   geminiError_invalid_input:
     "受け付けられませんでした。Geminiには送信していません。アクセスコードを確認してください。",
+  geminiError_budget: "予算に余裕があることを確認できないため、Geminiには送信していません。",
   geminiExpected: "用意した正解",
   geminiRead: "Geminiの読取り",
   geminiField_headline: "見出し",
@@ -780,6 +781,8 @@ const jaEasy: Messages = {
     "だれの 答えか、または 内容（ないよう）が 正しいかを、たしかめられませんでした。結果は 出しません。もう 送って いた ときは、お金が かかる ことが あります。",
   geminiError_invalid_input:
     "使えませんでした。Geminiには 送って いません。アクセスコードを たしかめて ください。",
+  geminiError_budget:
+    "使（つか）える お金が のこって いるか、たしかめられませんでした。Geminiには 送って いません。",
   geminiExpected: "用意した 答え",
   geminiRead: "Geminiの 答え",
   geminiField_headline: "大（おお）きい 字（じ）の 文",
@@ -1152,6 +1155,8 @@ const en: Messages = {
     "The source or the content of the reply could not be confirmed, so no result is shown. If a request had already been sent, it may still cost money.",
   geminiError_invalid_input:
     "The request was not accepted, and nothing was sent to Gemini. Check the access code.",
+  geminiError_budget:
+    "Nothing was sent to Gemini, because it could not be confirmed that enough budget remains.",
   geminiExpected: "Prepared answer",
   geminiRead: "Read by Gemini",
   geminiField_headline: "Headline",

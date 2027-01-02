@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { readGeminiReply } from "../client/gemini-reply.ts";
+import type { GeminiState as State } from "../client/gemini-reply.ts";
 import { createLatestRequest } from "../client/latest-request.ts";
-import type { RequestState } from "../client/latest-request.ts";
 import {
   ACCESS_CODE_HEADER,
   MAX_ACCESS_CODE_CHARS,
@@ -20,8 +20,6 @@ import { ALERT_NAMES_URL, JMA_MULTILINGUAL_URL } from "../links.ts";
 import { GEMINI_ANSWERS, GEMINI_IMAGE_SIZE, geminiImageUrl } from "../notices/gemini-fixtures.ts";
 import { OfficialLinks } from "./OfficialLinks.tsx";
 
-type State = RequestState<GeminiRequest, GeminiResponse>;
-
 /** Longer than the server waits for the gateway, so a late error still arrives. */
 const TIMEOUT_MS = 55_000;
 
@@ -36,7 +34,7 @@ export function GeminiPanel({ locale, t, onOpenSurgeMap }: PanelProps) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const codeRef = useRef<HTMLInputElement>(null);
   const [request] = useState(() =>
-    createLatestRequest<GeminiRequest, GeminiResponse>({
+    createLatestRequest<GeminiRequest, GeminiResponse, "budget">({
       url: "/api/notices/gemini",
       readReply: readGeminiReply,
       timeoutMs: TIMEOUT_MS,

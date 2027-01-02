@@ -370,6 +370,7 @@ export const vi: Messages = {
     "Không xác nhận được nguồn hoặc nội dung của phản hồi nên không hiển thị kết quả. Nếu yêu cầu đã được gửi thì vẫn có thể mất phí.",
   geminiError_invalid_input:
     "Yêu cầu không được chấp nhận và chưa gửi gì đến Gemini. Hãy kiểm tra mã truy cập.",
+  geminiError_budget: "Không xác nhận được ngân sách còn đủ hay không nên chưa gửi gì đến Gemini.",
   geminiExpected: "Đáp án đã chuẩn bị",
   geminiRead: "Gemini đọc được",
   geminiField_headline: "Tiêu đề",

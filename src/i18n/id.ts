@@ -371,6 +371,8 @@ export const id: Messages = {
     "Asal atau isi jawaban tidak dapat dipastikan, jadi hasil tidak ditampilkan. Jika permintaan sudah terkirim, biaya mungkin tetap dikenakan.",
   geminiError_invalid_input:
     "Permintaan tidak diterima dan tidak ada yang dikirim ke Gemini. Periksa kode akses.",
+  geminiError_budget:
+    "Tidak dapat dipastikan apakah anggaran masih cukup, jadi tidak ada yang dikirim ke Gemini.",
   geminiExpected: "Jawaban yang disiapkan",
   geminiRead: "Hasil baca Gemini",
   geminiField_headline: "Judul",
